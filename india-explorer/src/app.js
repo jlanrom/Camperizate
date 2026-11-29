@@ -1,148 +1,194 @@
 (function () {
   "use strict";
-  const P = window.PLACES, POIS = window.POIS, TOPICS = window.TOPICS, GEO = window.GEO;
+  const P = window.PLACES, POIS = window.POIS, TOPICS = window.TOPICS, GEO = window.GEO, FEAT = window.GEOFEAT;
   const STOPS = ["delhi", "agra", "jodhpur", "ranakpur", "udaipur"];
+  const CITIES = Object.keys(P).filter((k) => P[k].level === "ciudad" || P[k].level === "lugar");
+  const QUIZ_KEYS = ["india"].concat(STOPS, Object.keys(P).filter((k) => !STOPS.includes(k) && k !== "india" && P[k].quiz && P[k].quiz.length));
   const GLYPH = { fort: "🏰", tomb: "🕌", mosque: "🕌", temple: "🛕", palace: "👑", lake: "💧", park: "🌳", market: "🛍️", memorial: "🕯️", tower: "🗼" };
-  const TYPE_ES = { fort: "Fortaleza", tomb: "Mausoleo", mosque: "Mezquita / santuario", temple: "Templo", palace: "Palacio", lake: "Agua", park: "Jardín", market: "Barrio / mercado", memorial: "Memorial", tower: "Minarete" };
+  const TYPE_ES = { fort: "Fortaleza", tomb: "Mausoleo", mosque: "Mezquita / santuario", temple: "Templo", palace: "Palacio", lake: "Agua", park: "Naturaleza / jardín", market: "Barrio / mercado", memorial: "Memorial", tower: "Torre / observatorio" };
+  const KIND_ES = { peak: "Montaña", range: "Cordillera", region: "Región natural", river: "Río" };
   const CITY_HINT = { delhi: "la capital, a orillas del Yamuna", agra: "Uttar Pradesh, unos 200 km al sur de Delhi", jodhpur: "al borde del desierto de Thar, en Rajastán", ranakpur: "en un valle de los Aravalli, entre Jodhpur y Udaipur", udaipur: "en el sur de Rajastán, entre lagos" };
-  const LEVELS = [[0, "Turista"], [80, "Viajero"], [200, "Explorador"], [400, "Cronista"], [700, "Maharajá del saber"]];
+  const LEVELS = [[0, "Turista"], [80, "Viajero"], [200, "Explorador"], [400, "Cronista"], [700, "Maharajá del saber"], [1200, "Gurú del mapa"]];
+  const KEY_OF_STATE = window.STATE_KEY, STATE_OF_KEY = {};
+  Object.keys(KEY_OF_STATE).forEach((s) => { STATE_OF_KEY[KEY_OF_STATE[s]] = s; });
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtInt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const yearTxt = (y) => y < 0 ? (-y) + " a.C." : String(y);
 
   /* ---------- progreso (solo en este navegador) ---------- */
   const KEY = "mirador-india-v1";
-  let S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0 };
+  let S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0, loc: null };
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderXP(); };
   function addXP(n, why) { S.xp += n; save(); if (why) toast("+" + n + " XP · " + why); }
   function level() { let l = LEVELS[0]; for (const x of LEVELS) if (S.xp >= x[0]) l = x; return l; }
   function renderXP() { $("#xp").innerHTML = S.xp + " XP <small>· " + esc(level()[1]) + "</small>"; }
-
   let toastT;
-  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
-
-  /* ---------- mapa ---------- */
-  let focusState = null;
-  let game = null; // reto en curso
-  const map = L.map("map", { zoomControl: false, minZoom: 4, maxZoom: 17, worldCopyJump: false, attributionControl: true })
-    .setView(P.india.ll, 5);
-  map.setMaxBounds([[-2, 55], [42, 105]]);
-  L.control.zoom({ position: "bottomleft" }).addTo(map);
-  map.attributionControl.setPrefix(false).addAttribution("Fronteras: Natural Earth");
-
-  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const neighLayer = L.geoJSON(GEO.neigh, { interactive: false, style: () => ({ color: css("--line"), weight: 1, fillColor: css("--neigh"), fillOpacity: 1 }) }).addTo(map);
-  const stateLayer = L.geoJSON(GEO.states, { style: stateStyle, onEachFeature: (f, l) => l.on("click", (e) => { if (!game) map.flyTo(e.latlng, Math.max(map.getZoom(), 6)); }) }).addTo(map);
-  const riverLayer = L.geoJSON(GEO.rivers, { interactive: false, style: () => ({ color: css("--river"), weight: 1.6, opacity: .9 }) }).addTo(map);
-  function stateStyle(f) {
-    const on = focusState && f.properties.name === focusState;
-    return { color: css("--ink-2"), weight: on ? 2 : .7, opacity: on ? .9 : .45, fillColor: on ? css("--land-hi") : css("--land"), fillOpacity: on ? .55 : 1 };
-  }
-  // Re-pintar al cambiar el tema
-  const mq = window.matchMedia("(prefers-color-scheme: dark)");
-  const repaint = () => { neighLayer.setStyle(() => ({ color: css("--line"), weight: 1, fillColor: css("--neigh"), fillOpacity: 1 })); stateLayer.setStyle(stateStyle); riverLayer.setStyle(() => ({ color: css("--river"), weight: 1.6, opacity: .9 })); routeLine.setStyle({ color: css("--accent") }); };
-  mq.addEventListener && mq.addEventListener("change", repaint);
-  new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-  // Teselas de OpenStreetMap si el entorno las permite (versión independiente); si no, solo el mapa vectorial.
-  let tiles = null;
-  (function tryTiles() {
-    const img = new Image();
-    img.onload = () => {
-      tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { minZoom: 8, maxZoom: 19, opacity: .9,
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-    };
-    img.src = "https://tile.openstreetmap.org/5/22/13.png";
-  })();
-
-  // Etiquetas de estado
-  const stateLabels = L.layerGroup();
-  GEO.states.features.forEach((f) => {
-    const name = (window.STATE_INFO[f.properties.name] || [f.properties.name])[0];
-    const c = L.geoJSON(f).getBounds().getCenter();
-    if (["Delhi", "Chandigarh", "Lakshadweep", "Puducherry", "Dadra and Nagar Haveli and Daman and Diu", "Goa", "Sikkim", "Tripura"].includes(f.properties.name)) return;
-    stateLabels.addLayer(L.marker(c, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="state-label">' + esc(name) + "</div>", iconSize: [0, 0] }) }));
-  });
-
-  // Ruta del viaje
-  const routeLine = L.polyline(STOPS.map((k) => P[k].ll), { color: css("--accent"), weight: 3, dashArray: "6 8", opacity: .9, interactive: false }).addTo(map);
-  const cityMarkers = L.layerGroup().addTo(map);
-  STOPS.forEach((k, i) => {
-    const m = L.marker(P[k].ll, { icon: L.divIcon({ className: "", html: '<div class="city-pin"><i>' + (i + 1) + "</i><span>" + esc(P[k].name) + "</span></div>", iconSize: [0, 0] }) });
-    m.on("click", () => { if (!game) goPlace(k); });
-    cityMarkers.addLayer(m);
-  });
-
-  // Monumentos
-  const poiLayer = L.layerGroup();
-  const poiMarkers = {};
-  POIS.forEach((p) => {
-    const m = L.marker(p.ll, { title: p.name, icon: poiIcon(p, false), riseOnHover: true });
-    m.on("click", () => { if (!game) openPoi(p.id, true); });
-    poiMarkers[p.id] = m; poiLayer.addLayer(m);
-  });
-  const poiNames = L.layerGroup();
-  POIS.forEach((p) => poiNames.addLayer(L.marker(p.ll, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="poi-label">' + esc(p.name) + "</div>", iconSize: [0, 0] }) })));
-  function poiIcon(p, sel) { return L.divIcon({ className: "", html: '<div class="poi-pin' + (sel ? " sel" : "") + '">' + GLYPH[p.type] + "</div>", iconSize: [0, 0] }); }
-
-  function layerVisibility() {
-    const z = map.getZoom();
-    const show = (layer, on) => { if (on && !map.hasLayer(layer)) layer.addTo(map); if (!on && map.hasLayer(layer)) map.removeLayer(layer); };
-    show(stateLabels, z >= 5 && z <= 7 && !game);
-    show(poiLayer, z >= 10);
-    show(poiNames, z >= 14);
-    show(cityMarkers, z <= 13 || !!game);
-  }
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400); }
 
   /* ---------- geometría ---------- */
   function inRing(pt, ring) { let x = pt[0], y = pt[1], ins = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) ins = !ins; } return ins; }
   function inGeom(pt, g) { const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates; return polys.some((poly) => inRing(pt, poly[0]) && !poly.slice(1).some((h) => inRing(pt, h))); }
-  function stateAt(ll) { const pt = [ll.lng, ll.lat]; const f = GEO.states.features.find((f) => inGeom(pt, f.geometry)); return f ? f.properties.name : null; }
-  function neighAt(ll) { const pt = [ll.lng, ll.lat]; const f = GEO.neigh.features.find((f) => inGeom(pt, f.geometry)); return f ? f.properties.name : null; }
+  function stateAt(lat, lng) { const pt = [lng, lat]; const f = GEO.states.features.find((f) => inGeom(pt, f.geometry)); return f ? f.properties.name : null; }
+  function neighAt(lat, lng) { const pt = [lng, lat]; const f = GEO.neigh.features.find((f) => inGeom(pt, f.geometry)); return f ? f.properties.name : null; }
   function km(a, b) { const R = 6371, t = Math.PI / 180; const dLat = (b[0] - a[0]) * t, dLon = (b[1] - a[1]) * t; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
-  const fmtDist = (d) => d < 1 ? Math.round(d * 1000) + " m" : (d < 10 ? d.toFixed(1).replace(".", ",") : Math.round(d)) + " km";
+  const fmtDist = (d) => d < 1 ? Math.round(d * 1000) + " m" : (d < 10 ? d.toFixed(1).replace(".", ",") : fmtInt(Math.round(d))) + " km";
+  const CITY_STATE = {};
+  CITIES.forEach((k) => { CITY_STATE[k] = stateAt(P[k].ll[0], P[k].ll[1]); });
+  CITY_STATE.delhi = "Delhi";
+  const stateNameEs = (st) => (window.STATE_INFO[st] || [st])[0];
+
+  /* ---------- mapa ---------- */
+  let focusState = null, game = null, pickMode = false;
+  const map = L.map("map", { zoomControl: false, minZoom: 4, maxZoom: 17, attributionControl: true }).setView(P.india.ll, 5);
+  map.setMaxBounds([[-2, 55], [42, 105]]);
+  L.control.zoom({ position: "bottomleft" }).addTo(map);
+  map.attributionControl.setPrefix(false).addAttribution("Fronteras y ríos: Natural Earth");
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  const neighStyle = () => ({ color: css("--line"), weight: 1, fillColor: css("--neigh"), fillOpacity: 1 });
+  const neighLayer = L.geoJSON(GEO.neigh, { interactive: false, style: neighStyle }).addTo(map);
+  function stateStyle(f) {
+    const on = focusState && f.properties.name === focusState;
+    return { color: css("--ink-2"), weight: on ? 2 : .7, opacity: on ? .9 : .45, fillColor: on ? css("--land-hi") : css("--land"), fillOpacity: on ? .55 : 1 };
+  }
+  const stateLayer = L.geoJSON(GEO.states, { style: stateStyle, onEachFeature: (f, l) => l.on("click", (e) => { if (!game && !pickMode) map.flyTo(e.latlng, Math.max(map.getZoom(), 6), { duration: 1 }); }) }).addTo(map);
+  let riverSel = null;
+  const riverStyle = (f) => {
+    const on = riverSel && f.properties.id === riverSel;
+    const z = map.getZoom();
+    const main = ["ganges", "yamuna", "brahmaputra", "indus", "narmada", "godavari", "krishna", "kaveri"].includes(f.properties.id);
+    return { color: on ? css("--accent") : css("--river"), weight: on ? 4 : (main ? 2 : 1.2) + (z >= 7 ? 1 : 0), opacity: .95 };
+  };
+  const riverLayer = L.geoJSON(GEO.rivers, { style: riverStyle, onEachFeature: (f, l) => l.on("click", (e) => { if (game || pickMode) return; L.DomEvent.stop(e); openFeat(f.properties.id, false); }) }).addTo(map);
+  const repaint = () => { neighLayer.setStyle(neighStyle); stateLayer.setStyle(stateStyle); riverLayer.setStyle(riverStyle); routeLine.setStyle({ color: css("--accent") }); };
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener && mq.addEventListener("change", repaint);
+  new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // Teselas de OpenStreetMap si el entorno las permite (versión independiente)
+  let tiles = null;
+  (function tryTiles() {
+    const img = new Image();
+    img.onload = () => {
+      tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { minZoom: 9, maxZoom: 19, opacity: .9,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+      if (!game) tiles.addTo(map);
+    };
+    img.src = "https://tile.openstreetmap.org/5/22/13.png";
+  })();
+
+  const divIcon = (html) => L.divIcon({ className: "", html, iconSize: [0, 0] });
+  // Etiquetas de estado
+  const stateLabels = L.layerGroup();
+  GEO.states.features.forEach((f) => {
+    if (["Delhi", "Chandigarh", "Lakshadweep", "Puducherry", "Dadra and Nagar Haveli and Daman and Diu", "Goa", "Sikkim", "Tripura"].includes(f.properties.name)) return;
+    const c = L.geoJSON(f).getBounds().getCenter();
+    stateLabels.addLayer(L.marker(c, { interactive: false, icon: divIcon('<div class="state-label">' + esc(stateNameEs(f.properties.name)) + "</div>") }));
+  });
+
+  // Geografía física
+  const peakBig = L.layerGroup(), peakSmall = L.layerGroup(), regionBig = L.layerGroup(), regionSmall = L.layerGroup(), riverNames = L.layerGroup();
+  FEAT.forEach((f) => {
+    let m;
+    if (f.kind === "peak") {
+      m = L.marker(f.ll, { icon: divIcon('<button class="peak" aria-label="' + esc(f.name) + '"><b>▲</b><span>' + esc(f.name) + "<small>" + fmtInt(f.elev) + " m</small></span></button>") });
+      (f.elev >= 7500 || f.id === "gurushikhar" || f.id === "anamudi" ? peakBig : peakSmall).addLayer(m);
+    } else if (f.kind === "river") {
+      m = L.marker(f.ll, { icon: divIcon('<button class="river-label">' + esc(f.name) + "</button>") });
+      riverNames.addLayer(m);
+    } else {
+      m = L.marker(f.ll, { icon: divIcon('<button class="region-label ' + f.kind + '">' + esc(f.name) + "</button>") });
+      (f.rank ? regionBig : regionSmall).addLayer(m);
+    }
+    m.on("click", (e) => { if (game || pickMode) return; L.DomEvent.stop(e); openFeat(f.id, false); });
+  });
+
+  // Ruta y ciudades
+  const routeLine = L.polyline(STOPS.map((k) => P[k].ll), { color: css("--accent"), weight: 3, dashArray: "6 8", opacity: .9, interactive: false }).addTo(map);
+  const stopMarkers = L.layerGroup().addTo(map), cityMarkers = L.layerGroup();
+  CITIES.forEach((k) => {
+    const i = STOPS.indexOf(k);
+    const m = L.marker(P[k].ll, { zIndexOffset: i >= 0 ? 1000 : 500, icon: divIcon(i >= 0 ? '<div class="city-pin"><i>' + (i + 1) + "</i><span>" + esc(P[k].name) + "</span></div>" : '<div class="city-pin minor"><i></i><span>' + esc(P[k].name) + "</span></div>") });
+    m.on("click", () => { if (!game && !pickMode) goPlace(k); });
+    (i >= 0 ? stopMarkers : cityMarkers).addLayer(m);
+  });
+
+  // Monumentos y naturaleza
+  const poiTop = L.layerGroup(), poiRest = L.layerGroup(), poiNames = L.layerGroup();
+  const poiMarkers = {};
+  function poiIcon(p, sel) { return divIcon('<div class="poi-pin' + (sel ? " sel" : "") + (p.type === "park" ? " nat" : "") + '">' + GLYPH[p.type] + "</div>"); }
+  POIS.forEach((p) => {
+    const m = L.marker(p.ll, { title: p.name, icon: poiIcon(p, false), riseOnHover: true });
+    m.on("click", () => { if (!game && !pickMode) openPoi(p.id, true); });
+    poiMarkers[p.id] = m; (p.rank ? poiTop : poiRest).addLayer(m);
+    poiNames.addLayer(L.marker(p.ll, { interactive: false, icon: divIcon('<div class="poi-label">' + esc(p.name) + "</div>") }));
+  });
+
+  // Tu ubicación
+  const meLayer = L.layerGroup().addTo(map);
+
+  function layerVisibility() {
+    const z = map.getZoom(), hideAnswers = game && game.type === "where";
+    const show = (layer, on) => { if (on && !map.hasLayer(layer)) layer.addTo(map); if (!on && map.hasLayer(layer)) map.removeLayer(layer); };
+    show(stateLabels, z >= 5 && z <= 7 && !hideAnswers);
+    show(regionBig, z >= 5 && z <= 7 && !hideAnswers);
+    show(regionSmall, z >= 6 && z <= 8 && !hideAnswers);
+    show(peakBig, z >= 5 && !hideAnswers);
+    show(peakSmall, z >= 6 && !hideAnswers);
+    show(riverNames, z >= 6 && z <= 11 && !hideAnswers);
+    show(poiTop, z >= 6 && !hideAnswers);
+    show(poiRest, z >= 10 && !hideAnswers);
+    show(poiNames, z >= 14 && !hideAnswers);
+    show(stopMarkers, z <= 13 && !hideAnswers);
+    show(cityMarkers, z >= 6 && z <= 13 && !hideAnswers);
+    document.getElementById("map").dataset.z = z >= 7 ? "hi" : "lo";
+    if (riverSel || z === 7 || z === 6) riverLayer.setStyle(riverStyle);
+  }
 
   /* ---------- foco: qué estás mirando ---------- */
-  let focus = { kind: "place", key: "india" }, poiSel = null, topicSel = "geo", tab = "explore";
+  let focus = { kind: "place", key: "india" }, sel = null, topicSel = "geo", tab = "explore";
+  // sel: { t: "poi", id } | { t: "feat", id } | { t: "me" }
   function computeFocus() {
     const c = map.getCenter(), z = map.getZoom(), ll = [c.lat, c.lng];
     if (z >= 8) {
       let best = null, bd = 1e9;
-      STOPS.forEach((k) => { const d = km(ll, P[k].ll); if (d < bd) { bd = d; best = k; } });
-      const lim = z >= 11 ? 40 : z >= 9 ? 70 : 45;
+      CITIES.forEach((k) => { const d = km(ll, P[k].ll); if (d < bd) { bd = d; best = k; } });
+      const lim = z >= 11 ? 35 : z >= 9 ? 60 : 40;
       if (best && bd < lim) return { kind: "place", key: best };
     }
     if (z >= 6) {
-      const st = stateAt(c);
-      if (st) { const k = window.STATE_KEY[st]; return k ? { kind: "place", key: k, state: st } : { kind: "state", state: st }; }
-      const n = neighAt(c);
-      if (n) return { kind: "foreign", name: n };
-      return { kind: "sea" };
+      const st = stateAt(c.lat, c.lng);
+      if (st) return KEY_OF_STATE[st] ? { kind: "place", key: KEY_OF_STATE[st] } : { kind: "state", state: st };
+      const n = neighAt(c.lat, c.lng);
+      return n ? { kind: "foreign", name: n } : { kind: "sea" };
     }
     return { kind: "place", key: "india" };
   }
-  function focusName(f) { return f.kind === "place" ? P[f.key].name : f.kind === "state" ? (window.STATE_INFO[f.state] || [f.state])[0] : f.kind === "foreign" ? f.name : "Océano Índico"; }
-  function sameFocus(a, b) { return a.kind === b.kind && a.key === b.key && a.state === b.state && a.name === b.name; }
+  function focusName(f) { return f.kind === "place" ? P[f.key].name : f.kind === "state" ? stateNameEs(f.state) : f.kind === "foreign" ? f.name : "Océano Índico"; }
+  const sameFocus = (a, b) => a.kind === b.kind && a.key === b.key && a.state === b.state && a.name === b.name;
+  function focusStateName(f) {
+    if (map.getZoom() < 6) return null;
+    if (f.kind === "state") return f.state;
+    if (f.kind !== "place") return null;
+    return STATE_OF_KEY[f.key] || CITY_STATE[f.key] || null;
+  }
 
   function onMove() {
     layerVisibility();
     if (game) return;
     const f = computeFocus();
-    let st = f.kind === "state" ? f.state : f.kind === "place" ? (f.state || ({ rajasthan: "Rajasthan", uttarpradesh: "Uttar Pradesh", delhi: "Delhi", agra: "Uttar Pradesh", jodhpur: "Rajasthan", ranakpur: "Rajasthan", udaipur: "Rajasthan" })[f.key] || null) : null;
-    if (map.getZoom() < 6) st = null;
+    const st = focusStateName(f);
     if (st !== focusState) { focusState = st; stateLayer.setStyle(stateStyle); }
     $("#lensLabel").textContent = nearLabel(f);
-    if (!sameFocus(f, focus)) {
-      focus = f;
-      if (poiSel && (f.kind !== "place" || POIS.find((p) => p.id === poiSel).city !== f.key)) selectPoi(null);
-      if (f.kind === "place") markSeen(f.key);
-      if (tab === "explore") renderExplore();
-      renderRoute();
-    }
+    let dirty = false;
+    if (sel && sel.t !== "me" && !map.getBounds().pad(.2).contains(selLL())) { clearSel(); dirty = true; }
+    if (!sameFocus(f, focus)) { focus = f; if (f.kind === "place") markSeen(f.key); dirty = true; renderRoute(); }
+    if (dirty && tab === "explore") renderExplore();
   }
   function nearLabel(f) {
-    const z = map.getZoom();
-    if (z >= 13) {
+    if (map.getZoom() >= 13) {
       const c = map.getCenter(), ll = [c.lat, c.lng];
       let best = null, bd = 1e9; POIS.forEach((p) => { const d = km(ll, p.ll); if (d < bd) { bd = d; best = p; } });
       if (best && bd < 1.5) return best.name + " · " + fmtDist(bd);
@@ -151,23 +197,31 @@
   }
   function markSeen(k) { if (!S.seen[k]) { S.seen[k] = 1; addXP(5, "Has llegado a " + P[k].name); } }
 
-  function goPlace(k) { const p = P[k]; map.flyTo(p.ll, p.zoom, { duration: 1.4 }); }
+  function goPlace(k) { map.flyTo(P[k].ll, P[k].zoom, { duration: 1.4 }); }
+  const poiById = (id) => POIS.find((x) => x.id === id), featById = (id) => FEAT.find((x) => x.id === id);
+  function selLL() { return sel.t === "poi" ? poiById(sel.id).ll : sel.t === "feat" ? featById(sel.id).ll : S.loc && S.loc.ll; }
+  function clearSel() {
+    if (sel && sel.t === "poi") poiMarkers[sel.id].setIcon(poiIcon(poiById(sel.id), false));
+    if (sel && sel.t === "feat" && riverSel) { riverSel = null; riverLayer.setStyle(riverStyle); }
+    sel = null;
+  }
   function openPoi(id, fly) {
-    const p = POIS.find((x) => x.id === id);
-    selectPoi(id);
-    if (fly) map.flyTo(p.ll, Math.max(map.getZoom(), 15), { duration: 1 });
-    focus = { kind: "place", key: p.city }; markSeen(p.city);
+    const p = poiById(id);
+    clearSel(); sel = { t: "poi", id }; poiMarkers[id].setIcon(poiIcon(p, true));
+    if (fly) map.flyTo(p.ll, Math.max(map.getZoom(), p.rank && map.getZoom() < 9 ? 13 : 15), { duration: 1 });
     if (!S.read["poi:" + id]) { S.read["poi:" + id] = 1; addXP(3, p.name); }
     setTab("explore");
-    $("#panel").scrollTop = 0;
   }
-  function selectPoi(id) {
-    if (poiSel && poiMarkers[poiSel]) poiMarkers[poiSel].setIcon(poiIcon(POIS.find((p) => p.id === poiSel), false));
-    poiSel = id;
-    if (id) poiMarkers[id].setIcon(poiIcon(POIS.find((p) => p.id === id), true));
+  function openFeat(id, fly) {
+    const f = featById(id);
+    clearSel(); sel = { t: "feat", id };
+    if (f.kind === "river") { riverSel = id; riverLayer.setStyle(riverStyle); }
+    if (fly) map.flyTo(f.ll, f.kind === "peak" ? 9 : 7, { duration: 1 });
+    if (!S.read["geo:" + id]) { S.read["geo:" + id] = 1; addXP(3, f.name); }
+    setTab("explore");
   }
 
-  /* ---------- barra de ruta ---------- */
+  /* ---------- barra de ruta y botones ---------- */
   function renderRoute() {
     const cur = focus.kind === "place" ? focus.key : null;
     $("#route").innerHTML = '<button data-go="india" class="' + (cur === "india" ? "on" : "") + '">India</button>' +
@@ -175,13 +229,88 @@
   }
   $("#route").addEventListener("click", (e) => { const b = e.target.closest("button[data-go]"); if (b && !game) goPlace(b.dataset.go); });
   $("#btnIndia").onclick = () => { if (!game) goPlace("india"); };
-  $("#btnLocate").onclick = () => {
-    if (!navigator.geolocation) return toast("Tu navegador no da la ubicación.");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => { const ll = [pos.coords.latitude, pos.coords.longitude]; L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: css("--blue"), fillOpacity: 1 }).addTo(map); map.flyTo(ll, 14); },
-      () => toast("No puedo ver tu ubicación aquí. Abre la versión independiente (index.html) para usar el GPS."),
-      { timeout: 8000 });
-  };
+  $("#btnLocate").onclick = () => { if (!game) locate(); };
+
+  /* ---------- ubicación ---------- */
+  let watchId = null, gpsState = "idle";
+  function drawMe() {
+    meLayer.clearLayers();
+    if (!S.loc) return;
+    if (S.loc.acc && S.loc.acc < 3000) meLayer.addLayer(L.circle(S.loc.ll, { radius: S.loc.acc, color: css("--blue"), weight: 1, fillOpacity: .1, interactive: false }));
+    const m = L.marker(S.loc.ll, { zIndexOffset: 2000, icon: divIcon('<div class="me-pin' + (S.loc.src === "gps" ? " live" : "") + '"></div>') });
+    m.on("click", () => { if (!game && !pickMode) showMe(false); });
+    meLayer.addLayer(m);
+  }
+  function setLoc(ll, src, acc) {
+    const first = !S.loc;
+    S.loc = { ll: [+ll[0].toFixed(5), +ll[1].toFixed(5)], src, acc: acc || null, t: Date.now() };
+    save(); drawMe();
+    if (first) addXP(5, "Ubicación marcada");
+  }
+  function locate() {
+    if (S.loc && sel && sel.t === "me") { map.flyTo(S.loc.ll, Math.max(map.getZoom(), 14), { duration: 1 }); return; }
+    if (S.loc && S.loc.src === "gps" && watchId != null) { showMe(true); return; }
+    if (!navigator.geolocation) { gpsState = "denied"; showMe(false); return; }
+    gpsState = "asking"; showMe(false); toast("Buscando tu posición...");
+    let got = false;
+    try {
+      watchId = navigator.geolocation.watchPosition((pos) => {
+        const firstFix = !got; got = true; gpsState = "ok";
+        setLoc([pos.coords.latitude, pos.coords.longitude], "gps", pos.coords.accuracy);
+        if (firstFix) showMe(true); else if (sel && sel.t === "me" && tab === "explore") renderExplore();
+      }, () => { if (!got) { gpsState = "denied"; stopWatch(); if (sel && sel.t === "me") renderExplore(); } }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    } catch (e) { gpsState = "denied"; showMe(false); }
+  }
+  function stopWatch() { if (watchId != null && navigator.geolocation) navigator.geolocation.clearWatch(watchId); watchId = null; }
+  function showMe(fly) {
+    clearSel(); sel = { t: "me" };
+    if (fly && S.loc) map.flyTo(S.loc.ll, Math.max(map.getZoom(), 13), { duration: 1.2 });
+    setTab("explore");
+  }
+  function parseCoords(s) {
+    s = s.trim();
+    let m = s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || s.match(/[?&](?:q|query|ll|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i) || s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/);
+    if (m) return [parseFloat(m[1]), parseFloat(m[2])];
+    m = s.match(/(\d+(?:\.\d+)?)\s*°?\s*([NS])[\s,]+(\d+(?:\.\d+)?)\s*°?\s*([EO W])/i);
+    if (m) return [(m[2].toUpperCase() === "S" ? -1 : 1) * parseFloat(m[1]), (/[OW]/i.test(m[4]) ? -1 : 1) * parseFloat(m[3])];
+    return null;
+  }
+  function meCard() {
+    let h = '<section class="me-card"><button class="close" data-closesel aria-label="Cerrar">×</button><div class="eyebrow">Tu ubicación</div>';
+    if (S.loc) {
+      const ll = S.loc.ll, st = stateAt(ll[0], ll[1]);
+      const near = POIS.map((p) => [p, km(ll, p.ll)]).sort((a, b) => a[1] - b[1]).slice(0, 6);
+      let city = null, cd = 1e9; CITIES.forEach((k) => { const d = km(ll, P[k].ll); if (d < cd) { cd = d; city = k; } });
+      const ago = Math.round((Date.now() - S.loc.t) / 60000);
+      h += "<h3>" + (cd < 30 ? "Estás en " + esc(P[city].name) : st ? "Estás en " + esc(stateNameEs(st)) : "Estás fuera de India") + "</h3>";
+      h += '<p class="muted" style="margin:0">' + (S.loc.src === "gps" ? "GPS" + (S.loc.acc ? " · precisión ±" + fmtDist(S.loc.acc / 1000) : "") + (watchId != null ? " · en directo" : "") : "Marcada a mano") + " · " + (ago < 1 ? "ahora" : "hace " + (ago < 60 ? ago + " min" : Math.round(ago / 60) + " h")) + "</p>";
+      h += '<div class="sec-title" style="margin-top:6px">Cerca de ti</div><ul class="pois">' + near.map((x) => '<li><button data-poi="' + x[0].id + '"><span class="glyph">' + GLYPH[x[0].type] + "</span><span>" + esc(x[0].name) + '</span><span class="yr">' + fmtDist(x[1]) + "</span></button></li>").join("") + "</ul>";
+      h += '<div class="row"><button class="btn" data-gome>Centrar en mí</button>' + (city && cd < 30 ? '<button class="btn ghost" data-go-place="' + city + '">Ficha de ' + esc(P[city].name) + "</button>" : "") + "</div>";
+    } else {
+      h += "<h3>" + (gpsState === "asking" ? "Buscando tu posición..." : "¿Dónde estás?") + "</h3>";
+    }
+    if (gpsState === "denied" || !S.loc || S.loc.src !== "gps") {
+      h += '<div class="loc-help">' + (gpsState === "denied" ? '<p style="margin:0"><b>Esta vista no puede leer el GPS de tu móvil.</b> Puedes marcar tu posición de dos formas:</p>' : '<p style="margin:0">También puedes marcar tu posición a mano:</p>') +
+        '<button class="btn accent" data-pickmap>Tocar en el mapa dónde estoy</button>' +
+        '<form id="coordForm" class="coordform"><input id="coordInput" placeholder="Pega coordenadas o un enlace de Google Maps" autocomplete="off"><button class="btn" type="submit">Usar</button></form>' +
+        '<p class="muted" style="margin:0">En Google Maps, toca tu punto azul (o mantén pulsado un sitio): verás las coordenadas, como 26.2978, 73.0185. Cópialas y pégalas aquí.</p>' +
+        (gpsState !== "denied" && gpsState !== "asking" ? '<button class="btn ghost" data-gps>Intentar con el GPS</button>' : "") + "</div>";
+    }
+    if (S.loc) h += '<div class="row"><button class="btn ghost" data-forget>Borrar mi ubicación</button></div>';
+    return h + "</section>";
+  }
+  function startPick() {
+    pickMode = true; document.getElementById("app").classList.add("picking");
+    $("#pickBanner").hidden = false;
+    if (window.matchMedia("(max-width: 760px)").matches) $("#panel").classList.remove("big");
+  }
+  function endPick() { pickMode = false; document.getElementById("app").classList.remove("picking"); $("#pickBanner").hidden = true; }
+  $("#pickCancel").onclick = endPick;
+  map.on("click", (e) => {
+    if (!pickMode) return;
+    endPick(); stopWatch(); setLoc([e.latlng.lat, e.latlng.lng], "manual", null); showMe(false);
+    toast("Ubicación marcada");
+  });
 
   /* ---------- pestañas ---------- */
   function setTab(t) {
@@ -196,29 +325,39 @@
 
   /* ---------- Explorar ---------- */
   function renderExplore() {
-    const el = $("#panelIn");
     let h = "";
-    if (poiSel) h += poiCard(POIS.find((p) => p.id === poiSel));
+    if (sel && sel.t === "poi") h += poiCard(poiById(sel.id));
+    else if (sel && sel.t === "feat") h += featCard(featById(sel.id));
+    else if (sel && sel.t === "me") h += meCard();
     if (focus.kind === "place") h += placeView(focus.key);
-    else if (focus.kind === "state") h += stateView(focus.state);
-    else if (focus.kind === "foreign") h += '<section class="place"><div class="eyebrow">Fuera de India</div><h2>' + esc(focus.name) + '</h2><p class="tag">Estás mirando un país vecino. Este mapa se centra en India, pero puedes preguntarle a Claude por este lugar.</p></section>';
+    else if (focus.kind === "state") h += '<section class="place"><div class="eyebrow">estado o territorio</div><h2>' + esc(stateNameEs(focus.state)) + '</h2><p class="tag">Capital: <b>' + esc((window.STATE_INFO[focus.state] || ["", "—"])[1]) + "</b></p></section>";
+    else if (focus.kind === "foreign") h += '<section class="place"><div class="eyebrow">Fuera de India</div><h2>' + esc(focus.name) + '</h2><p class="tag">Estás mirando un país vecino. Puedes preguntarle a Claude por este lugar.</p></section>';
     else h += '<section class="place"><div class="eyebrow">Agua</div><h2>Océano Índico</h2><p class="tag">El único océano que lleva el nombre de un país. Mueve el mapa hacia tierra firme.</p></section>';
     h += askBox();
-    el.innerHTML = h;
-    wireAsk();
+    $("#panelIn").innerHTML = h;
+    wireAsk(); wireTopics();
+    const cf = $("#coordForm");
+    if (cf) cf.onsubmit = (e) => { e.preventDefault(); const ll = parseCoords($("#coordInput").value); if (!ll || Math.abs(ll[0]) > 90 || Math.abs(ll[1]) > 180) { toast("No reconozco esas coordenadas. Prueba con algo como 26.2978, 73.0185"); return; } stopWatch(); setLoc(ll, "manual", null); showMe(true); };
   }
+  function topicsOf(k) { return TOPICS.filter((t) => P[k].sections[t.id] && P[k].sections[t.id].length); }
   function placeView(k) {
-    const p = P[k];
+    const p = P[k], tops = topicsOf(k);
+    if (!tops.some((t) => t.id === topicSel)) topicSel = tops[0] ? tops[0].id : "geo";
     const stop = p.stop ? " · parada " + p.stop + " de tu viaje" : "";
-    const pois = POIS.filter((x) => x.city === k);
-    const readN = TOPICS.filter((t) => S.read[k + ":" + t.id]).length;
-    let h = '<section class="place"><div class="eyebrow">' + esc(p.level) + esc(stop) + "</div><h2>" + esc(p.name) + '</h2><div class="local">' + esc(p.local) + '</div><p class="tag">' + esc(p.tagline) + "</p></section>";
+    let h = '<section class="place"><div class="eyebrow">' + esc(p.level) + esc(stop) + "</div><h2>" + esc(p.name) + "</h2>" + (p.local ? '<div class="local">' + esc(p.local) + "</div>" : "") + '<p class="tag">' + esc(p.tagline) + "</p></section>";
     h += '<dl class="facts">' + p.facts.map((f) => "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>").join("") + "</dl>";
-    h += '<section><div class="sec-title">Aprende sobre ' + esc(p.name) + " <small>" + readN + "/" + TOPICS.length + ' leídos</small></div><div class="topics" style="margin-top:8px">' +
-      TOPICS.map((t) => '<button data-topic="' + t.id + '" aria-pressed="' + (t.id === topicSel) + '" class="' + (S.read[k + ":" + t.id] ? "read" : "") + '">' + esc(t.label) + "</button>").join("") + "</div></section>";
-    const items = p.sections[topicSel] || [];
-    h += '<section class="topic-body" id="topicBody"><h3>' + esc(TOPICS.find((t) => t.id === topicSel).label) + "</h3><ul>" + items.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></section>";
-    if (pois.length) h += '<section><div class="sec-title">Qué ver <small>toca para ir</small></div><ul class="pois">' + pois.map((x) => '<li><button data-poi="' + x.id + '"><span class="glyph">' + GLYPH[x.type] + "</span><span>" + esc(x.name) + '</span><span class="yr">' + (x.year ? x.year : "") + "</span></button></li>").join("") + "</ul></section>";
+    h += '<section id="topicWrap">' + topicBlock(k, "") + "</section>";
+    // Lugares de esta ficha, ordenados por cercanía al centro del mapa
+    const c = map.getCenter(), ref = [c.lat, c.lng];
+    let pois = POIS.filter((x) => x.city === k);
+    const subCities = p.level !== "ciudad" && p.level !== "lugar" && k !== "india" ? CITIES.filter((ck) => CITY_STATE[ck] === STATE_OF_KEY[k]) : k === "india" ? STOPS : [];
+    if (subCities.length) h += '<section><div class="sec-title">' + (k === "india" ? "Tu ruta" : "Ciudades con ficha") + '</div><div class="picker" style="margin-top:8px">' + subCities.map((ck) => '<button data-go-place="' + ck + '">' + esc(P[ck].name) + "</button>").join("") + "</div></section>";
+    if (pois.length) {
+      pois = pois.map((x) => [x, km(ref, x.ll)]).sort((a, b) => a[1] - b[1]);
+      h += '<section><div class="sec-title">Qué ver <small>' + pois.length + " lugares · toca para ir</small></div><ul class=\"pois\">" + pois.map((x) => '<li><button data-poi="' + x[0].id + '"><span class="glyph">' + GLYPH[x[0].type] + "</span><span>" + esc(x[0].name) + '</span><span class="yr">' + (S.read["poi:" + x[0].id] ? "✓ " : "") + (x[0].year ? yearTxt(x[0].year) : "") + "</span></button></li>").join("") + "</ul></section>";
+    }
+    const feats = k === "india" ? FEAT.filter((f) => f.rank) : FEAT.filter((f) => km(p.ll, f.ll) < (p.level === "estado" || p.level === "territorio de la unión" ? 350 : 120)).slice(0, 8);
+    if (feats.length) h += '<section><div class="sec-title">' + (k === "india" ? "Grandes montañas, ríos y regiones" : "Geografía cercana") + '</div><div class="picker" style="margin-top:8px">' + feats.map((f) => '<button data-feat="' + f.id + '">' + (f.kind === "peak" ? "▲ " : f.kind === "river" ? "≈ " : "") + esc(f.name) + "</button>").join("") + "</div></section>";
     if (p.quiz && p.quiz.length) {
       const best = S.quiz[k];
       h += '<div class="cta"><p>' + (best != null ? "Tu mejor nota en " + esc(p.name) + ": " + best + "%" : "¿Cuánto sabes de " + esc(p.name) + "?") + '</p><button class="btn accent" data-quiz="' + k + '">Hacer el reto</button></div>';
@@ -226,39 +365,85 @@
     setTimeout(() => markRead(k, topicSel), 0);
     return h;
   }
-  function stateView(st) {
-    const info = window.STATE_INFO[st] || [st, "—"];
-    return '<section class="place"><div class="eyebrow">estado o territorio</div><h2>' + esc(info[0]) + '</h2><p class="tag">Capital: <b>' + esc(info[1]) + '</b></p></section><p class="muted">Este estado no está en tu ruta, así que no tiene ficha completa. Pregúntale a Claude por su historia, su gente o qué ver, o vuelve a una parada del viaje.</p>';
+  function topicBlock(k, anim) {
+    const tops = topicsOf(k), i = tops.findIndex((t) => t.id === topicSel), t = tops[i];
+    const readN = tops.filter((x) => S.read[k + ":" + x.id]).length;
+    let h = '<div class="sec-title">Aprende sobre ' + esc(P[k].name) + " <small>" + readN + "/" + tops.length + ' leídos</small></div><div class="topics" id="topics">' +
+      tops.map((x) => '<button data-topic="' + x.id + '" aria-pressed="' + (x.id === topicSel) + '" class="' + (S.read[k + ":" + x.id] ? "read" : "") + '">' + esc(x.label) + "</button>").join("") + "</div>";
+    h += '<div class="topic-body ' + anim + '" id="topicBody" tabindex="0" aria-roledescription="carrusel"><div class="topic-head"><button class="arrow" data-step="-1" aria-label="Tema anterior">‹</button><h3>' + esc(t.label) + '</h3><span class="count">' + (i + 1) + " / " + tops.length + '</span><button class="arrow" data-step="1" aria-label="Tema siguiente">›</button></div><ul>' +
+      P[k].sections[t.id].map((s) => "<li>" + esc(s) + "</li>").join("") + '</ul><div class="dots" aria-hidden="true">' + tops.map((x, j) => "<i" + (j === i ? ' class="on"' : "") + "></i>").join("") + '</div><p class="swipe-hint">Desliza a los lados para cambiar de tema</p></div>';
+    return h;
+  }
+  function stepTopic(dir) {
+    if (focus.kind !== "place") return;
+    const k = focus.key, tops = topicsOf(k), i = tops.findIndex((t) => t.id === topicSel);
+    const n = (i + dir + tops.length) % tops.length;
+    setTopic(tops[n].id, dir > 0 ? "in-right" : "in-left");
+  }
+  function setTopic(id, anim) {
+    const k = focus.key; topicSel = id;
+    $("#topicWrap").innerHTML = topicBlock(k, anim || "");
+    wireTopics(); markRead(k, id);
+    const b = document.querySelector('#topics button[aria-pressed="true"]');
+    if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }
+  function wireTopics() {
+    const el = $("#topicBody"); if (!el) return;
+    let x0 = null, y0 = 0, dx = 0, horiz = false;
+    el.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; horiz = false; });
+    el.addEventListener("pointermove", (e) => {
+      if (x0 == null) return;
+      dx = e.clientX - x0; const dy = e.clientY - y0;
+      if (!horiz && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) horiz = true;
+      if (horiz) el.style.transform = "translateX(" + dx * .45 + "px)";
+    });
+    const end = () => { if (x0 == null) return; x0 = null; el.style.transform = ""; if (horiz && Math.abs(dx) > 45) stepTopic(dx < 0 ? 1 : -1); };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", () => { x0 = null; el.style.transform = ""; });
+    el.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") stepTopic(1); if (e.key === "ArrowLeft") stepTopic(-1); });
   }
   function poiCard(p) {
     const g = "https://www.google.com/maps/search/?api=1&query=" + p.ll[0] + "," + p.ll[1];
-    return '<section class="poi-card"><button class="close" data-closepoi aria-label="Cerrar">×</button><div class="eyebrow">' + esc(TYPE_ES[p.type]) + (p.year ? " · " + p.year : "") + " · " + esc(P[p.city].name) + "</div><h3>" + esc(p.name) + "</h3><p style=\"margin:0\">" + esc(p.text) + '</p><div class="fact"><b>Fíjate:</b> ' + esc(p.fact) + '</div><div class="row"><a class="btn ghost" href="' + g + '" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div></section>';
+    const dist = S.loc ? " · a " + fmtDist(km(S.loc.ll, p.ll)) + " de ti" : "";
+    return '<section class="poi-card"><button class="close" data-closesel aria-label="Cerrar">×</button><div class="eyebrow">' + esc(TYPE_ES[p.type]) + (p.year ? " · " + yearTxt(p.year) : "") + " · " + esc(P[p.city].name) + esc(dist) + "</div><h3>" + esc(p.name) + '</h3><p style="margin:0">' + esc(p.text) + '</p><div class="fact"><b>Fíjate:</b> ' + esc(p.fact) + '</div><div class="row"><a class="btn ghost" href="' + g + '" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div></section>';
   }
-  function markRead(k, t) { const id = k + ":" + t; if (!S.read[id]) { S.read[id] = 1; addXP(2, ""); const b = document.querySelector('.topics button[data-topic="' + t + '"]'); if (b) b.classList.add("read"); } }
+  function featCard(f) {
+    const meta = f.kind === "peak" ? fmtInt(f.elev) + " m" : f.kind === "river" && f.len ? fmtInt(f.len) + " km de largo" : "";
+    return '<section class="poi-card geo"><button class="close" data-closesel aria-label="Cerrar">×</button><div class="eyebrow">' + esc(KIND_ES[f.kind]) + (meta ? " · " + esc(meta) : "") + "</div><h3>" + esc(f.name) + '</h3><p style="margin:0">' + esc(f.text) + "</p>" + (f.fact ? '<div class="fact"><b>Fíjate:</b> ' + esc(f.fact) + "</div>" : "") + "</section>";
+  }
+  function markRead(k, t) { const id = k + ":" + t; if (!S.read[id]) { S.read[id] = 1; addXP(2, ""); const b = document.querySelector('#topics button[data-topic="' + t + '"]'); if (b) b.classList.add("read"); } }
 
   $("#panelIn").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-topic]"); if (t && focus.kind === "place") { topicSel = t.dataset.topic; renderExplore(); const tb = $("#topicBody"); tb && tb.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+    if (tab !== "explore") return;
+    const st = e.target.closest("[data-step]"); if (st) { stepTopic(+st.dataset.step); return; }
+    const t = e.target.closest("[data-topic]"); if (t && focus.kind === "place") { const tops = topicsOf(focus.key).map((x) => x.id); setTopic(t.dataset.topic, tops.indexOf(t.dataset.topic) > tops.indexOf(topicSel) ? "in-right" : "in-left"); return; }
     const p = e.target.closest("[data-poi]"); if (p) { openPoi(p.dataset.poi, true); return; }
-    if (e.target.closest("[data-closepoi]")) { selectPoi(null); renderExplore(); return; }
+    const f = e.target.closest("[data-feat]"); if (f) { openFeat(f.dataset.feat, true); return; }
+    const gp = e.target.closest("[data-go-place]"); if (gp) { clearSel(); goPlace(gp.dataset.goPlace); return; }
+    if (e.target.closest("[data-closesel]")) { clearSel(); renderExplore(); return; }
+    if (e.target.closest("[data-pickmap]")) { startPick(); return; }
+    if (e.target.closest("[data-gps]")) { locate(); return; }
+    if (e.target.closest("[data-gome]")) { map.flyTo(S.loc.ll, Math.max(map.getZoom(), 14), { duration: 1 }); return; }
+    if (e.target.closest("[data-forget]")) { stopWatch(); S.loc = null; gpsState = "idle"; save(); drawMe(); clearSel(); renderExplore(); return; }
     const q = e.target.closest("[data-quiz]"); if (q) { setTab("play"); startQuiz(q.dataset.quiz); return; }
   });
 
   /* ---------- Pregúntale a Claude (capability sample) ---------- */
   let sample = null, askCtl = null;
   if (window.claude && window.claude.use) window.claude.use("sample").then((s) => { sample = s; if (tab === "explore" && !game) renderExplore(); if (tab === "play" && !game) renderPlay(); }).catch(() => {});
+  function selName() { return sel && sel.t === "poi" ? poiById(sel.id).name : sel && sel.t === "feat" ? featById(sel.id).name : focusName(focus); }
   function contextText() {
     const c = map.getCenter();
     let ctx = "El viajero está mirando en el mapa: " + focusName(focus) + " (centro " + c.lat.toFixed(4) + ", " + c.lng.toFixed(4) + ", zoom " + map.getZoom() + ").";
-    if (poiSel) { const p = POIS.find((x) => x.id === poiSel); ctx += " Ha seleccionado el monumento: " + p.name + "."; }
+    if (sel && sel.t !== "me") ctx += " Ha seleccionado: " + selName() + ".";
     const near = POIS.map((p) => [p, km([c.lat, c.lng], p.ll)]).filter((x) => x[1] < 5).sort((a, b) => a[1] - b[1]).slice(0, 4);
     if (near.length && map.getZoom() >= 12) ctx += " Cerca del centro: " + near.map((x) => x[0].name + " (" + fmtDist(x[1]) + ")").join(", ") + ".";
+    if (S.loc) ctx += " El viajero está físicamente en " + S.loc.ll.join(", ") + ".";
     return ctx + " Su viaje: Delhi → Agra → Jodhpur → Ranakpur → Udaipur.";
   }
   function askBox() {
     if (!sample) return "";
-    const n = poiSel ? POIS.find((p) => p.id === poiSel).name : focusName(focus);
     const sugg = ["¿Qué estoy viendo aquí?", "Cuéntame una leyenda local", "¿Qué comer aquí?", "Un consejo de etiqueta o seguridad", "Explícaselo a un niño"];
-    return '<section class="ask"><div class="sec-title">Pregúntale a Claude <small>sobre ' + esc(n) + '</small></div><form id="askForm"><input id="askInput" placeholder="Ej.: ¿por qué el mármol del Taj cambia de color?" autocomplete="off"><button class="btn" type="submit">Preguntar</button></form><div class="chips">' +
+    return '<section class="ask"><div class="sec-title">Pregúntale a Claude <small>sobre ' + esc(selName()) + '</small></div><form id="askForm"><input id="askInput" placeholder="Ej.: ¿por qué el mármol del Taj cambia de color?" autocomplete="off"><button class="btn" type="submit">Preguntar</button></form><div class="chips">' +
       sugg.map((s) => '<button type="button" data-sugg="' + esc(s) + '">' + esc(s) + "</button>").join("") + '</div><div class="answer" id="answer" aria-live="polite"></div></section>';
   }
   function wireAsk() {
@@ -275,7 +460,7 @@
       "Termina con una pregunta corta para que el viajero piense o observe algo en el lugar.\n\n" + contextText() + "\n\nPregunta: " + question;
     try {
       await sample(prompt, { signal: askCtl.signal, modelTier: "quick", onText: ({ text }) => { out.textContent = text; } });
-      if (!S.read["ask:" + focusName(focus)]) { S.read["ask:" + focusName(focus)] = 1; addXP(4, "Curiosidad"); }
+      if (!S.read["ask:" + selName()]) { S.read["ask:" + selName()] = 1; addXP(4, "Curiosidad"); }
     } catch (e) {
       if (e && e.code === "cancelled") return;
       out.textContent = e && e.code === "not_granted" ? "No se ha dado permiso para usar Claude en esta página." : e && e.code === "rate_limited" ? "Demasiadas preguntas seguidas. Espera un momento." : "No he podido obtener respuesta. Inténtalo de nuevo.";
@@ -284,30 +469,33 @@
 
   /* ---------- Retos ---------- */
   let pickPlace = "delhi";
-  function renderPlay() {
+  const hasWhere = (k) => POIS.filter((p) => p.city === k).length >= 3;
+  function renderPlay(keep) {
     if (game) return;
-    if (focus.kind === "place") pickPlace = focus.key;
-    const places = ["india"].concat(STOPS).concat(["rajasthan", "uttarpradesh"]);
+    if (!keep && focus.kind === "place" && P[focus.key].quiz && P[focus.key].quiz.length) pickPlace = focus.key;
+    if (!P[pickPlace].quiz) pickPlace = "india";
     let h = '<section class="place"><div class="eyebrow">Aprender jugando</div><h2>Retos</h2><p class="tag">Elige un lugar y un juego. Cada acierto suma XP y, si sacas un 80% o más en el test, consigues el sello para tu pasaporte.</p></section>';
-    h += '<div class="picker" id="picker">' + places.map((k) => '<button data-pick="' + k + '" aria-pressed="' + (k === pickPlace) + '">' + esc(P[k].name) + "</button>").join("") + "</div>";
+    h += '<div class="picker" id="picker">' + QUIZ_KEYS.map((k) => '<button data-pick="' + k + '" aria-pressed="' + (k === pickPlace) + '">' + esc(P[k].name) + "</button>").join("") + "</div>";
     h += '<div class="games">' +
       gameBtn("quiz", "?", "Test de " + P[pickPlace].name, P[pickPlace].quiz.length + " preguntas con explicación") +
-      gameBtn("where", "◎", "¿Dónde está?", POIS.some((p) => p.city === pickPlace) ? "Toca en el mapa dónde está cada monumento de " + P[pickPlace].name : "Sitúa las ciudades de tu viaje en el mapa de India") +
+      (hasWhere(pickPlace) ? gameBtn("where", "◎", "¿Dónde está? · " + P[pickPlace].name, "Toca en el mapa dónde está cada lugar") : "") +
       gameBtn("cities", "⌖", "Ciudades en el mapa", "Sitúa tus cinco paradas sobre el mapa de India") +
+      gameBtn("nature", "▲", "Montañas y ríos", "Sitúa picos, ríos y desiertos de India") +
       gameBtn("time", "↕", "Línea del tiempo", "Ordena 5 acontecimientos del más antiguo al más reciente") +
-      (sample ? gameBtn("ai", "✦", "Reto sorpresa de Claude", "5 preguntas nuevas sobre " + focusName(focus)) : "") + "</div>";
+      (sample ? gameBtn("ai", "✦", "Reto sorpresa de Claude", "5 preguntas nuevas sobre " + selName()) : "") + "</div>";
     $("#panelIn").innerHTML = h;
   }
   const gameBtn = (id, ic, t, s) => '<button class="game" data-game="' + id + '"><span class="ic">' + ic + "</span><span><b>" + esc(t) + "</b><span>" + esc(s) + "</span></span></button>";
 
   $("#panelIn").addEventListener("click", (e) => {
     if (tab !== "play") return;
-    const pk = e.target.closest("[data-pick]"); if (pk) { pickPlace = pk.dataset.pick; if (P[pickPlace]) goPlace(pickPlace); renderPlayKeep(); return; }
+    const pk = e.target.closest("[data-pick]"); if (pk) { pickPlace = pk.dataset.pick; goPlace(pickPlace); renderPlay(true); return; }
     const g = e.target.closest("[data-game]"); if (g) {
       const t = g.dataset.game;
       if (t === "quiz") startQuiz(pickPlace);
-      else if (t === "where") POIS.some((p) => p.city === pickPlace) ? startWhere(pickPlace) : startWhere(null);
+      else if (t === "where") startWhere(pickPlace);
       else if (t === "cities") startWhere(null);
+      else if (t === "nature") startWhere("@nature");
       else if (t === "time") startTime();
       else if (t === "ai") startAI();
       return;
@@ -317,7 +505,6 @@
     if (e.target.closest("[data-exit]")) { endGame(); renderPlay(); return; }
     const o = e.target.closest("[data-ord]"); if (o && game && game.type === "time") { pickOrder(+o.dataset.ord); return; }
   });
-  function renderPlayKeep() { const keep = pickPlace; renderPlay(); pickPlace = keep; document.querySelectorAll("[data-pick]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pick === keep))); }
 
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function endGame() {
@@ -339,15 +526,14 @@
     const g = game, el = $("#panelIn");
     if (g.i >= g.qs.length) {
       const ok = g.res.filter(Boolean).length, pct = Math.round(ok / g.qs.length * 100);
-      let msg = pct === 100 ? "¡Perfecto!" : pct >= 80 ? "¡Sello conseguido!" : pct >= 50 ? "Bien. Repasa las fichas y vuelve a intentarlo." : "Explora las fichas de este lugar y vuelve a probar.";
+      const msg = pct === 100 ? "¡Perfecto!" : pct >= 80 ? "¡Sello conseguido!" : pct >= 50 ? "Bien. Repasa las fichas y vuelve a intentarlo." : "Explora las fichas de este lugar y vuelve a probar.";
       if (!g.ai) { const prev = S.quiz[g.key]; if (prev == null || pct > prev) S.quiz[g.key] = pct; if (pct >= 80 && (prev == null || prev < 80)) addXP(25, "Sello de " + P[g.key].name); }
       S.games++; save();
-      el.innerHTML = '<section class="q"><div class="eyebrow">' + (g.ai ? "Reto de Claude" : "Test · " + esc(P[g.key].name)) + '</div><div class="score">' + ok + "/" + g.qs.length + "</div><h3>" + esc(msg) + '</h3><div class="row"><button class="btn accent" data-game="quiz">Repetir</button><button class="btn ghost" data-exit>Otros retos</button></div></section>';
-      if (g.ai) el.querySelector('[data-game="quiz"]').remove();
+      el.innerHTML = '<section class="q"><div class="eyebrow">' + (g.ai ? "Reto de Claude" : "Test · " + esc(P[g.key].name)) + '</div><div class="score">' + ok + "/" + g.qs.length + "</div><h3>" + esc(msg) + '</h3><div class="row">' + (g.ai ? "" : '<button class="btn accent" data-game="quiz">Repetir</button>') + '<button class="btn ghost" data-exit>Otros retos</button></div></section>';
       return;
     }
     const q = g.qs[g.i];
-    el.innerHTML = '<section class="q"><div class="eyebrow">' + (g.ai ? "Reto de Claude · " + esc(g.title) : "Test · " + esc(P[g.key].name)) + " · " + (g.i + 1) + "/" + g.qs.length + "</div>" + prog(g.qs.length, g.i, g.res) + "<h3>" + esc(q.q) + '</h3><div class="opts">' +
+    el.innerHTML = '<section class="q"><div class="eyebrow">' + (g.ai ? "Reto de Claude · " + esc(g.title || "") : "Test · " + esc(P[g.key].name)) + " · " + (g.i + 1) + "/" + g.qs.length + "</div>" + prog(g.qs.length, g.i, g.res) + "<h3>" + esc(q.q) + '</h3><div class="opts">' +
       q.a.map((a, i) => '<button data-ans="' + i + '">' + esc(a) + "</button>").join("") + '</div><div id="qwhy"></div><div class="row"><button class="btn ghost" data-exit>Salir</button></div></section>';
     pickPlace = g.key || pickPlace;
   }
@@ -355,68 +541,66 @@
     const g = game; if (g.answered) return; g.answered = true;
     const q = g.qs[g.i], ok = i === q.c; g.res.push(ok);
     if (ok) addXP(10, "¡Correcto!");
-    const btns = document.querySelectorAll("[data-ans]");
-    btns.forEach((b, k) => { b.disabled = true; if (k === q.c) b.classList.add("ok"); else if (k === i) b.classList.add("ko"); });
+    document.querySelectorAll("[data-ans]").forEach((b, k) => { b.disabled = true; if (k === q.c) b.classList.add("ok"); else if (k === i) b.classList.add("ko"); });
     $("#qwhy").innerHTML = '<div class="why"><b>' + (ok ? "Correcto. " : "No exactamente. ") + "</b>" + esc(q.why || "") + '</div><div class="row" style="margin-top:10px"><button class="btn accent" data-next>' + (g.i + 1 < g.qs.length ? "Siguiente" : "Ver resultado") + "</button></div>";
   }
 
   // ¿Dónde está?
   function startWhere(city) {
-    const targets = city ? shuffle(POIS.filter((p) => p.city === city)).slice(0, 5).map((p) => ({ name: p.name, ll: p.ll, hint: TYPE_ES[p.type] }))
-      : shuffle(STOPS).map((k) => ({ name: P[k].name, ll: P[k].ll, hint: CITY_HINT[k] }));
-    const scale = city ? 3 : 400; // km a los que la puntuación llega a 0
+    let targets, scale;
+    if (city === "@nature") {
+      targets = shuffle(FEAT.filter((f) => f.rank || f.kind === "peak")).slice(0, 5).map((f) => ({ name: f.name, ll: f.ll, hint: KIND_ES[f.kind] + (f.elev ? " de " + fmtInt(f.elev) + " m" : "") }));
+      scale = 500;
+    } else if (city) {
+      targets = shuffle(POIS.filter((p) => p.city === city)).slice(0, 5).map((p) => ({ name: p.name, ll: p.ll, hint: TYPE_ES[p.type] }));
+      const spread = Math.max.apply(null, targets.map((t) => km(P[city].ll, t.ll)));
+      scale = Math.max(3, spread * .6);
+    } else {
+      targets = shuffle(STOPS).map((k) => ({ name: P[k].name, ll: P[k].ll, hint: CITY_HINT[k] }));
+      scale = 400;
+    }
     game = { type: "where", city, targets, i: 0, pts: 0, res: [], layer: L.layerGroup().addTo(map), scale, locked: false };
     document.getElementById("app").classList.add("playing");
-    if (city) map.flyTo(P[city].ll, P[city].zoom - (city === "ranakpur" ? 2 : 0), { duration: 1.2 }); else map.flyTo([23.5, 78], 5, { duration: 1.2 });
+    if (city && city !== "@nature") { const b = L.latLngBounds(targets.map((t) => t.ll)).pad(.4); map.flyToBounds(b, { duration: 1.2, maxZoom: P[city].zoom }); }
+    else map.flyTo([23.5, 80], 5, { duration: 1.2 });
     if (tiles && map.hasLayer(tiles)) map.removeLayer(tiles); // las teselas muestran los nombres
-    // Ocultar etiquetas que delatan la respuesta
-    [poiLayer, poiNames, cityMarkers].forEach((l) => map.hasLayer(l) && map.removeLayer(l));
     game.onClick = (e) => {
       if (!game || game.locked) return; game.locked = true;
       const t = game.targets[game.i], d = km([e.latlng.lat, e.latlng.lng], t.ll);
       const pts = Math.max(0, Math.round(100 * (1 - d / game.scale)));
       game.pts += pts; game.res.push(pts >= 50);
-      game.layer.addLayer(L.marker(e.latlng, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="guess-pin"></div>', iconSize: [0, 0] }) }));
-      game.layer.addLayer(L.marker(t.ll, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="truth-pin"></div>', iconSize: [0, 0] }) }));
+      game.layer.addLayer(L.marker(e.latlng, { interactive: false, icon: divIcon('<div class="guess-pin"></div>') }));
+      game.layer.addLayer(L.marker(t.ll, { interactive: false, icon: divIcon('<div class="truth-pin"></div>') }));
       game.layer.addLayer(L.polyline([e.latlng, t.ll], { color: css("--accent"), weight: 2, dashArray: "4 6", interactive: false }));
       if (pts > 0) addXP(Math.max(1, Math.round(pts / 10)), pts + " puntos");
       drawWhere(d, pts);
     };
     map.on("click", game.onClick);
     game.next = () => { game.i++; game.locked = false; game.layer.clearLayers(); drawWhere(); };
-    drawWhere();
-    layerVisibilityGame();
+    drawWhere(); layerVisibility();
   }
-  function layerVisibilityGame() { [poiLayer, poiNames, cityMarkers, stateLabels].forEach((l) => map.hasLayer(l) && map.removeLayer(l)); }
-  const _lv = layerVisibility;
-  layerVisibility = function () { if (game && game.type === "where") return layerVisibilityGame(); _lv(); };
   function drawWhere(d, pts) {
     const g = game, el = $("#panelIn");
     if (g.i >= g.targets.length) {
       S.games++; save();
-      el.innerHTML = '<section class="q"><div class="eyebrow">¿Dónde está?</div><div class="score">' + g.pts + '</div><h3>puntos de ' + g.targets.length * 100 + ' posibles</h3><div class="row"><button class="btn accent" data-again>Otra vez</button><button class="btn ghost" data-exit>Otros retos</button></div></section>';
+      el.innerHTML = '<section class="q"><div class="eyebrow">¿Dónde está?</div><div class="score">' + g.pts + "</div><h3>puntos de " + g.targets.length * 100 + ' posibles</h3><div class="row"><button class="btn accent" data-again>Otra vez</button><button class="btn ghost" data-exit>Otros retos</button></div></section>';
       el.querySelector("[data-again]").onclick = () => { const c = g.city; endGame(); startWhere(c); };
       return;
     }
     const t = g.targets[g.i];
     el.innerHTML = '<section class="q"><div class="eyebrow">¿Dónde está? · ' + (g.i + 1) + "/" + g.targets.length + "</div>" + prog(g.targets.length, g.i, g.res) +
-      "<h3>Toca en el mapa: " + esc(t.name) + '</h3><p class="muted" style="margin:0">' + (g.city ? "Pista: " + esc(t.hint) + ". Puedes mover el mapa y acercarte antes de tocar." : "Pista: " + esc(t.hint) + ".") + "</p>" +
+      "<h3>Toca en el mapa: " + esc(t.name) + '</h3><p class="muted" style="margin:0">Pista: ' + esc(t.hint) + ". Puedes mover el mapa y acercarte antes de tocar.</p>" +
       (d != null ? '<div class="why"><b>' + pts + " puntos.</b> Te has quedado a " + fmtDist(d) + '.</div><div class="row"><button class="btn accent" data-next>' + (g.i + 1 < g.targets.length ? "Siguiente" : "Ver resultado") + "</button></div>" : "") +
       '<div class="row"><button class="btn ghost" data-exit>Salir</button></div></section>';
   }
 
   // Línea del tiempo
-  function startTime() {
-    const items = shuffle(window.TIMELINE).slice(0, 5);
-    game = { type: "time", items, picked: [], done: false };
-    drawTime();
-  }
+  function startTime() { game = { type: "time", items: shuffle(window.TIMELINE).slice(0, 5), picked: [], done: false }; drawTime(); }
   function drawTime() {
     const g = game, el = $("#panelIn");
     const sorted = g.items.slice().sort((a, b) => a.y - b.y);
-    const yr = (y) => y < 0 ? (-y) + " a.C." : String(y);
     el.innerHTML = '<section class="q"><div class="eyebrow">Línea del tiempo</div><h3>Toca los acontecimientos del más antiguo al más reciente</h3><div class="order">' +
-      g.items.map((it, i) => { const pos = g.picked.indexOf(i); const cls = g.done ? (sorted[pos] === it ? "ok" : "ko") : pos >= 0 ? "picked" : ""; return '<button data-ord="' + i + '" class="' + cls + (pos >= 0 ? " picked" : "") + '"' + (g.done ? " disabled" : "") + '><span class="n">' + (pos >= 0 ? pos + 1 : "") + "</span><span>" + esc(it.t) + '</span><span class="y">' + (g.done ? yr(it.y) : "") + "</span></button>"; }).join("") +
+      g.items.map((it, i) => { const pos = g.picked.indexOf(i); const cls = g.done ? (sorted[pos] === it ? "ok" : "ko") : ""; return '<button data-ord="' + i + '" class="' + cls + (pos >= 0 ? " picked" : "") + '"' + (g.done ? " disabled" : "") + '><span class="n">' + (pos >= 0 ? pos + 1 : "") + "</span><span>" + esc(it.t) + '</span><span class="y">' + (g.done ? yearTxt(it.y) : "") + "</span></button>"; }).join("") +
       "</div>" + (g.done ? '<div class="why">' + esc(g.msg) + '</div><div class="row"><button class="btn accent" data-retime>Otra ronda</button><button class="btn ghost" data-exit>Otros retos</button></div>' : '<div class="row"><button class="btn ghost" data-undo' + (g.picked.length ? "" : " disabled") + '>Deshacer</button><button class="btn ghost" data-exit>Salir</button></div>') + "</section>";
     const r = el.querySelector("[data-retime]"); if (r) r.onclick = startTime;
     const u = el.querySelector("[data-undo]"); if (u) u.onclick = () => { g.picked.pop(); drawTime(); };
@@ -435,8 +619,7 @@
 
   // Reto generado por Claude
   async function startAI() {
-    const name = poiSel ? POIS.find((p) => p.id === poiSel).name : focusName(focus);
-    const el = $("#panelIn");
+    const name = selName(), el = $("#panelIn");
     el.innerHTML = '<section class="q"><div class="eyebrow">Reto de Claude</div><h3>Preparando 5 preguntas sobre ' + esc(name) + '...</h3><p class="muted">Puede tardar unos segundos.</p><div class="row"><button class="btn ghost" data-exit>Cancelar</button></div></section>';
     game = { type: "loading" };
     try {
@@ -457,22 +640,23 @@
 
   /* ---------- Pasaporte ---------- */
   function renderPass() {
-    const keys = ["india"].concat(STOPS).concat(["rajasthan", "uttarpradesh"]);
-    const totalSec = keys.length * TOPICS.length, readSec = keys.reduce((n, k) => n + TOPICS.filter((t) => S.read[k + ":" + t.id]).length, 0);
-    const poisRead = POIS.filter((p) => S.read["poi:" + p.id]).length;
+    const keys = QUIZ_KEYS;
+    const allPlaces = Object.keys(P);
+    const totalSec = allPlaces.reduce((n, k) => n + topicsOf(k).length, 0), readSec = allPlaces.reduce((n, k) => n + topicsOf(k).filter((t) => S.read[k + ":" + t.id]).length, 0);
+    const poisRead = POIS.filter((p) => S.read["poi:" + p.id]).length, geoRead = FEAT.filter((f) => S.read["geo:" + f.id]).length;
     const lv = level(), nx = LEVELS.find((l) => l[0] > S.xp);
     const pct = nx ? Math.round((S.xp - lv[0]) / (nx[0] - lv[0]) * 100) : 100;
     let h = '<section class="place"><div class="eyebrow">Tu progreso</div><h2>Pasaporte</h2><p class="tag">Nivel <b>' + esc(lv[1]) + "</b> · " + S.xp + " XP" + (nx ? " · faltan " + (nx[0] - S.xp) + " para " + esc(nx[1]) : "") + '</p></section><div class="bar"><i style="width:' + pct + '%"></i></div>';
-    h += '<dl class="facts"><div><dt>Fichas leídas</dt><dd>' + readSec + "/" + totalSec + "</dd></div><div><dt>Monumentos</dt><dd>" + poisRead + "/" + POIS.length + "</dd></div><div><dt>Sellos</dt><dd>" + keys.filter((k) => S.quiz[k] >= 80).length + "/" + keys.length + "</dd></div><div><dt>Retos jugados</dt><dd>" + S.games + "</dd></div></dl>";
-    h += '<div class="stamps">' + keys.map((k) => { const got = S.quiz[k] >= 80; const r = TOPICS.filter((t) => S.read[k + ":" + t.id]).length; return '<button class="stamp' + (got ? " got" : "") + '" data-stamp="' + k + '" style="background:transparent"><span class="seal">' + esc(P[k].name.charAt(0)) + "</span><b>" + esc(P[k].name) + "</b><small>" + (got ? "Sello · " + S.quiz[k] + "%" : S.quiz[k] != null ? "Mejor nota " + S.quiz[k] + "%" : "Sin sello") + " · " + r + "/10 fichas</small></button>"; }).join("") + "</div>";
+    h += '<dl class="facts"><div><dt>Fichas leídas</dt><dd>' + readSec + "/" + totalSec + "</dd></div><div><dt>Lugares</dt><dd>" + poisRead + "/" + POIS.length + "</dd></div><div><dt>Montañas y ríos</dt><dd>" + geoRead + "/" + FEAT.length + "</dd></div><div><dt>Sellos</dt><dd>" + keys.filter((k) => S.quiz[k] >= 80).length + "/" + keys.length + "</dd></div></dl>";
+    h += '<div class="stamps">' + keys.map((k) => { const got = S.quiz[k] >= 80; const tops = topicsOf(k); const r = tops.filter((t) => S.read[k + ":" + t.id]).length; return '<button class="stamp' + (got ? " got" : "") + '" data-stamp="' + k + '"><span class="seal">' + esc(P[k].name.charAt(0)) + "</span><b>" + esc(P[k].name) + "</b><small>" + (got ? "Sello · " + S.quiz[k] + "%" : S.quiz[k] != null ? "Mejor nota " + S.quiz[k] + "%" : "Sin sello") + " · " + r + "/" + tops.length + " fichas</small></button>"; }).join("") + "</div>";
     h += '<p class="muted">Consigues el sello sacando un 80% o más en el test del lugar. El progreso se guarda solo en este navegador.</p><div class="row"><button class="btn ghost" id="reset">Borrar progreso</button></div><div id="resetBox"></div>';
     $("#panelIn").innerHTML = h;
-    $("#reset").onclick = () => { $("#resetBox").innerHTML = '<div class="why">¿Seguro? Se borran XP, sellos y fichas leídas. <div class="row" style="margin-top:8px"><button class="btn accent" id="resetYes">Sí, borrar</button><button class="btn ghost" id="resetNo">Cancelar</button></div></div>'; $("#resetYes").onclick = () => { S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0 }; save(); renderPass(); }; $("#resetNo").onclick = () => { $("#resetBox").innerHTML = ""; }; };
-    document.querySelectorAll("[data-stamp]").forEach((b) => b.onclick = () => { const k = b.dataset.stamp; goPlace(k); setTab("play"); pickPlace = k; renderPlayKeep(); });
+    $("#reset").onclick = () => { $("#resetBox").innerHTML = '<div class="why">¿Seguro? Se borran XP, sellos y fichas leídas. <div class="row" style="margin-top:8px"><button class="btn accent" id="resetYes">Sí, borrar</button><button class="btn ghost" id="resetNo">Cancelar</button></div></div>'; $("#resetYes").onclick = () => { S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0, loc: S.loc }; save(); renderPass(); }; $("#resetNo").onclick = () => { $("#resetBox").innerHTML = ""; }; };
+    document.querySelectorAll("[data-stamp]").forEach((b) => b.onclick = () => { const k = b.dataset.stamp; goPlace(k); setTab("play"); pickPlace = k; renderPlay(true); });
   }
 
   /* ---------- arranque ---------- */
   map.on("moveend zoomend", onMove);
-  renderXP(); renderRoute(); renderExplore(); layerVisibility();
+  drawMe(); renderXP(); renderRoute(); renderExplore(); layerVisibility();
   markSeen("india");
 })();

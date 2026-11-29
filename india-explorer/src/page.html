@@ -23,6 +23,10 @@
   --land-hi: #f6c56b;
   --neigh: #e3e2df;
   --river: #7fa6d6;
+  --river-ink: #2f6aa8;
+  --peak: #6b4a2b;
+  --region: #7a6a8f;
+  --desert: #a0662a;
   --good: #23824f;
   --bad: #b3261e;
   --shadow: 0 6px 24px rgba(27,34,68,.14);
@@ -33,11 +37,11 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0f1328; --surface: #171c38; --surface-2: #1e2445; --ink: #eef0fa; --ink-2: #a9afcf; --line: #2c3360;
   --accent: #f0943a; --accent-ink: #1a1206; --blue: #7da6ec; --sea: #0c1124; --land: #2a2f50; --land-hi: #8a5a1c;
-  --neigh: #1c2038; --river: #3d6aa8; --good: #5cc78b; --bad: #ff8a80; --shadow: 0 6px 24px rgba(0,0,0,.5); color-scheme: dark; } }
+  --neigh: #1c2038; --river: #3d6aa8; --river-ink: #8fb8ee; --peak: #e7c9a0; --region: #b8acd0; --desert: #e0a868; --good: #5cc78b; --bad: #ff8a80; --shadow: 0 6px 24px rgba(0,0,0,.5); color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0f1328; --surface: #171c38; --surface-2: #1e2445; --ink: #eef0fa; --ink-2: #a9afcf; --line: #2c3360;
   --accent: #f0943a; --accent-ink: #1a1206; --blue: #7da6ec; --sea: #0c1124; --land: #2a2f50; --land-hi: #8a5a1c;
-  --neigh: #1c2038; --river: #3d6aa8; --good: #5cc78b; --bad: #ff8a80; --shadow: 0 6px 24px rgba(0,0,0,.5); color-scheme: dark; }
+  --neigh: #1c2038; --river: #3d6aa8; --river-ink: #8fb8ee; --peak: #e7c9a0; --region: #b8acd0; --desert: #e0a868; --good: #5cc78b; --bad: #ff8a80; --shadow: 0 6px 24px rgba(0,0,0,.5); color-scheme: dark; }
 
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; overflow: hidden; }
@@ -185,10 +189,60 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .leaflet-control-attribution a { color: var(--blue) !important; }
 .leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); }
 
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; transition: .25s; background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; z-index: 3000; font-weight: 600; max-width: calc(100% - 32px); text-align: center; pointer-events: none; }
+.toast { position: fixed; left: 50%; top: calc(110px + env(safe-area-inset-top, 0px)); transform: translateX(-50%) translateY(-10px); opacity: 0; transition: .25s; background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; z-index: 3000; font-weight: 600; max-width: calc(100% - 32px); text-align: center; pointer-events: none; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+
+/* Geografía física */
+.peak { all: unset; cursor: pointer; display: flex; align-items: flex-start; gap: 3px; transform: translate(-7px, -10px); white-space: nowrap; }
+.peak b { color: var(--peak); font-size: 15px; line-height: 1; text-shadow: 0 0 2px var(--bg); }
+.peak span { font-size: 11px; font-weight: 600; line-height: 1.1; color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); display: flex; flex-direction: column; }
+.peak small { font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#map[data-z="lo"] .peak span small { display: none; }
+.river-label { all: unset; cursor: pointer; font-style: italic; font-size: 12px; font-weight: 600; color: var(--river-ink); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); white-space: nowrap; transform: translate(-50%, -50%); display: block; letter-spacing: .03em; }
+.region-label { all: unset; cursor: pointer; font-style: italic; font-size: 12.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--region); white-space: nowrap; transform: translate(-50%, -50%); display: block; text-shadow: 0 0 3px var(--bg); font-weight: 500; }
+.region-label.region { color: var(--desert); }
+.peak:focus-visible, .river-label:focus-visible, .region-label:focus-visible { outline: 2px solid var(--accent); }
+.city-pin.minor i { width: 11px; height: 11px; border-width: 2px; background: var(--ink); }
+.city-pin.minor span { font-size: 13px; }
+.city-pin.minor { transform: translate(-5px, -8px); }
+.poi-pin.nat { border-color: var(--good); }
+.me-pin { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; transform: translate(-9px, -9px); box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 60%, transparent), 0 1px 4px rgba(0,0,0,.4); cursor: pointer; }
+.me-pin.live { animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 55%, transparent), 0 1px 4px rgba(0,0,0,.4); } 100% { box-shadow: 0 0 0 18px transparent, 0 1px 4px rgba(0,0,0,.4); } }
+.poi-card.geo { border-color: var(--blue); }
+.me-card { border: 2px solid var(--blue); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.me-card h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.4rem; padding-right: 30px; }
+.me-card .close { position: absolute; top: 8px; right: 8px; border: 0; background: transparent; font-size: 1.3rem; width: 32px; height: 32px; }
+.loc-help { background: var(--surface-2); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.coordform { display: flex; gap: 8px; }
+.coordform input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.pick-banner { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 960; background: var(--blue); color: #fff; padding: 8px 8px 8px 14px; border-radius: 999px; font-weight: 600; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); white-space: nowrap; max-width: calc(100% - 24px); }
+.pick-banner button { border: 0; background: rgba(255,255,255,.2); color: #fff; border-radius: 999px; padding: 4px 10px; font-weight: 600; }
+.picking #map { cursor: crosshair; }
+.picking .lens, .picking .lens-label { display: none; }
+
+/* Temas deslizables */
+.topic-body { touch-action: pan-y; transition: transform .2s; user-select: none; -webkit-user-select: none; }
+.topic-body:focus-visible { outline: 2px solid var(--accent); }
+.topic-head { display: grid; grid-template-columns: 32px 1fr auto 32px; align-items: center; gap: 6px; margin-bottom: 8px; }
+.topic-head h3 { margin: 0; }
+.topic-head .count { font-size: .82rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.arrow { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 1.2rem; line-height: 1; display: grid; place-items: center; }
+.dots { display: flex; gap: 5px; justify-content: center; margin-top: 12px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 16px; border-radius: 3px; }
+.swipe-hint { display: none; text-align: center; margin: 6px 0 0; font-size: .78rem; color: var(--ink-2); }
+.in-right { animation: inR .25s ease-out; } .in-left { animation: inL .25s ease-out; }
+@keyframes inR { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes inL { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.topics { margin-top: 8px; }
+.stamp { background: transparent; }
+
 @media (max-width: 760px) {
+  .topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .topics button { flex: none; }
+  .swipe-hint { display: block; }
   .main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
   .panel { border-left: 0; border-top: 1px solid var(--line); height: 46vh; border-radius: 18px 18px 0 0; margin-top: -14px; box-shadow: 0 -6px 20px rgba(0,0,0,.12); transition: height .25s; }
   .panel.big { height: 82vh; }
@@ -219,6 +273,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
       <div class="lens" aria-hidden="true"></div>
       <div class="lens-label" id="lensLabel">India</div>
       <nav class="route" id="route" aria-label="Paradas del viaje"></nav>
+      <div class="pick-banner" id="pickBanner" hidden>Toca en el mapa dónde estás <button id="pickCancel">Cancelar</button></div>
       <div class="mapbtns">
         <button id="btnLocate" title="Dónde estoy" aria-label="Dónde estoy">◎</button>
         <button id="btnIndia" title="Ver toda India" aria-label="Ver toda India">⌂</button>
@@ -235,4 +290,8 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>{{GEO}}</script>
 <script>{{DATA}}</script>
+<script>{{DATA_STATES}}</script>
+<script>{{DATA_CITIES}}</script>
+<script>{{DATA_POIS}}</script>
+<script>{{DATA_GEO}}</script>
 <script>{{APP}}</script>
