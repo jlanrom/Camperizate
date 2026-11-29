@@ -239,6 +239,53 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .topics { margin-top: 8px; }
 .stamp { background: transparent; }
 
+/* Repaso de interfaz: cabecera, tarjetas prácticas y grupo */
+.hdr-right { display: flex; align-items: center; gap: 8px; }
+.help { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); font-weight: 700; color: var(--ink-2); }
+.xp { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); padding: 4px 10px; border-radius: 999px; }
+.topics button.pr { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); font-weight: 600; }
+.topics button.pr[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.topic-body.practical { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
+.tbl { overflow-x: auto; margin: 0 -4px; }
+table.prices { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.prices th, table.prices td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.prices tr:last-child th, table.prices tr:last-child td { border-bottom: 0; }
+table.prices th { text-align: left; font-weight: 500; }
+table.prices th small { display: block; color: var(--ink-2); font-size: .8rem; margin-top: 2px; line-height: 1.35; }
+table.prices td { text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.prices td small { display: block; font-weight: 500; color: var(--ink-2); font-size: .78rem; }
+.checker, .group-prices { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.checker select, .checker input, .group-prices select, .group-prices input, .field input { width: 100%; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; }
+.inline { display: flex; gap: 8px; }
+.inline > * { flex: 1; min-width: 0; }
+.inline .btn { flex: none; }
+.rate { display: flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--ink-2); flex-wrap: wrap; }
+.rate input, .field input[type=number] { width: 80px; flex: none; padding: 5px 8px; }
+.verdict { border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+.verdict.ok { background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.verdict.warn { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.verdict.bad { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+ul.paid { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+ul.paid li { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; }
+ul.paid li small { color: var(--ink-2); white-space: nowrap; }
+.addprice { display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+ol.tips { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+ol.tips li::marker { color: var(--accent); font-weight: 700; }
+.linkbtn { border: 0; background: transparent; color: var(--blue); font-weight: 600; padding: 8px 0 0; text-align: left; }
+.welcome { border-radius: var(--r); padding: 16px; background: var(--ink); color: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.welcome .eyebrow { color: var(--land-hi); }
+.welcome h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.45rem; }
+.welcome .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.welcome .btn.accent { align-self: flex-start; }
+.group { display: flex; flex-direction: column; gap: 10px; }
+ol.board { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+ol.board li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); align-items: center; font-variant-numeric: tabular-nums; font-size: .93rem; }
+ol.board li:last-child { border-bottom: 0; }
+ol.board li.me { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+ol.board .pos { font-family: var(--f-display); color: var(--accent); font-size: 1.1rem; }
+ol.board .who { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; color: var(--ink-2); font-weight: 600; }
+
 @media (max-width: 760px) {
   .topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .topics button { flex: none; }
@@ -249,8 +296,11 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
   .grab { display: flex; justify-content: center; position: sticky; top: 0; background: var(--surface); padding: 8px 0 2px; z-index: 2; border: 0; width: 100%; }
   .grab::before { content: ""; width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
   .panel-in { padding-top: 6px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
-  .brand h1 { font-size: 1.2rem; } .brand span { display: none; }
-  .tabs button { padding: 5px 10px; font-size: .9rem; }
+  .top { display: grid; grid-template-columns: 1fr auto; row-gap: 8px; padding-block: 8px; }
+  .brand h1 { font-size: 1.25rem; } .brand span { display: none; }
+  .tabs { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 6px 4px; font-size: .92rem; }
+  .panel { height: 50vh; }
   .place h2 { font-size: 1.75rem; }
   .mapbtns { bottom: 26px; }
 }
@@ -265,7 +315,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
       <button role="tab" id="tab-play" aria-selected="false" data-tab="play">Retos</button>
       <button role="tab" id="tab-pass" aria-selected="false" data-tab="pass">Pasaporte</button>
     </div>
-    <div class="xp" id="xp">0 XP <small>· Turista</small></div>
+    <div class="hdr-right"><div class="xp" id="xp">0 XP <small>· Turista</small></div><button class="help" id="btnHelp" aria-label="Cómo funciona" title="Cómo funciona">?</button></div>
   </header>
   <div class="main" id="main">
     <div class="mapwrap">
@@ -294,4 +344,5 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 <script>{{DATA_CITIES}}</script>
 <script>{{DATA_POIS}}</script>
 <script>{{DATA_GEO}}</script>
+<script>{{DATA_TRAVEL}}</script>
 <script>{{APP}}</script>

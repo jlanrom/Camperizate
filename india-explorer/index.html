@@ -908,6 +908,53 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .topics { margin-top: 8px; }
 .stamp { background: transparent; }
 
+/* Repaso de interfaz: cabecera, tarjetas prácticas y grupo */
+.hdr-right { display: flex; align-items: center; gap: 8px; }
+.help { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); font-weight: 700; color: var(--ink-2); }
+.xp { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); padding: 4px 10px; border-radius: 999px; }
+.topics button.pr { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); font-weight: 600; }
+.topics button.pr[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.topic-body.practical { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
+.tbl { overflow-x: auto; margin: 0 -4px; }
+table.prices { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.prices th, table.prices td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.prices tr:last-child th, table.prices tr:last-child td { border-bottom: 0; }
+table.prices th { text-align: left; font-weight: 500; }
+table.prices th small { display: block; color: var(--ink-2); font-size: .8rem; margin-top: 2px; line-height: 1.35; }
+table.prices td { text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.prices td small { display: block; font-weight: 500; color: var(--ink-2); font-size: .78rem; }
+.checker, .group-prices { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.checker select, .checker input, .group-prices select, .group-prices input, .field input { width: 100%; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; }
+.inline { display: flex; gap: 8px; }
+.inline > * { flex: 1; min-width: 0; }
+.inline .btn { flex: none; }
+.rate { display: flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--ink-2); flex-wrap: wrap; }
+.rate input, .field input[type=number] { width: 80px; flex: none; padding: 5px 8px; }
+.verdict { border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+.verdict.ok { background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.verdict.warn { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.verdict.bad { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+ul.paid { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+ul.paid li { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; }
+ul.paid li small { color: var(--ink-2); white-space: nowrap; }
+.addprice { display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+ol.tips { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+ol.tips li::marker { color: var(--accent); font-weight: 700; }
+.linkbtn { border: 0; background: transparent; color: var(--blue); font-weight: 600; padding: 8px 0 0; text-align: left; }
+.welcome { border-radius: var(--r); padding: 16px; background: var(--ink); color: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.welcome .eyebrow { color: var(--land-hi); }
+.welcome h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.45rem; }
+.welcome .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.welcome .btn.accent { align-self: flex-start; }
+.group { display: flex; flex-direction: column; gap: 10px; }
+ol.board { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+ol.board li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); align-items: center; font-variant-numeric: tabular-nums; font-size: .93rem; }
+ol.board li:last-child { border-bottom: 0; }
+ol.board li.me { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+ol.board .pos { font-family: var(--f-display); color: var(--accent); font-size: 1.1rem; }
+ol.board .who { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; color: var(--ink-2); font-weight: 600; }
+
 @media (max-width: 760px) {
   .topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .topics button { flex: none; }
@@ -918,8 +965,11 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
   .grab { display: flex; justify-content: center; position: sticky; top: 0; background: var(--surface); padding: 8px 0 2px; z-index: 2; border: 0; width: 100%; }
   .grab::before { content: ""; width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
   .panel-in { padding-top: 6px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
-  .brand h1 { font-size: 1.2rem; } .brand span { display: none; }
-  .tabs button { padding: 5px 10px; font-size: .9rem; }
+  .top { display: grid; grid-template-columns: 1fr auto; row-gap: 8px; padding-block: 8px; }
+  .brand h1 { font-size: 1.25rem; } .brand span { display: none; }
+  .tabs { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 6px 4px; font-size: .92rem; }
+  .panel { height: 50vh; }
   .place h2 { font-size: 1.75rem; }
   .mapbtns { bottom: 26px; }
 }
@@ -934,7 +984,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
       <button role="tab" id="tab-play" aria-selected="false" data-tab="play">Retos</button>
       <button role="tab" id="tab-pass" aria-selected="false" data-tab="pass">Pasaporte</button>
     </div>
-    <div class="xp" id="xp">0 XP <small>· Turista</small></div>
+    <div class="hdr-right"><div class="xp" id="xp">0 XP <small>· Turista</small></div><button class="help" id="btnHelp" aria-label="Cómo funciona" title="Cómo funciona">?</button></div>
   </header>
   <div class="main" id="main">
     <div class="mapwrap">
@@ -2557,6 +2607,160 @@ window.GEOFEAT = [
   { id: "indravati", kind: "river", name: "Indravati", ll: [19.2, 81.6], text: "Afluente del Godavari. En Chitrakote forma las cataratas más anchas de India." }
 ];
 </script>
+<script>/* Precios orientativos (rupias, 2025-26) y consejos de viaje.
+   Los precios suben con el tiempo y cambian según la temporada: sirven para saber si te piden algo razonable.
+   Las entradas oficiales cambian a veces: el precio vale el de la taquilla o la web oficial del monumento. */
+window.PRICES = {
+  india: [
+    { item: "Chai en la calle (vaso pequeño)", lo: 10, hi: 30 },
+    { item: "Botella de agua 1 L", lo: 20, hi: 25, note: "Lleva impreso el precio máximo (MRP). Nadie puede cobrarte más, salvo dentro de restaurantes." },
+    { item: "Samosa (unidad)", lo: 15, hi: 30 },
+    { item: "Thali en restaurante local", lo: 150, hi: 400 },
+    { item: "Thali en restaurante para turistas", lo: 400, hi: 900 },
+    { item: "Lassi", lo: 50, hi: 120 },
+    { item: "Cerveza grande (650 ml) en tienda", lo: 150, hi: 250, note: "En bar o restaurante, el doble o más." },
+    { item: "SIM con datos para 28 días", lo: 300, hi: 800, note: "En los kioscos del aeropuerto suelen cobrar bastante más. Lleva el pasaporte y una foto." },
+    { item: "Auto-rickshaw, trayecto corto (2-3 km)", lo: 50, hi: 120, note: "Mira lo que marca Uber, Ola o Rapido para ese trayecto y úsalo como referencia." },
+    { item: "Uber u Ola en coche (≈10 km)", lo: 200, hi: 400 },
+    { item: "Coche con conductor, un día en ciudad (8 h)", lo: 2500, hi: 4000 },
+    { item: "Kurta de algodón", lo: 400, hi: 1200 },
+    { item: "Pañuelo o estola de algodón", lo: 200, hi: 600 },
+    { item: "Lavado de ropa en el hotel (por prenda)", lo: 30, hi: 80 }
+  ],
+  delhi: [
+    { item: "Metro, un trayecto", lo: 11, hi: 64 },
+    { item: "Airport Express hasta Nueva Delhi", lo: 50, hi: 75 },
+    { item: "Taxi prepago aeropuerto → Connaught Place", lo: 450, hi: 700, note: "Usa el mostrador de taxi prepago oficial dentro de la terminal, o Uber." },
+    { item: "Entrada Fuerte Rojo, Qutub o Humayun (extranjeros)", lo: 500, hi: 600, note: "Para indios cuesta unas 35-50 ₹. Comprando online suele ser algo más barato." },
+    { item: "Ciclorickshaw por Chandni Chowk (recorrido)", lo: 100, hi: 300 },
+    { item: "Paratha en Paranthe Wali Gali", lo: 70, hi: 150 },
+    { item: "Estola de pashmina auténtica", lo: 4000, hi: 20000, note: "Si te la dejan en 500 ₹, no es pashmina." },
+    { item: "Guía oficial, medio día", lo: 1000, hi: 2000 }
+  ],
+  agra: [
+    { item: "Entrada Taj Mahal (extranjeros, con mausoleo)", lo: 1300, hi: 1300, note: "1.100 ₹ + 200 ₹ para entrar al mausoleo principal. Incluye fundas para los zapatos y agua." },
+    { item: "Entrada Fuerte de Agra (extranjeros)", lo: 600, hi: 650 },
+    { item: "Entrada Fatehpur Sikri (extranjeros)", lo: 600, hi: 650 },
+    { item: "Auto del Taj al Fuerte de Agra", lo: 80, hi: 150 },
+    { item: "Vehículo eléctrico del parking a la puerta del Taj", lo: 0, hi: 20 },
+    { item: "Petha (1 kg)", lo: 150, hi: 400 },
+    { item: "Posavasos de mármol con incrustaciones (unidad)", lo: 300, hi: 1000 },
+    { item: "Caja pequeña de mármol con incrustaciones", lo: 800, hi: 3000, note: "Si la uña la raya, es esteatita, no mármol: debería costar mucho menos." },
+    { item: "Guía oficial del Taj (grupo pequeño)", lo: 1000, hi: 1800 }
+  ],
+  jodhpur: [
+    { item: "Entrada Mehrangarh (extranjeros, con audioguía)", lo: 600, hi: 1000 },
+    { item: "Entrada Jaswant Thada", lo: 50, hi: 150 },
+    { item: "Makhaniya lassi", lo: 50, hi: 100 },
+    { item: "Mirchi vada (pimiento rebozado)", lo: 20, hi: 40 },
+    { item: "Especias (100 g)", lo: 50, hi: 250 },
+    { item: "Pantalón tipo harem o jodhpur", lo: 400, hi: 1200 },
+    { item: "Dupatta bandhani de algodón", lo: 300, hi: 1000 },
+    { item: "Auto dentro de la ciudad", lo: 50, hi: 150 },
+    { item: "Excursión a aldeas bishnoi (medio día, jeep)", lo: 1500, hi: 3500 }
+  ],
+  ranakpur: [
+    { item: "Entrada al templo de Ranakpur", lo: 0, hi: 200, note: "La entrada es barata o gratuita. Móvil o cámara se pagan aparte: mira el cartel de la taquilla del templo." },
+    { item: "Comida en el comedor del templo (thali jainista)", lo: 100, hi: 200 },
+    { item: "Entrada fuerte de Kumbhalgarh (extranjeros)", lo: 200, hi: 300 },
+    { item: "Coche Jodhpur → Ranakpur → Udaipur (un día)", lo: 4000, hi: 7000, note: "Pacta antes si incluye peajes, aparcamientos y las paradas." }
+  ],
+  udaipur: [
+    { item: "Entrada City Palace (adultos)", lo: 300, hi: 400, note: "La cámara se paga aparte." },
+    { item: "Barca por el Pichola (≈1 h)", lo: 400, hi: 1000, note: "Al atardecer es más caro." },
+    { item: "Espectáculo Dharohar en Bagore ki Haveli", lo: 150, hi: 300 },
+    { item: "Teleférico de Karni Mata (ida y vuelta)", lo: 100, hi: 200 },
+    { item: "Miniatura pintada a mano (pequeña)", lo: 500, hi: 3000, note: "Mírala de cerca: si ves puntitos de impresión, es una lámina." },
+    { item: "Cena con vistas al lago (por persona)", lo: 500, hi: 1500 },
+    { item: "Auto por la ciudad vieja", lo: 50, hi: 150 }
+  ],
+  jaipur: [
+    { item: "Entrada Fuerte de Amber (extranjeros)", lo: 500, hi: 550 },
+    { item: "Entrada combinada de monumentos (extranjeros, 2 días)", lo: 1000, hi: 1100 },
+    { item: "Jeep a la entrada de Amber", lo: 300, hi: 600 },
+    { item: "Colcha estampada a mano de Sanganer (doble)", lo: 1500, hi: 4000 }
+  ],
+  varanasi: [
+    { item: "Barca privada al amanecer (≈1 h)", lo: 300, hi: 800 },
+    { item: "Barca compartida", lo: 100, hi: 250 },
+    { item: "Ganga Aarti", lo: 0, hi: 0, note: "Es gratis. Puedes verla desde los ghats o desde una barca." },
+    { item: "Pañuelo de seda de Benarés", lo: 500, hi: 3000 }
+  ],
+  amritsar: [
+    { item: "Templo Dorado y langar", lo: 0, hi: 0, note: "Son gratis. Se agradece un donativo, pero nadie te lo exige." },
+    { item: "Taxi compartido a Wagah (por persona)", lo: 150, hi: 300 },
+    { item: "Kulcha con chana", lo: 80, hi: 180 }
+  ]
+};
+
+window.TIPS = {
+  india: [
+    "Paga en rupias pequeñas. Lleva billetes de 10, 20, 50 y 100: «no tengo cambio» es la respuesta habitual a un billete de 500.",
+    "Antes de subir a un auto-rickshaw, pacta el precio. Para saber qué es razonable, mira cuánto marcaría Uber u Ola.",
+    "Si te dicen que el monumento está cerrado, que tu hotel se quemó o que la «oficina de turismo oficial» está a la vuelta, es un gancho para llevarte a una tienda.",
+    "Si te llevan gratis o muy barato a una tienda, el conductor cobra comisión de lo que compres. Lo pagas tú en el precio.",
+    "Regatea en mercados: ofrece entre un tercio y la mitad de lo que te pidan y ve subiendo. En tiendas de precio fijo no se regatea. Si te vas sonriendo y te vuelven a llamar, había margen.",
+    "Bebe solo agua embotellada con el precinto intacto o filtrada. Evita el hielo en puestos callejeros. La comida de calle, donde haya mucha gente y se cocine delante de ti.",
+    "Si te pones malo del estómago, en cualquier farmacia venden sales de rehidratación (ORS) por muy poco.",
+    "Come y da dinero con la mano derecha. La izquierda se considera impura.",
+    "En los templos, descálzate y cubre hombros y rodillas. Pregunta antes de hacer fotos y no señales a nadie con los pies.",
+    "El movimiento de cabeza de lado a lado suele significar «sí», «vale» o «te entiendo», no «no».",
+    "Pide permiso antes de fotografiar a alguien. Algunos sadhus vestidos para la foto te pedirán dinero después.",
+    "Para cruzar la calle, hazlo con paso constante y sin correr, mejor junto a gente del lugar. Los conductores calculan por dónde vas a pasar.",
+    "Reserva los trenes con antelación. Hay cupo para turistas extranjeros. Las clases 1A, 2A y 3A tienen aire acondicionado.",
+    "Saca dinero en cajeros que estén dentro de bancos. Cada retirada puede costar 200-500 ₹ de comisión, así que saca cantidades grandes.",
+    "Propinas: un 10% en restaurantes si no está incluido, 50-100 ₹ a los porteadores y 200-500 ₹ al día al conductor.",
+    "Las vacas tienen prioridad. No te pongas justo detrás de una.",
+    "Teléfono de emergencias: 112. En Rajastán y Agra hay policía turística en las zonas monumentales."
+  ],
+  delhi: [
+    "En la estación de Nueva Delhi te dirán que tu billete no vale o que la oficina para extranjeros ha cerrado. Es falso: la oficina está dentro, en la primera planta.",
+    "En el metro, el primer vagón es solo para mujeres. Hay control de seguridad en cada estación, como en un aeropuerto.",
+    "El Fuerte Rojo cierra los lunes. La Jama Masjid no deja entrar a turistas en horas de oración.",
+    "En invierno (noviembre-febrero) mira el índice de calidad del aire. Si pasa de 300, lleva una mascarilla FFP2.",
+    "Ve a Chandni Chowk por la mañana, antes de las 11, o recórrelo en ciclorickshaw para evitar el atasco de gente."
+  ],
+  agra: [
+    "El Taj cierra los viernes. Ve al amanecer: hay menos gente y la luz es mejor.",
+    "Los «guías» que te abordan en el parking no son oficiales. Los oficiales llevan una acreditación colgada.",
+    "No puedes entrar con comida, trípode ni mechero. En la entrada hay consigna gratuita.",
+    "Para distinguir mármol de esteatita: el mármol está frío al tacto y deja pasar la luz. Si la uña lo raya, es esteatita.",
+    "Para ver el Taj al atardecer sin multitudes, ve a Mehtab Bagh, en la otra orilla."
+  ],
+  jodhpur: [
+    "En Mehrangarh coge la audioguía: es de las mejores de India.",
+    "Varias tiendas de especias copian el nombre de una famosa. No importa cuál sea «la original»: compra donde te guste el producto y el precio.",
+    "Sube al fuerte a pie por las calles azules de Brahmpuri. Son casas de gente: respeta su intimidad.",
+    "Desde la Torre del Reloj al fuerte son unos 15-20 minutos cuesta arriba. Si coges un auto, pacta el precio antes."
+  ],
+  ranakpur: [
+    "Los no jainistas suelen poder entrar a partir del mediodía (12:00) y hasta las 17:00. Llega pronto en ese horario.",
+    "No lleves nada de cuero: cinturón, cartera ni correa de reloj. Según las normas del templo, las mujeres con la menstruación no deben entrar.",
+    "Contrata un coche Jodhpur → Ranakpur → Udaipur. Si sales temprano, puedes parar también en Kumbhalgarh.",
+    "Hay monos langures: no lleves comida a la vista."
+  ],
+  udaipur: [
+    "Las barcas oficiales salen del embarcadero del City Palace (Rameshwar Ghat). Pregunta si incluyen parada en Jag Mandir.",
+    "Las «escuelas de arte» que venden «obras de estudiantes» suelen ser tiendas normales. Mira la pintura de cerca antes de pagar como si fuera original.",
+    "Para ver el atardecer: Ambrai Ghat, frente al City Palace, o el Palacio del Monzón (Sajjangarh).",
+    "Las callejuelas tienen mucho tráfico de motos. Camina por el lateral y mira de vez en cuando hacia atrás."
+  ],
+  jaipur: [
+    "El timo de las gemas: nadie de fiar te pedirá que compres joyas para revenderlas en tu país.",
+    "Mucha gente evita subir a Amber en elefante por el bienestar de los animales. Se sube andando en unos 15 minutos o en jeep.",
+    "La entrada combinada cubre varios monumentos durante dos días. Compensa si vas a ver más de dos."
+  ],
+  varanasi: [
+    "No hagas fotos de las cremaciones.",
+    "En Manikarnika te pedirán un donativo para «leña para los pobres»: es un timo muy conocido.",
+    "El mejor momento es al amanecer, en barca."
+  ],
+  amritsar: [
+    "En el Templo Dorado, cúbrete la cabeza (en la entrada dan pañuelos gratis) y descálzate. Puedes ayudar en la cocina del langar.",
+    "Para la ceremonia de Wagah, llega con unas dos horas de antelación."
+  ]
+};
+</script>
 <script>(function () {
   "use strict";
   const P = window.PLACES, POIS = window.POIS, TOPICS = window.TOPICS, GEO = window.GEO, FEAT = window.GEOFEAT;
@@ -2568,6 +2772,7 @@ window.GEOFEAT = [
   const KIND_ES = { peak: "Montaña", range: "Cordillera", region: "Región natural", river: "Río" };
   const CITY_HINT = { delhi: "la capital, a orillas del Yamuna", agra: "Uttar Pradesh, unos 200 km al sur de Delhi", jodhpur: "al borde del desierto de Thar, en Rajastán", ranakpur: "en un valle de los Aravalli, entre Jodhpur y Udaipur", udaipur: "en el sur de Rajastán, entre lagos" };
   const LEVELS = [[0, "Turista"], [80, "Viajero"], [200, "Explorador"], [400, "Cronista"], [700, "Maharajá del saber"], [1200, "Gurú del mapa"]];
+  const PR = window.PRICES || {}, TI = window.TIPS || {};
   const KEY_OF_STATE = window.STATE_KEY, STATE_OF_KEY = {};
   Object.keys(KEY_OF_STATE).forEach((s) => { STATE_OF_KEY[KEY_OF_STATE[s]] = s; });
   const $ = (s, r = document) => r.querySelector(s);
@@ -2577,10 +2782,10 @@ window.GEOFEAT = [
 
   /* ---------- progreso (solo en este navegador) ---------- */
   const KEY = "mirador-india-v1";
-  let S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0, loc: null };
+  let S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0, loc: null, rate: 102, welcomed: false, nick: "" };
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderXP(); };
-  function addXP(n, why) { S.xp += n; save(); if (why) toast("+" + n + " XP · " + why); }
+  function addXP(n, why) { S.xp += n; save(); if (why && n >= 5) toast("+" + n + " XP · " + why); syncScore(); }
   function level() { let l = LEVELS[0]; for (const x of LEVELS) if (S.xp >= x[0]) l = x; return l; }
   function renderXP() { $("#xp").innerHTML = S.xp + " XP <small>· " + esc(level()[1]) + "</small>"; }
   let toastT;
@@ -2702,11 +2907,13 @@ window.GEOFEAT = [
     show(poiNames, z >= 14 && !hideAnswers);
     show(stopMarkers, z <= 13 && !hideAnswers);
     show(cityMarkers, z >= 6 && z <= 13 && !hideAnswers);
+    show(riverLayer, !(tiles && map.hasLayer(tiles) && z >= 10));
     document.getElementById("map").dataset.z = z >= 7 ? "hi" : "lo";
     if (riverSel || z === 7 || z === 6) riverLayer.setStyle(riverStyle);
   }
 
   /* ---------- foco: qué estás mirando ---------- */
+  let pendingTopic = "";
   let focus = { kind: "place", key: "india" }, sel = null, topicSel = "geo", tab = "explore";
   // sel: { t: "poi", id } | { t: "feat", id } | { t: "me" }
   function computeFocus() {
@@ -2743,7 +2950,7 @@ window.GEOFEAT = [
     $("#lensLabel").textContent = nearLabel(f);
     let dirty = false;
     if (sel && sel.t !== "me" && !map.getBounds().pad(.2).contains(selLL())) { clearSel(); dirty = true; }
-    if (!sameFocus(f, focus)) { focus = f; if (f.kind === "place") markSeen(f.key); dirty = true; renderRoute(); }
+    if (!sameFocus(f, focus)) { focus = f; topicSel = pendingTopic; pendingTopic = ""; if (f.kind === "place") markSeen(f.key); dirty = true; renderRoute(); }
     if (dirty && tab === "explore") renderExplore();
   }
   function nearLabel(f) {
@@ -2754,7 +2961,7 @@ window.GEOFEAT = [
     }
     return focusName(f);
   }
-  function markSeen(k) { if (!S.seen[k]) { S.seen[k] = 1; addXP(5, "Has llegado a " + P[k].name); } }
+  function markSeen(k) { if (!S.seen[k]) { S.seen[k] = 1; addXP(5, P[k].level === "ciudad" || P[k].level === "lugar" ? "Has llegado a " + P[k].name : ""); } }
 
   function goPlace(k) { map.flyTo(P[k].ll, P[k].zoom, { duration: 1.4 }); }
   const poiById = (id) => POIS.find((x) => x.id === id), featById = (id) => FEAT.find((x) => x.id === id);
@@ -2768,7 +2975,7 @@ window.GEOFEAT = [
     const p = poiById(id);
     clearSel(); sel = { t: "poi", id }; poiMarkers[id].setIcon(poiIcon(p, true));
     if (fly) map.flyTo(p.ll, Math.max(map.getZoom(), p.rank && map.getZoom() < 9 ? 13 : 15), { duration: 1 });
-    if (!S.read["poi:" + id]) { S.read["poi:" + id] = 1; addXP(3, p.name); }
+    if (!S.read["poi:" + id]) { S.read["poi:" + id] = 1; addXP(3, ""); }
     setTab("explore");
   }
   function openFeat(id, fly) {
@@ -2776,7 +2983,7 @@ window.GEOFEAT = [
     clearSel(); sel = { t: "feat", id };
     if (f.kind === "river") { riverSel = id; riverLayer.setStyle(riverStyle); }
     if (fly) map.flyTo(f.ll, f.kind === "peak" ? 9 : 7, { duration: 1 });
-    if (!S.read["geo:" + id]) { S.read["geo:" + id] = 1; addXP(3, f.name); }
+    if (!S.read["geo:" + id]) { S.read["geo:" + id] = 1; addXP(3, ""); }
     setTab("explore");
   }
 
@@ -2883,8 +3090,17 @@ window.GEOFEAT = [
   $("#grab").onclick = () => $("#panel").classList.toggle("big");
 
   /* ---------- Explorar ---------- */
+  function welcomeCard() {
+    return '<section class="welcome"><div class="eyebrow">Bienvenida</div><h3>Cómo funciona el Mirador</h3><ol class="steps">' +
+      "<li><b>Mueve el mapa.</b> Lo que quede dentro del círculo naranja es lo que estás mirando: el panel te cuenta su historia, su gente, su naturaleza…</li>" +
+      "<li><b>Desliza la ficha</b> a los lados para pasar de un tema a otro. Empieza por <b>Precios</b> y <b>Consejos</b> para que no te timen.</li>" +
+      "<li><b>Toca los iconos</b> del mapa: monumentos, parques, picos ▲ y ríos tienen su ficha.</li>" +
+      "<li><b>◎ Tu ubicación</b> te dice dónde estás y qué tienes cerca.</li>" +
+      "<li><b>Retos y Pasaporte</b>: gana sellos y compara puntos con tu grupo de viaje.</li></ol>" +
+      '<button class="btn accent" data-welcome-ok>¡Vamos!</button></section>';
+  }
   function renderExplore() {
-    let h = "";
+    let h = S.welcomed ? "" : welcomeCard();
     if (sel && sel.t === "poi") h += poiCard(poiById(sel.id));
     else if (sel && sel.t === "feat") h += featCard(featById(sel.id));
     else if (sel && sel.t === "me") h += meCard();
@@ -2898,7 +3114,41 @@ window.GEOFEAT = [
     const cf = $("#coordForm");
     if (cf) cf.onsubmit = (e) => { e.preventDefault(); const ll = parseCoords($("#coordInput").value); if (!ll || Math.abs(ll[0]) > 90 || Math.abs(ll[1]) > 180) { toast("No reconozco esas coordenadas. Prueba con algo como 26.2978, 73.0185"); return; } stopWatch(); setLoc(ll, "manual", null); showMe(true); };
   }
-  function topicsOf(k) { return TOPICS.filter((t) => P[k].sections[t.id] && P[k].sections[t.id].length); }
+  function pricesOf(k) { return PR[k] || (P[k].level === "ciudad" || P[k].level === "lugar" ? PR.india : null); }
+  function topicsOf(k) {
+    const t = [];
+    if (pricesOf(k)) t.push({ id: "prices", label: "Precios", pr: 1 });
+    if (TI[k]) t.push({ id: "tips", label: "Consejos", pr: 1 });
+    return t.concat(TOPICS.filter((x) => P[k].sections[x.id] && P[k].sections[x.id].length));
+  }
+  const rate = () => (S.rate > 20 && S.rate < 500 ? S.rate : 102);
+  const eurTxt = (v) => { const e = v / rate(); return (e < 10 ? e.toFixed(1).replace(".", ",").replace(",0", "") : String(Math.round(e))); };
+  const rngTxt = (r) => r.hi === 0 ? "Gratis" : r.lo === r.hi ? "₹" + fmtInt(r.hi) : "₹" + fmtInt(r.lo) + "–" + fmtInt(r.hi);
+  const rngEur = (r) => r.hi === 0 ? "" : r.lo === r.hi ? "≈ " + eurTxt(r.hi) + " €" : "≈ " + eurTxt(r.lo) + "–" + eurTxt(r.hi) + " €";
+  function pricesBody(k) {
+    const list = pricesOf(k);
+    let h = PR[k] ? "" : '<p class="muted" style="margin:0 0 8px">Esta zona no tiene lista propia. Estos son precios de referencia para toda India.</p>';
+    h += '<div class="tbl"><table class="prices"><tbody>' + list.map((r) => "<tr><th>" + esc(r.item) + (r.note ? "<small>" + esc(r.note) + "</small>" : "") + "</th><td>" + rngTxt(r) + "<small>" + rngEur(r) + "</small></td></tr>").join("") + "</tbody></table></div>";
+    h += '<p class="muted" style="margin:8px 0 0">Precios orientativos de 2025-26. Si una entrada oficial cambia, manda el precio de la taquilla.</p>';
+    h += '<div class="checker"><b>¿Me están cobrando de más?</b><select id="chkItem" aria-label="Qué te quieren vender">' + list.map((r, i) => '<option value="' + i + '">' + esc(r.item) + "</option>").join("") +
+      '</select><div class="inline"><input id="chkPrice" type="number" inputmode="numeric" min="0" placeholder="Lo que te piden, en ₹"><button class="btn" data-check>Comprobar</button></div><div id="chkOut" aria-live="polite"></div>' +
+      '<label class="rate">1 € ≈ <input id="rateInput" type="number" inputmode="decimal" min="20" max="500" value="' + rate() + '"> ₹ <small>ajusta el cambio del día</small></label></div>';
+    h += groupPricesBlock(k, list);
+    return h;
+  }
+  function checkPrice(k) {
+    const list = pricesOf(k), r = list[+$("#chkItem").value], v = parseFloat($("#chkPrice").value);
+    const out = $("#chkOut");
+    if (!(v >= 0)) { out.innerHTML = '<div class="verdict">Escribe el precio que te piden.</div>'; return; }
+    let cls, msg;
+    if (r.hi === 0) { cls = v === 0 ? "ok" : "bad"; msg = v === 0 ? "Correcto: es gratis." : "Esto es gratis. Si te piden dinero, es un timo o un servicio extra que no necesitas."; }
+    else if (v < r.lo * .7) { cls = "ok"; msg = "Muy barato. Comprueba la calidad o que el precio no sea «por persona» o «solo ida»."; }
+    else if (v <= r.hi) { cls = "ok"; msg = "Precio normal (" + rngTxt(r) + "). Puedes pagarlo tranquilo."; }
+    else if (v <= r.hi * 1.5) { cls = "warn"; msg = "Algo caro. Lo normal es " + rngTxt(r) + ": regatea hasta acercarte a ₹" + fmtInt(r.hi) + "."; }
+    else { cls = "bad"; msg = "Te piden " + (v / r.hi).toFixed(1).replace(".", ",") + " veces lo normal (" + rngTxt(r) + "). Di que no con una sonrisa y prueba en otro sitio."; }
+    out.innerHTML = '<div class="verdict ' + cls + '"><b>₹' + fmtInt(v) + " ≈ " + eurTxt(v) + " €.</b> " + esc(msg) + "</div>";
+    if (!S.read["chk"]) { S.read["chk"] = 1; addXP(5, "Viajero precavido"); }
+  }
   function placeView(k) {
     const p = P[k], tops = topicsOf(k);
     if (!tops.some((t) => t.id === topicSel)) topicSel = tops[0] ? tops[0].id : "geo";
@@ -2927,10 +3177,10 @@ window.GEOFEAT = [
   function topicBlock(k, anim) {
     const tops = topicsOf(k), i = tops.findIndex((t) => t.id === topicSel), t = tops[i];
     const readN = tops.filter((x) => S.read[k + ":" + x.id]).length;
-    let h = '<div class="sec-title">Aprende sobre ' + esc(P[k].name) + " <small>" + readN + "/" + tops.length + ' leídos</small></div><div class="topics" id="topics">' +
-      tops.map((x) => '<button data-topic="' + x.id + '" aria-pressed="' + (x.id === topicSel) + '" class="' + (S.read[k + ":" + x.id] ? "read" : "") + '">' + esc(x.label) + "</button>").join("") + "</div>";
-    h += '<div class="topic-body ' + anim + '" id="topicBody" tabindex="0" aria-roledescription="carrusel"><div class="topic-head"><button class="arrow" data-step="-1" aria-label="Tema anterior">‹</button><h3>' + esc(t.label) + '</h3><span class="count">' + (i + 1) + " / " + tops.length + '</span><button class="arrow" data-step="1" aria-label="Tema siguiente">›</button></div><ul>' +
-      P[k].sections[t.id].map((s) => "<li>" + esc(s) + "</li>").join("") + '</ul><div class="dots" aria-hidden="true">' + tops.map((x, j) => "<i" + (j === i ? ' class="on"' : "") + "></i>").join("") + '</div><p class="swipe-hint">Desliza a los lados para cambiar de tema</p></div>';
+    let h = '<div class="sec-title">Conoce ' + esc(P[k].name) + " <small>" + readN + "/" + tops.length + ' leídos</small></div><div class="topics" id="topics">' +
+      tops.map((x) => '<button data-topic="' + x.id + '" aria-pressed="' + (x.id === topicSel) + '" class="' + (S.read[k + ":" + x.id] ? "read" : "") + (x.pr ? " pr" : "") + '">' + esc(x.label) + "</button>").join("") + "</div>";
+    const body = t.id === "prices" ? pricesBody(k) : t.id === "tips" ? '<ol class="tips">' + TI[k].map((x) => "<li>" + esc(x) + "</li>").join("") + "</ol>" + (k !== "india" ? '<button class="linkbtn" data-go-place="india" data-then="tips">Ver los consejos generales para toda India ›</button>' : "") : "<ul>" + P[k].sections[t.id].map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    h += '<div class="topic-body ' + anim + (t.pr ? " practical" : "") + '" id="topicBody" tabindex="0" aria-roledescription="carrusel"><div class="topic-head"><button class="arrow" data-step="-1" aria-label="Tema anterior">‹</button><h3>' + esc(t.label) + '</h3><span class="count">' + (i + 1) + " / " + tops.length + '</span><button class="arrow" data-step="1" aria-label="Tema siguiente">›</button></div>' + body + '<div class="dots" aria-hidden="true">' + tops.map((x, j) => "<i" + (j === i ? ' class="on"' : "") + "></i>").join("") + '</div><p class="swipe-hint">Desliza a los lados para cambiar de tema</p></div>';
     return h;
   }
   function stepTopic(dir) {
@@ -2949,7 +3199,7 @@ window.GEOFEAT = [
   function wireTopics() {
     const el = $("#topicBody"); if (!el) return;
     let x0 = null, y0 = 0, dx = 0, horiz = false;
-    el.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; horiz = false; });
+    el.addEventListener("pointerdown", (e) => { if (e.target.closest("button, input, select, textarea, a, label, .tbl")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; horiz = false; });
     el.addEventListener("pointermove", (e) => {
       if (x0 == null) return;
       dx = e.clientX - x0; const dy = e.clientY - y0;
@@ -2977,14 +3227,22 @@ window.GEOFEAT = [
     const t = e.target.closest("[data-topic]"); if (t && focus.kind === "place") { const tops = topicsOf(focus.key).map((x) => x.id); setTopic(t.dataset.topic, tops.indexOf(t.dataset.topic) > tops.indexOf(topicSel) ? "in-right" : "in-left"); return; }
     const p = e.target.closest("[data-poi]"); if (p) { openPoi(p.dataset.poi, true); return; }
     const f = e.target.closest("[data-feat]"); if (f) { openFeat(f.dataset.feat, true); return; }
-    const gp = e.target.closest("[data-go-place]"); if (gp) { clearSel(); goPlace(gp.dataset.goPlace); return; }
+    const gp = e.target.closest("[data-go-place]"); if (gp) { clearSel(); pendingTopic = gp.dataset.then || ""; goPlace(gp.dataset.goPlace); return; }
     if (e.target.closest("[data-closesel]")) { clearSel(); renderExplore(); return; }
     if (e.target.closest("[data-pickmap]")) { startPick(); return; }
     if (e.target.closest("[data-gps]")) { locate(); return; }
     if (e.target.closest("[data-gome]")) { map.flyTo(S.loc.ll, Math.max(map.getZoom(), 14), { duration: 1 }); return; }
     if (e.target.closest("[data-forget]")) { stopWatch(); S.loc = null; gpsState = "idle"; save(); drawMe(); clearSel(); renderExplore(); return; }
     const q = e.target.closest("[data-quiz]"); if (q) { setTab("play"); startQuiz(q.dataset.quiz); return; }
+    if (e.target.closest("[data-check]") && focus.kind === "place") { checkPrice(focus.key); return; }
+    if (e.target.closest("[data-addprice]") && focus.kind === "place") { addGroupPrice(focus.key); return; }
+    if (e.target.closest("[data-welcome-ok]")) { S.welcomed = true; save(); renderExplore(); return; }
   });
+  $("#panelIn").addEventListener("change", (e) => {
+    if (e.target.id === "rateInput") { const v = parseFloat(e.target.value); if (v > 20 && v < 500) { S.rate = v; save(); if (focus.kind === "place" && topicSel === "prices") setTopic("prices"); } }
+    if (e.target.id === "nickInput") { S.nick = e.target.value.trim().slice(0, 24); save(); syncScore(true); toast("Nombre guardado"); }
+  });
+  $("#btnHelp").onclick = () => { S.welcomed = false; save(); clearSel(); setTab("explore"); };
 
   /* ---------- Pregúntale a Claude (capability sample) ---------- */
   let sample = null, askCtl = null;
@@ -3024,6 +3282,80 @@ window.GEOFEAT = [
       if (e && e.code === "cancelled") return;
       out.textContent = e && e.code === "not_granted" ? "No se ha dado permiso para usar Claude en esta página." : e && e.code === "rate_limited" ? "Demasiadas preguntas seguidas. Espera un momento." : "No he podido obtener respuesta. Inténtalo de nuevo.";
     }
+  }
+
+  /* ---------- Grupo de viaje (capabilities db + user) ---------- */
+  let db = null, userApi = null, myId = null, groupState = "off", writeChain = Promise.resolve(), lastSent = "";
+  const G = { scores: {}, prices: {} }, names = {};
+  if (window.claude && window.claude.use) {
+    Promise.all([window.claude.use("db"), window.claude.use("user")]).then(async ([d, u]) => {
+      if (!d) return;
+      db = d; userApi = u; groupState = "loading";
+      try { myId = u ? await u.id() : null; } catch (e) { myId = null; }
+      const timer = setTimeout(() => { if (groupState === "loading") { groupState = "error"; rerenderGroup(); } }, 10000);
+      const sub = (col, store) => db.collection(col).onSnapshot((qs) => {
+        clearTimeout(timer); groupState = "ready";
+        const next = {}; qs.docs.forEach((doc) => { if (doc.exists) next[doc.id] = doc.data(); });
+        G[store] = next; resolveNames(); rerenderGroup();
+      }, () => { clearTimeout(timer); groupState = "error"; rerenderGroup(); });
+      sub("scores", "scores"); sub("pricelog", "prices");
+      syncScore();
+    }).catch(() => {});
+  }
+  async function resolveNames() {
+    if (!userApi) return;
+    const ids = Array.from(new Set(Object.keys(G.scores).concat(Object.keys(G.prices)))).filter((id) => !(id in names)).slice(0, 32);
+    if (!ids.length) return;
+    try { const ps = await userApi.profiles(ids); ids.forEach((id) => { names[id] = (ps[id] && ps[id].name) || ""; }); rerenderGroup(); } catch (e) {}
+  }
+  function personName(id) {
+    const nick = G.scores[id] && typeof G.scores[id].nick === "string" ? G.scores[id].nick.slice(0, 24) : "";
+    return id === myId ? (S.nick || nick || names[id] || "Tú") : (nick || names[id] || "Compañero/a de viaje");
+  }
+  let syncT;
+  function syncScore(now) {
+    if (!db || !myId) return;
+    clearTimeout(syncT);
+    syncT = setTimeout(() => {
+      const stamps = QUIZ_KEYS.filter((k) => S.quiz[k] >= 80).length;
+      const body = { xp: S.xp, stamps, level: level()[1], nick: S.nick || "", at: Date.now() };
+      const sig = [body.xp, body.stamps, body.nick].join("|");
+      if (sig === lastSent) return;
+      lastSent = sig;
+      writeChain = writeChain.then(() => db.collection("scores").doc(myId).set(body)).catch(() => { lastSent = ""; });
+    }, now ? 50 : 3000);
+  }
+  function rerenderGroup() {
+    if (tab === "pass") renderPass();
+    else if (tab === "explore" && focus.kind === "place" && topicSel === "prices" && $("#groupPrices")) { const k = focus.key; $("#groupPrices").outerHTML = groupPricesBlock(k, pricesOf(k)); }
+  }
+  function groupEntries(k) {
+    const out = [];
+    Object.keys(G.prices).forEach((id) => { const es = G.prices[id] && Array.isArray(G.prices[id].entries) ? G.prices[id].entries : []; es.forEach((e) => { if (e && e.place === k && typeof e.item === "string" && isFinite(e.paid)) out.push({ id, item: e.item.slice(0, 80), paid: Math.max(0, +e.paid), note: typeof e.note === "string" ? e.note.slice(0, 120) : "", at: +e.at || 0 }); }); });
+    return out.sort((a, b) => b.at - a.at).slice(0, 15);
+  }
+  function agoTxt(t) { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? "hace " + Math.max(1, m) + " min" : m < 1440 ? "hace " + Math.round(m / 60) + " h" : "hace " + Math.round(m / 1440) + " d"; }
+  function groupPricesBlock(k, list) {
+    if (!db) return "";
+    let h = '<div class="group-prices" id="groupPrices"><b>Lo que ha pagado tu grupo aquí</b>';
+    if (groupState === "loading") h += '<p class="muted" style="margin:0">Cargando…</p>';
+    else if (groupState === "error") h += '<p class="muted" style="margin:0">No se ha podido cargar lo del grupo ahora mismo.</p>';
+    else {
+      const es = groupEntries(k);
+      h += es.length ? '<ul class="paid">' + es.map((e) => "<li><span><b>" + esc(personName(e.id)) + "</b> pagó <b>₹" + fmtInt(Math.round(e.paid)) + "</b> por " + esc(e.item) + (e.note ? ' <i>«' + esc(e.note) + "»</i>" : "") + '</span><small>' + agoTxt(e.at) + "</small></li>").join("") + "</ul>"
+        : '<p class="muted" style="margin:0">Nadie ha apuntado nada todavía. Apunta lo que pagues y tus compañeros sabrán si es buen precio.</p>';
+    }
+    h += '<div class="addprice"><select id="gpItem" aria-label="Qué compraste">' + list.map((r) => '<option>' + esc(r.item) + "</option>").join("") + '<option value="">Otra cosa…</option></select>' +
+      '<input id="gpOther" placeholder="¿Qué compraste? (si es otra cosa)" maxlength="80"><div class="inline"><input id="gpPaid" type="number" inputmode="numeric" min="0" placeholder="Pagado (₹)"><input id="gpNote" placeholder="Nota (opcional)" maxlength="120"></div><button class="btn" data-addprice>Apuntar para el grupo</button></div></div>';
+    return h;
+  }
+  function addGroupPrice(k) {
+    if (!db || !myId) { toast("Para compartir con el grupo, abre la app con tu cuenta de Claude."); return; }
+    const item = ($("#gpItem").value || $("#gpOther").value).trim().slice(0, 80), paid = parseFloat($("#gpPaid").value), note = $("#gpNote").value.trim().slice(0, 120);
+    if (!item || !(paid >= 0)) { toast("Indica qué compraste y cuánto pagaste."); return; }
+    const mine = (G.prices[myId] && Array.isArray(G.prices[myId].entries) ? G.prices[myId].entries : []).slice(-39);
+    const entries = mine.concat([{ place: k, item, paid, note, at: Date.now() }]);
+    writeChain = writeChain.then(() => db.collection("pricelog").doc(myId).set({ entries })).then(() => { toast("Apuntado para el grupo"); addXP(4, ""); }, () => toast("No puedes escribir en el grupo. Pide a quien la compartió que te invite como editor."));
   }
 
   /* ---------- Retos ---------- */
@@ -3208,9 +3540,23 @@ window.GEOFEAT = [
     let h = '<section class="place"><div class="eyebrow">Tu progreso</div><h2>Pasaporte</h2><p class="tag">Nivel <b>' + esc(lv[1]) + "</b> · " + S.xp + " XP" + (nx ? " · faltan " + (nx[0] - S.xp) + " para " + esc(nx[1]) : "") + '</p></section><div class="bar"><i style="width:' + pct + '%"></i></div>';
     h += '<dl class="facts"><div><dt>Fichas leídas</dt><dd>' + readSec + "/" + totalSec + "</dd></div><div><dt>Lugares</dt><dd>" + poisRead + "/" + POIS.length + "</dd></div><div><dt>Montañas y ríos</dt><dd>" + geoRead + "/" + FEAT.length + "</dd></div><div><dt>Sellos</dt><dd>" + keys.filter((k) => S.quiz[k] >= 80).length + "/" + keys.length + "</dd></div></dl>";
     h += '<div class="stamps">' + keys.map((k) => { const got = S.quiz[k] >= 80; const tops = topicsOf(k); const r = tops.filter((t) => S.read[k + ":" + t.id]).length; return '<button class="stamp' + (got ? " got" : "") + '" data-stamp="' + k + '"><span class="seal">' + esc(P[k].name.charAt(0)) + "</span><b>" + esc(P[k].name) + "</b><small>" + (got ? "Sello · " + S.quiz[k] + "%" : S.quiz[k] != null ? "Mejor nota " + S.quiz[k] + "%" : "Sin sello") + " · " + r + "/" + tops.length + " fichas</small></button>"; }).join("") + "</div>";
-    h += '<p class="muted">Consigues el sello sacando un 80% o más en el test del lugar. El progreso se guarda solo en este navegador.</p><div class="row"><button class="btn ghost" id="reset">Borrar progreso</button></div><div id="resetBox"></div>';
+    if (db) {
+      h += '<section class="group"><div class="sec-title">Tu grupo de viaje</div>';
+      if (groupState === "loading") h += '<p class="muted">Cargando…</p>';
+      else if (groupState === "error") h += '<p class="muted">No se ha podido cargar el grupo ahora mismo.</p>';
+      else {
+        const rows = Object.keys(G.scores).map((id) => [id, +G.scores[id].xp || 0, +G.scores[id].stamps || 0]);
+        if (myId && !G.scores[myId]) rows.push([myId, S.xp, keys.filter((k) => S.quiz[k] >= 80).length]);
+        rows.sort((a, b) => b[1] - a[1]);
+        h += '<ol class="board">' + rows.map((r, i) => '<li class="' + (r[0] === myId ? "me" : "") + '"><span class="pos">' + (i + 1) + "</span><span class=\"who\">" + esc(personName(r[0])) + "</span><span>" + fmtInt(r[1]) + " XP · " + r[2] + " sellos</span></li>").join("") + "</ol>";
+        if (rows.length < 2) h += '<p class="muted" style="margin:0">Cuando tus acompañantes abran la app, aparecerán aquí.</p>';
+      }
+      h += '<label class="field">Tu nombre en el grupo<input id="nickInput" maxlength="24" placeholder="Ej.: Pepe" value="' + esc(S.nick) + '"></label></section>';
+    }
+    h += '<label class="field">Cambio de moneda: 1 € ≈ <input id="rateInput" type="number" inputmode="decimal" min="20" max="500" value="' + rate() + '"> ₹</label>';
+    h += '<p class="muted">Consigues el sello sacando un 80% o más en el test del lugar. Tu progreso se guarda en este navegador' + (db ? "; tu grupo solo ve tus puntos, tus sellos y los precios que apuntes." : ".") + '</p><div class="row"><button class="btn ghost" id="reset">Borrar progreso</button></div><div id="resetBox"></div>';
     $("#panelIn").innerHTML = h;
-    $("#reset").onclick = () => { $("#resetBox").innerHTML = '<div class="why">¿Seguro? Se borran XP, sellos y fichas leídas. <div class="row" style="margin-top:8px"><button class="btn accent" id="resetYes">Sí, borrar</button><button class="btn ghost" id="resetNo">Cancelar</button></div></div>'; $("#resetYes").onclick = () => { S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0, loc: S.loc }; save(); renderPass(); }; $("#resetNo").onclick = () => { $("#resetBox").innerHTML = ""; }; };
+    $("#reset").onclick = () => { $("#resetBox").innerHTML = '<div class="why">¿Seguro? Se borran XP, sellos y fichas leídas. <div class="row" style="margin-top:8px"><button class="btn accent" id="resetYes">Sí, borrar</button><button class="btn ghost" id="resetNo">Cancelar</button></div></div>'; $("#resetYes").onclick = () => { S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0, loc: S.loc, rate: S.rate, welcomed: true, nick: S.nick }; save(); renderPass(); }; $("#resetNo").onclick = () => { $("#resetBox").innerHTML = ""; }; };
     document.querySelectorAll("[data-stamp]").forEach((b) => b.onclick = () => { const k = b.dataset.stamp; goPlace(k); setTab("play"); pickPlace = k; renderPlay(true); });
   }
 

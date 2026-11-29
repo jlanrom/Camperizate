@@ -6,7 +6,7 @@ import pathlib, sys
 here = pathlib.Path(__file__).parent
 src = here / "src"
 page = (src / "page.html").read_text()
-for key, f in [("LEAFLET_CSS", "leaflet.css"), ("GEO", "geo.js"), ("DATA", "data.js"), ("DATA_STATES", "data-states.js"), ("DATA_CITIES", "data-cities.js"), ("DATA_POIS", "data-pois.js"), ("DATA_GEO", "data-geo.js"), ("APP", "app.js")]:
+for key, f in [("LEAFLET_CSS", "leaflet.css"), ("GEO", "geo.js"), ("DATA", "data.js"), ("DATA_STATES", "data-states.js"), ("DATA_CITIES", "data-cities.js"), ("DATA_POIS", "data-pois.js"), ("DATA_GEO", "data-geo.js"), ("DATA_TRAVEL", "data-travel.js"), ("APP", "app.js")]:
     page = page.replace("{{%s}}" % key, (src / f).read_text().replace("</script", "<\\/script"))
 full = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
