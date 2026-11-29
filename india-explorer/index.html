@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Mirador de India</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Mapa interactivo para aprender de India mientras viajas: Delhi, Agra, Jodhpur, Ranakpur y Udaipur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Hind:wght@400;500;600;700&display=swap">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+/* Layout: mapa a pantalla completa con una "lente" central; panel lateral en escritorio y hoja inferior en móvil.
+   Paleta: tinta índigo (Jodhpur), arena de Thar, azafrán de caléndula, mármol. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --ink: #1b2244;
+  --ink-2: #4b5375;
+  --line: #d9dce8;
+  --accent: #c8620a;      /* azafrán */
+  --accent-ink: #ffffff;
+  --blue: #2f5fa8;        /* azul Jodhpur */
+  --sea: #dfe7f1;
+  --land: #efe3cb;
+  --land-hi: #f6c56b;
+  --neigh: #e3e2df;
+  --river: #7fa6d6;
+  --good: #23824f;
+  --bad: #b3261e;
+  --shadow: 0 6px 24px rgba(27,34,68,.14);
+  --f-display: "Yatra One", "Hind", Georgia, serif;
+  --f-body: "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1328; --surface: #171c38; --surface-2: #1e2445; --ink: #eef0fa; --ink-2: #a9afcf; --line: #2c3360;
+  --accent: #f0943a; --accent-ink: #1a1206; --blue: #7da6ec; --sea: #0c1124; --land: #2a2f50; --land-hi: #8a5a1c;
+  --neigh: #1c2038; --river: #3d6aa8; --good: #5cc78b; --bad: #ff8a80; --shadow: 0 6px 24px rgba(0,0,0,.5); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1328; --surface: #171c38; --surface-2: #1e2445; --ink: #eef0fa; --ink-2: #a9afcf; --line: #2c3360;
+  --accent: #f0943a; --accent-ink: #1a1206; --blue: #7da6ec; --sea: #0c1124; --land: #2a2f50; --land-hi: #8a5a1c;
+  --neigh: #1c2038; --river: #3d6aa8; --good: #5cc78b; --bad: #ff8a80; --shadow: 0 6px 24px rgba(0,0,0,.5); color-scheme: dark; }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; overflow: hidden; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 1100; }
+.brand { display: flex; align-items: baseline; gap: 8px; margin-right: auto; min-width: 0; }
+.brand h1 { font-family: var(--f-display); font-weight: 400; font-size: 1.45rem; line-height: 1; color: var(--ink); }
+.brand span { font-family: var(--f-display); color: var(--accent); font-size: 1.1rem; }
+.tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 999px; }
+.tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-weight: 600; color: var(--ink-2); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+.xp { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; font-size: .95rem; }
+.xp small { color: var(--ink-2); font-weight: 500; }
+
+.main { position: relative; min-height: 0; display: grid; grid-template-columns: 1fr minmax(340px, 410px); }
+.mapwrap { position: relative; min-width: 0; min-height: 0; }
+#map { position: absolute; inset: 0; background: var(--sea); }
+.leaflet-container { font-family: var(--f-body); background: var(--sea); }
+
+.lens { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  border: 2px solid var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); pointer-events: none; z-index: 900; }
+.lens::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--accent); }
+.lens-label { position: absolute; left: 50%; top: calc(50% + 40px); transform: translateX(-50%); z-index: 900; pointer-events: none;
+  background: var(--ink); color: var(--surface); padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.playing .lens, .playing .lens-label { display: none; }
+
+.route { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); right: 12px; top: 12px; z-index: 950; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.route button { flex: none; border: 1px solid var(--line); background: var(--surface); padding: 5px 12px; border-radius: 999px; font-weight: 600; font-size: .85rem; box-shadow: var(--shadow); display: flex; gap: 6px; align-items: center; }
+.route button b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: .72rem; }
+.route button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.mapbtns { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: 16px; z-index: 950; display: flex; flex-direction: column; gap: 8px; }
+.mapbtns button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); font-size: 1.2rem; display: grid; place-items: center; }
+
+.panel { background: var(--surface); border-left: 1px solid var(--line); overflow-y: auto; min-height: 0; z-index: 1000; overscroll-behavior: contain; }
+.panel-in { padding: 18px 20px 40px; display: flex; flex-direction: column; gap: 18px; }
+.grab { display: none; }
+
+.eyebrow { text-transform: uppercase; letter-spacing: .09em; font-size: .72rem; font-weight: 700; color: var(--accent); }
+.place h2 { font-family: var(--f-display); font-weight: 400; font-size: 2.1rem; line-height: 1.05; margin-top: 2px; }
+.place .local { color: var(--ink-2); font-size: .95rem; }
+.place .tag { margin: 6px 0 0; font-size: 1.02rem; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.facts div { background: var(--surface-2); padding: 8px 10px; min-width: 0; }
+.facts dt { font-size: .72rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.topics { display: flex; gap: 6px; flex-wrap: wrap; }
+.topics button { border: 1px solid var(--line); background: transparent; padding: 4px 11px; border-radius: 999px; font-size: .88rem; font-weight: 500; position: relative; }
+.topics button.read::after { content: ""; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+.topics button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.topic-body { background: var(--surface-2); border-radius: var(--r); padding: 14px 16px; }
+.topic-body h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.topic-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+.sec-title { font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sec-title small { color: var(--ink-2); font-weight: 500; }
+.pois { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
+.pois button { width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 6px; border-radius: 10px; display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; }
+.pois button:hover { background: var(--surface-2); }
+.pois .yr { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: .85rem; }
+.glyph { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-size: .95rem; }
+
+.poi-card { border: 2px solid var(--accent); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.poi-card h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.4rem; padding-right: 30px; }
+.poi-card .close { position: absolute; top: 8px; right: 8px; border: 0; background: transparent; font-size: 1.3rem; width: 32px; height: 32px; }
+.poi-card .fact { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; }
+.poi-card .fact b { color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--ink); background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 10px; font-weight: 600; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.ask { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ask form { display: flex; gap: 8px; }
+.ask input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { border: 1px dashed var(--line); background: transparent; border-radius: 999px; padding: 3px 10px; font-size: .84rem; color: var(--ink-2); }
+.answer { white-space: pre-wrap; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: .95rem; }
+.answer:empty { display: none; }
+.muted { color: var(--ink-2); font-size: .88rem; }
+
+.cta { background: var(--ink); color: var(--surface); border-radius: var(--r); padding: 14px 16px; display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.cta p { margin: 0; font-weight: 600; }
+
+/* Retos */
+.games { display: grid; gap: 10px; }
+.game { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+.game:hover { border-color: var(--accent); }
+.game .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 1.4rem; }
+.game b { display: block; font-size: 1.02rem; }
+.game span { color: var(--ink-2); font-size: .9rem; }
+.picker { display: flex; gap: 6px; flex-wrap: wrap; }
+.picker button { border: 1px solid var(--line); background: transparent; padding: 4px 11px; border-radius: 999px; font-size: .88rem; }
+.picker button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.q { display: flex; flex-direction: column; gap: 10px; }
+.q .prog { display: flex; gap: 4px; }
+.q .prog i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.q .prog i.ok { background: var(--good); } .q .prog i.ko { background: var(--bad); } .q .prog i.now { background: var(--accent); }
+.q h3 { font-size: 1.2rem; }
+.opts { display: grid; gap: 8px; }
+.opts button { text-align: left; border: 1.5px solid var(--line); background: var(--surface); padding: 10px 14px; border-radius: 12px; font-weight: 500; }
+.opts button.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.opts button.ko { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.why { background: var(--surface-2); padding: 10px 12px; border-radius: 10px; }
+.score { font-family: var(--f-display); font-size: 3rem; line-height: 1; color: var(--accent); }
+
+.order { display: flex; flex-direction: column; gap: 8px; }
+.order button { text-align: left; border: 1.5px solid var(--line); background: var(--surface); padding: 10px 12px; border-radius: 12px; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; }
+.order button .n { width: 26px; height: 26px; border-radius: 50%; border: 1.5px dashed var(--line); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.order button.picked .n { background: var(--blue); border: 0; color: #fff; }
+.order button.ok { border-color: var(--good); } .order button.ko { border-color: var(--bad); }
+.order .y { font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 600; }
+
+/* Pasaporte */
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.stamp { border: 2px dashed var(--line); border-radius: 16px; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; min-width: 0; }
+.stamp .seal { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-display); font-size: 1.5rem; color: var(--ink-2); border: 2px solid var(--line); }
+.stamp.got { border-style: solid; border-color: var(--accent); }
+.stamp.got .seal { color: var(--accent); border-color: var(--accent); transform: rotate(-8deg); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 6px var(--accent); }
+.stamp b { font-size: .98rem; }
+.stamp small { color: var(--ink-2); font-size: .78rem; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+
+/* Marcadores del mapa */
+.city-pin { display: flex; align-items: center; gap: 6px; white-space: nowrap; transform: translate(-9px, -9px); }
+.city-pin i { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.35); display: grid; place-items: center; font-style: normal; color: var(--accent-ink); font-size: 10px; font-weight: 700; }
+.city-pin span { font-family: var(--f-display); font-size: 15px; color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg); }
+.poi-pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 4px; transform: translate(-2px, -28px) rotate(0deg); background: var(--surface); border: 2px solid var(--blue); display: grid; place-items: center; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.poi-pin.sel { border-color: var(--accent); background: var(--accent); }
+.poi-label { font-weight: 600; font-size: 12px; color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); white-space: nowrap; transform: translate(30px, -22px); pointer-events: none; }
+.state-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; font-weight: 600; opacity: .8; }
+.guess-pin { width: 16px; height: 16px; border-radius: 50%; background: var(--blue); border: 3px solid var(--surface); transform: translate(-8px, -8px); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.truth-pin { width: 18px; height: 18px; border-radius: 50%; background: var(--good); border: 3px solid var(--surface); transform: translate(-9px, -9px); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--ink-2) !important; font-size: 10px; }
+.leaflet-control-attribution a { color: var(--blue) !important; }
+.leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; transition: .25s; background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; z-index: 3000; font-weight: 600; max-width: calc(100% - 32px); text-align: center; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 760px) {
+  .main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); height: 46vh; border-radius: 18px 18px 0 0; margin-top: -14px; box-shadow: 0 -6px 20px rgba(0,0,0,.12); transition: height .25s; }
+  .panel.big { height: 82vh; }
+  .grab { display: flex; justify-content: center; position: sticky; top: 0; background: var(--surface); padding: 8px 0 2px; z-index: 2; border: 0; width: 100%; }
+  .grab::before { content: ""; width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+  .panel-in { padding-top: 6px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+  .brand h1 { font-size: 1.2rem; } .brand span { display: none; }
+  .tabs button { padding: 5px 10px; font-size: .9rem; }
+  .place h2 { font-size: 1.75rem; }
+  .mapbtns { bottom: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><h1>Mirador de India</h1><span>भारत</span></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-explore" aria-selected="true" data-tab="explore">Explorar</button>
+      <button role="tab" id="tab-play" aria-selected="false" data-tab="play">Retos</button>
+      <button role="tab" id="tab-pass" aria-selected="false" data-tab="pass">Pasaporte</button>
+    </div>
+    <div class="xp" id="xp">0 XP <small>· Turista</small></div>
+  </header>
+  <div class="main" id="main">
+    <div class="mapwrap">
+      <div id="map" aria-label="Mapa de India"></div>
+      <div class="lens" aria-hidden="true"></div>
+      <div class="lens-label" id="lensLabel">India</div>
+      <nav class="route" id="route" aria-label="Paradas del viaje"></nav>
+      <div class="mapbtns">
+        <button id="btnLocate" title="Dónde estoy" aria-label="Dónde estoy">◎</button>
+        <button id="btnIndia" title="Ver toda India" aria-label="Ver toda India">⌂</button>
+      </div>
+    </div>
+    <aside class="panel" id="panel">
+      <button class="grab" id="grab" aria-label="Ampliar o reducir panel"></button>
+      <div class="panel-in" id="panelIn"></div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>window.GEO={"states":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[88.891,27.316],[88.749,27.522],[88.849,27.869],[88.621,28.092],[88.109,27.933],[88.11,27.871],[88.147,27.749],[88.001,27.248],[88.357,27.085],[88.518,27.176],[88.756,27.149],[88.891,27.316]]]},"properties":{"name":"Sikkim"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[77.446,15.953],[77.888,15.919],[78.087,15.833],[78.256,16.006],[78.5,16.094],[78.734,16.03],[79.022,16.247],[79.233,16.331],[79.266,16.57],[79.882,16.703],[80.073,16.823],[80.22,17.033],[80.506,16.792],[80.586,16.934],[80.893,17.156],[81.47,17.42],[81.535,17.638],[81.759,17.909],[81.578,17.797],[81.394,17.807],[80.986,17.84],[80.938,18.086],[80.503,18.6],[80.27,18.714],[80.091,18.697],[79.96,18.867],[79.931,19.483],[79.735,19.603],[79.539,19.534],[79.266,19.59],[79.198,19.462],[78.848,19.725],[78.322,19.863],[78.384,19.685],[78.168,19.264],[77.92,19.332],[77.752,19.046],[77.912,18.835],[77.592,18.548],[77.551,18.308],[77.62,17.926],[77.412,17.631],[77.599,17.487],[77.374,17.223],[77.465,17.043],[77.432,16.594],[77.294,16.407],[77.533,16.361],[77.446,15.953]]]},"properties":{"name":"Telangana"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[77.799,35.496],[77.049,35.11],[77.001,34.992],[76.594,34.736],[76.041,34.67],[75.606,34.503],[75.348,34.573],[75.375,34.371],[75.88,33.964],[76.166,33.873],[76.246,33.574],[76.488,33.502],[76.74,33.197],[77.136,32.927],[77.349,32.867],[77.721,33.013],[78.009,32.61],[78.254,32.698],[78.39,32.527],[78.701,32.597],[78.919,32.358],[79.292,32.507],[79.499,32.73],[79.335,32.976],[79.355,33.17],[79.113,33.226],[78.802,33.5],[78.753,34.088],[78.947,34.336],[78.671,34.518],[78.282,34.654],[78.012,35.251],[78.047,35.449],[77.799,35.496]]]},"properties":{"name":"Ladakh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[76.815,30.789],[76.704,30.781],[76.776,30.677],[76.827,30.681],[76.815,30.789]]]},"properties":{"name":"Chandigarh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[77.327,28.52],[77.201,28.877],[76.937,28.815],[76.873,28.519],[77.327,28.52]]]},"properties":{"name":"Delhi"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[78.39,32.527],[78.254,32.698],[78.009,32.61],[77.721,33.013],[77.349,32.867],[77.136,32.927],[76.74,33.197],[76.559,33.231],[76.294,33.148],[75.972,32.911],[75.847,32.517],[75.912,32.431],[75.639,32.147],[75.88,31.972],[76.158,31.339],[76.561,31.277],[76.645,30.999],[76.768,30.908],[77.115,30.722],[77.148,30.539],[77.585,30.383],[77.813,30.521],[77.706,30.791],[77.806,31.051],[78.284,31.29],[78.793,31.207],[78.869,31.315],[78.727,31.472],[78.735,31.958],[78.496,32.216],[78.39,32.527]]]},"properties":{"name":"Himachal Pradesh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[77.201,28.877],[77.15,29.403],[77.065,29.57],[77.23,29.977],[77.57,30.278],[77.585,30.383],[77.148,30.539],[77.115,30.722],[76.768,30.908],[76.815,30.789],[76.827,30.681],[76.625,30.143],[76.267,30.114],[76.226,29.869],[75.957,29.739],[75.786,29.831],[75.238,29.749],[74.823,29.985],[74.517,29.947],[74.603,29.726],[74.613,29.333],[74.821,29.403],[75.107,29.238],[75.328,29.296],[75.594,28.643],[76.026,28.262],[75.932,27.918],[76.215,27.842],[76.163,28.058],[76.453,28.163],[76.553,27.971],[76.857,28.229],[76.941,28.123],[76.941,27.852],[77.281,27.809],[77.526,27.974],[77.497,28.393],[77.327,28.52],[76.873,28.519],[76.937,28.815],[77.201,28.877]]]},"properties":{"name":"Haryana"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[75.348,34.573],[74.3,34.765],[73.961,34.653],[73.81,34.325],[73.979,34.191],[73.95,34.019],[74.247,33.99],[74.001,33.788],[74.15,33.507],[73.994,33.242],[74.304,32.992],[74.355,32.769],[74.663,32.758],[74.658,32.519],[74.987,32.462],[75.293,32.326],[75.502,32.301],[75.847,32.517],[75.972,32.911],[76.294,33.148],[76.559,33.231],[76.74,33.197],[76.488,33.502],[76.246,33.574],[76.166,33.873],[75.88,33.964],[75.375,34.371],[75.348,34.573]]]},"properties":{"name":"Jammu and Kashmir"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[80.231,13.468],[80.062,13.606],[80.224,13.858],[80.112,14.212],[80.165,14.578],[80.053,15.074],[80.101,15.324],[80.293,15.711],[80.647,15.895],[80.979,15.758],[81.132,15.962],[81.239,16.264],[81.402,16.365],[81.762,16.329],[82.259,16.56],[82.36,16.783],[82.282,16.936],[82.36,17.096],[82.593,17.274],[83.198,17.609],[83.654,18.07],[84.104,18.293],[84.463,18.69],[84.77,19.121],[84.695,19.161],[84.318,18.809],[83.902,18.806],[83.802,19],[83.613,19.13],[83.394,18.869],[83.028,18.641],[83.039,18.39],[82.597,18.325],[82.368,18.414],[82.33,18.044],[82.042,18.043],[81.759,17.909],[81.535,17.638],[81.47,17.42],[80.893,17.156],[80.586,16.934],[80.506,16.792],[80.22,17.033],[80.073,16.823],[79.882,16.703],[79.266,16.57],[79.233,16.331],[79.022,16.247],[78.734,16.03],[78.5,16.094],[78.256,16.006],[78.087,15.833],[77.888,15.919],[77.446,15.953],[77.226,15.976],[77.034,15.874],[77.026,15.351],[77.128,15.132],[76.822,14.921],[76.753,14.566],[76.908,14.258],[77.257,14.334],[77.369,14.163],[77.289,14.011],[77.443,13.702],[77.879,13.917],[78.033,13.885],[78.068,13.699],[78.375,13.58],[78.381,13.323],[78.568,13.275],[78.516,13.089],[78.23,12.76],[78.419,12.633],[78.583,12.778],[78.645,12.992],[78.944,13.093],[79.162,13.045],[79.42,13.22],[79.45,13.331],[79.816,13.295],[80.098,13.464],[80.231,13.468]]]},"properties":{"name":"Andhra Pradesh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[74.894,12.751],[74.946,12.565],[75.197,12.058],[75.525,11.703],[75.724,11.362],[75.923,10.784],[76.346,9.922],[76.459,9.536],[76.325,9.452],[76.553,8.903],[76.967,8.407],[77.11,8.284],[77.279,8.526],[77.179,8.695],[77.249,8.859],[77.165,9.001],[77.399,9.5],[77.188,9.613],[77.277,10.21],[77.191,10.351],[76.928,10.236],[76.809,10.437],[76.89,10.78],[76.69,10.933],[76.719,11.139],[76.409,11.437],[76.416,11.667],[76.056,11.964],[75.846,11.951],[75.389,12.295],[75.312,12.469],[75.102,12.679],[74.894,12.751]]]},"properties":{"name":"Kerala"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[73.053,8.257],[73.067,8.269],[73.08,8.293],[73.075,8.306],[73.056,8.275],[73.053,8.257]]]},"properties":{"name":"Lakshadweep"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[87.479,21.608],[87.409,21.786],[87.191,21.956],[86.687,22.218],[86.366,22.33],[86.04,22.557],[85.974,22.105],[85.785,22.012],[85.425,22.164],[85.232,22.035],[84.985,22.113],[85.088,22.28],[84.908,22.422],[84.53,22.423],[84.421,22.331],[84.148,22.387],[83.97,22.539],[83.996,22.441],[83.605,22.196],[83.473,21.807],[83.198,21.173],[82.668,21.155],[82.454,20.847],[82.34,20.556],[82.422,20.428],[82.381,19.886],[81.94,20.105],[81.824,19.913],[82.029,19.776],[82.029,19.518],[82.169,19.387],[82.225,19.015],[82.139,18.747],[81.969,18.686],[81.741,18.358],[81.543,18.262],[81.394,17.807],[81.578,17.797],[81.759,17.909],[82.042,18.043],[82.33,18.044],[82.368,18.414],[82.597,18.325],[83.039,18.39],[83.028,18.641],[83.394,18.869],[83.613,19.13],[83.802,19],[83.902,18.806],[84.318,18.809],[84.695,19.161],[84.77,19.121],[85.226,19.508],[85.442,19.627],[85.249,19.758],[85.46,19.896],[85.575,19.693],[86.279,19.919],[86.499,20.172],[86.75,20.313],[86.975,20.7],[86.842,21.106],[86.86,21.237],[87.101,21.501],[87.479,21.608]]]},"properties":{"name":"Odisha"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[73.166,20.115],[73.05,20.33],[72.947,20.127],[73.166,20.115]]]},"properties":{"name":"Dadra and Nagar Haveli and Daman and Diu"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[74.894,12.751],[75.102,12.679],[75.312,12.469],[75.389,12.295],[75.846,11.951],[76.056,11.964],[76.416,11.667],[76.821,11.626],[76.908,11.8],[77.083,11.757],[77.434,11.812],[77.671,11.971],[77.769,12.12],[77.492,12.205],[77.619,12.467],[77.609,12.673],[77.801,12.857],[78.056,12.846],[78.23,12.76],[78.516,13.089],[78.568,13.275],[78.381,13.323],[78.375,13.58],[78.068,13.699],[78.033,13.885],[77.879,13.917],[77.443,13.702],[77.289,14.011],[77.369,14.163],[77.257,14.334],[76.908,14.258],[76.753,14.566],[76.822,14.921],[77.128,15.132],[77.026,15.351],[77.034,15.874],[77.226,15.976],[77.446,15.953],[77.533,16.361],[77.294,16.407],[77.432,16.594],[77.465,17.043],[77.374,17.223],[77.599,17.487],[77.412,17.631],[77.62,17.926],[77.551,18.308],[77.231,18.334],[76.893,18.144],[76.885,17.974],[76.676,17.707],[76.513,17.773],[76.322,17.618],[76.21,17.389],[75.936,17.326],[75.613,17.472],[75.553,17.366],[75.647,17.091],[75.167,16.868],[74.96,16.951],[74.867,16.776],[74.685,16.708],[74.557,16.552],[74.292,16.528],[74.47,16.11],[74.331,15.762],[74.186,15.766],[74.101,15.64],[74.227,15.63],[74.304,15.289],[74.241,14.956],[74.097,14.89],[74.382,14.495],[74.499,14.046],[74.671,13.668],[74.771,13.077],[74.894,12.751]]]},"properties":{"name":"Karnataka"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[73.679,15.711],[73.932,15.397],[73.949,15.075],[74.097,14.89],[74.241,14.956],[74.304,15.289],[74.227,15.63],[74.101,15.64],[74.104,15.645],[73.992,15.611],[73.808,15.775],[73.679,15.711]]]},"properties":{"name":"Goa"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[93.016,13.336],[92.857,13.358],[92.807,12.879],[92.74,12.78],[92.695,12.215],[92.534,11.873],[92.668,11.539],[92.765,11.639],[92.748,11.993],[92.879,12.228],[92.864,12.436],[92.99,12.539],[92.965,12.85],[92.886,12.942],[93.074,13.252],[93.016,13.336]]],[[[93.859,7.207],[93.684,7.184],[93.829,6.749],[93.93,6.973],[93.859,7.207]]]]},"properties":{"name":"Andaman and Nicobar"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[89.86,26.714],[89.829,26.328],[89.688,26.195],[89.823,25.941],[89.806,25.441],[90.002,25.587],[89.974,25.802],[90.136,25.96],[90.485,26.012],[90.975,25.944],[91.251,25.738],[91.582,26.027],[91.718,25.968],[92.164,26.088],[92.215,25.919],[92.79,25.349],[92.806,25.228],[92.565,25.152],[92.386,25.006],[92.251,24.895],[92.139,24.545],[92.298,24.238],[92.489,24.133],[92.829,24.377],[93.018,24.399],[93.087,24.707],[93.189,24.811],[93.449,25.302],[93.336,25.538],[93.709,25.87],[93.989,25.946],[94.008,26.184],[94.358,26.498],[94.487,26.677],[94.69,26.741],[94.917,26.951],[95.176,27.033],[95.644,27.23],[95.904,27.276],[95.978,27.45],[95.776,27.717],[95.964,27.993],[95.717,27.99],[95.313,27.896],[94.475,27.594],[94.353,27.593],[93.983,27.328],[93.695,27.006],[93.02,26.953],[92.815,27.051],[92.21,26.912],[92.073,26.921],[91.672,26.802],[91.427,26.867],[91.287,26.79],[90.74,26.772],[90.346,26.89],[90.123,26.755],[89.86,26.714]]]},"properties":{"name":"Assam"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[94.655,25.445],[94.553,25.49],[93.803,25.544],[93.605,25.206],[93.449,25.302],[93.189,24.811],[93.087,24.707],[93.018,24.399],[92.995,24.095],[93.312,24.033],[93.683,24.007],[94.128,23.876],[94.293,24.322],[94.584,24.767],[94.708,25.049],[94.554,25.243],[94.655,25.445]]]},"properties":{"name":"Manipur"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[95.246,26.655],[95.176,27.033],[94.917,26.951],[94.69,26.741],[94.487,26.677],[94.358,26.498],[94.008,26.184],[93.989,25.946],[93.709,25.87],[93.336,25.538],[93.449,25.302],[93.605,25.206],[93.803,25.544],[94.553,25.49],[94.655,25.445],[94.992,25.77],[95.132,26.041],[95.06,26.474],[95.246,26.655]]]},"properties":{"name":"Nagaland"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[92.386,25.006],[92.565,25.152],[92.806,25.228],[92.79,25.349],[92.215,25.919],[92.164,26.088],[91.718,25.968],[91.582,26.027],[91.251,25.738],[90.975,25.944],[90.485,26.012],[90.136,25.96],[89.974,25.802],[90.002,25.587],[89.806,25.441],[89.814,25.305],[90.439,25.158],[91.293,25.178],[91.48,25.142],[92.05,25.169],[92.386,25.006]]]},"properties":{"name":"Meghalaya"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[75.293,32.326],[75.254,32.14],[74.739,31.949],[74.51,31.713],[74.594,31.465],[74.518,31.186],[74.633,31.035],[74.216,30.769],[73.899,30.435],[73.933,30.222],[73.916,29.98],[74.517,29.947],[74.823,29.985],[75.238,29.749],[75.786,29.831],[75.957,29.739],[76.226,29.869],[76.267,30.114],[76.625,30.143],[76.827,30.681],[76.776,30.677],[76.704,30.781],[76.815,30.789],[76.768,30.908],[76.645,30.999],[76.561,31.277],[76.158,31.339],[75.88,31.972],[75.639,32.147],[75.912,32.431],[75.847,32.517],[75.502,32.301],[75.293,32.326]]]},"properties":{"name":"Punjab"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[71.048,24.688],[71.251,24.637],[71.546,24.688],[71.948,24.663],[72.897,24.361],[73.246,24.016],[73.424,23.941],[73.362,23.784],[73.812,23.435],[74.233,23.156],[74.323,23.036],[74.716,23.179],[74.57,23.368],[74.823,23.5],[74.939,23.687],[74.968,24.033],[74.847,24.436],[74.712,24.524],[74.807,24.736],[75.133,25.04],[75.318,24.955],[75.172,24.763],[75.448,24.703],[75.759,24.777],[75.875,24.514],[75.734,24.424],[75.805,24.119],[75.597,23.818],[75.998,23.984],[76.23,24.278],[76.573,24.273],[76.767,24.16],[76.861,25.034],[77.399,25.212],[77.359,25.407],[76.913,25.309],[76.551,25.46],[76.478,25.72],[76.908,26.099],[78.079,26.683],[78.2,26.824],[77.705,26.93],[77.513,27.109],[77.657,27.203],[77.346,27.542],[77.281,27.809],[76.941,27.852],[76.941,28.123],[76.857,28.229],[76.553,27.971],[76.453,28.163],[76.163,28.058],[76.215,27.842],[75.932,27.918],[76.026,28.262],[75.594,28.643],[75.328,29.296],[75.107,29.238],[74.821,29.403],[74.613,29.333],[74.603,29.726],[74.517,29.947],[73.916,29.98],[73.933,30.222],[73.809,30.093],[73.382,29.934],[73.231,29.551],[72.903,29.029],[72.342,28.752],[72.179,28.422],[71.948,28.177],[71.87,27.963],[71.543,27.87],[70.737,27.729],[70.629,27.937],[70.404,28.025],[70.145,27.849],[69.896,27.474],[69.568,27.175],[69.47,26.804],[69.736,26.627],[70.059,26.579],[70.157,26.471],[70.078,26.072],[70.1,25.91],[70.265,25.707],[70.648,25.667],[70.652,25.423],[70.878,25.063],[71.048,24.688]]]},"properties":{"name":"Rajasthan"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[80.071,28.83],[80.001,28.737],[79.699,28.85],[79.444,28.85],[79.056,29.152],[78.722,29.284],[78.907,29.388],[78.381,29.762],[77.831,29.66],[77.746,29.977],[77.929,30.244],[77.585,30.383],[77.57,30.278],[77.23,29.977],[77.065,29.57],[77.15,29.403],[77.201,28.877],[77.327,28.52],[77.497,28.393],[77.526,27.974],[77.281,27.809],[77.346,27.542],[77.657,27.203],[77.513,27.109],[77.705,26.93],[78.2,26.824],[78.693,26.798],[78.936,26.694],[79.061,26.355],[78.715,25.626],[78.371,25.553],[78.262,25.412],[78.366,25.186],[78.337,25.023],[78.169,24.865],[78.229,24.533],[78.826,24.23],[78.955,24.393],[78.516,25.266],[78.597,25.414],[78.885,25.266],[79.468,25.104],[80.284,25.414],[80.422,25.181],[80.58,25.148],[80.779,24.971],[81.185,24.973],[81.243,25.17],[81.537,25.2],[81.585,25.08],[81.817,25.036],[81.881,24.922],[82.424,24.648],[82.772,24.668],[82.767,24.386],[82.679,24.167],[82.801,23.999],[82.964,23.914],[83.206,23.944],[83.337,24.14],[83.523,24.53],[83.509,24.762],[83.36,24.863],[83.384,25.236],[83.904,25.529],[84.143,25.736],[84.239,25.648],[84.532,25.862],[84.261,25.931],[83.993,26.241],[84.187,26.293],[84.054,26.565],[84.246,26.757],[84.071,26.924],[83.829,27.378],[83.447,27.465],[83.29,27.371],[82.733,27.519],[82.677,27.673],[82.451,27.672],[81.988,27.914],[81.853,27.867],[81.311,28.176],[81.169,28.335],[80.587,28.65],[80.419,28.612],[80.071,28.83]]]},"properties":{"name":"Uttar Pradesh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[81.01,30.165],[80.682,30.415],[80.191,30.568],[80.194,30.759],[79.795,30.968],[79.565,30.949],[79.339,31.106],[79.107,31.403],[78.869,31.315],[78.793,31.207],[78.284,31.29],[77.806,31.051],[77.706,30.791],[77.813,30.521],[77.585,30.383],[77.929,30.244],[77.746,29.977],[77.831,29.66],[78.381,29.762],[78.907,29.388],[78.722,29.284],[79.056,29.152],[79.444,28.85],[79.699,28.85],[80.001,28.737],[80.071,28.83],[80.13,29.1],[80.402,29.73],[80.908,30.172],[81.01,30.165]]]},"properties":{"name":"Uttarakhand"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[83.97,22.539],[84.148,22.387],[84.421,22.331],[84.53,22.423],[84.908,22.422],[85.088,22.28],[84.985,22.113],[85.232,22.035],[85.425,22.164],[85.785,22.012],[85.974,22.105],[86.04,22.557],[86.366,22.33],[86.687,22.218],[86.78,22.287],[86.749,22.545],[86.399,22.785],[86.45,23.004],[86.142,23.028],[85.83,23.261],[85.996,23.512],[86.214,23.449],[86.459,23.639],[86.8,23.726],[86.877,23.913],[87.08,23.815],[87.662,24.186],[87.895,24.67],[87.877,24.939],[87.784,25.214],[87.523,25.324],[87.117,24.971],[87.05,24.597],[86.586,24.561],[86.439,24.34],[86.155,24.556],[86.098,24.69],[85.746,24.77],[85.662,24.569],[85.281,24.487],[84.961,24.348],[84.798,24.497],[84.472,24.307],[84.312,24.451],[83.918,24.544],[83.523,24.53],[83.337,24.14],[83.522,24.066],[83.781,23.586],[84.015,23.554],[83.947,23.37],[84.115,22.999],[84.352,22.886],[83.97,22.539]]]},"properties":{"name":"Jharkhand"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[88.756,27.149],[88.518,27.176],[88.357,27.085],[88.001,27.248],[87.993,27.086],[88.162,26.725],[88.094,26.537],[88.297,26.336],[87.831,26.011],[87.805,25.874],[88.046,25.669],[88.043,25.547],[87.768,25.436],[87.784,25.214],[87.877,24.939],[87.895,24.67],[87.662,24.186],[87.08,23.815],[86.877,23.913],[86.8,23.726],[86.459,23.639],[86.214,23.449],[85.996,23.512],[85.83,23.261],[86.142,23.028],[86.45,23.004],[86.399,22.785],[86.749,22.545],[86.78,22.287],[86.687,22.218],[87.191,21.956],[87.409,21.786],[87.479,21.608],[87.678,21.654],[87.948,21.825],[88.254,21.622],[89.052,21.654],[89.02,21.834],[89.05,22.275],[88.921,22.632],[88.851,23.041],[88.724,23.255],[88.741,23.437],[88.567,23.674],[88.734,24.231],[88.642,24.326],[88.145,24.486],[88.023,24.628],[88.15,24.915],[88.313,24.882],[88.456,25.188],[88.89,25.194],[88.769,25.49],[88.452,25.574],[88.085,25.888],[88.151,26.087],[88.44,26.37],[89.108,26.202],[89.289,26.038],[89.55,26.005],[89.688,26.195],[89.829,26.328],[89.86,26.714],[89.332,26.849],[89.148,26.816],[88.858,26.961],[88.756,27.149]]]},"properties":{"name":"West Bengal"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[83.829,27.378],[84.071,26.924],[84.246,26.757],[84.054,26.565],[84.187,26.293],[83.993,26.241],[84.261,25.931],[84.532,25.862],[84.239,25.648],[84.143,25.736],[83.904,25.529],[83.384,25.236],[83.36,24.863],[83.509,24.762],[83.523,24.53],[83.918,24.544],[84.312,24.451],[84.472,24.307],[84.798,24.497],[84.961,24.348],[85.281,24.487],[85.662,24.569],[85.746,24.77],[86.098,24.69],[86.155,24.556],[86.439,24.34],[86.586,24.561],[87.05,24.597],[87.117,24.971],[87.523,25.324],[87.784,25.214],[87.768,25.436],[88.043,25.547],[88.046,25.669],[87.805,25.874],[87.831,26.011],[88.297,26.336],[88.094,26.537],[87.849,26.437],[87.414,26.423],[87.287,26.36],[87.016,26.555],[86.701,26.435],[86.366,26.574],[86.007,26.649],[85.737,26.64],[85.568,26.84],[85.293,26.741],[84.685,27.041],[84.61,27.299],[84.091,27.491],[83.829,27.378]]]},"properties":{"name":"Bihar"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[80.27,18.714],[80.503,18.6],[80.938,18.086],[80.986,17.84],[81.394,17.807],[81.543,18.262],[81.741,18.358],[81.969,18.686],[82.139,18.747],[82.225,19.015],[82.169,19.387],[82.029,19.518],[82.029,19.776],[81.824,19.913],[81.94,20.105],[82.381,19.886],[82.422,20.428],[82.34,20.556],[82.454,20.847],[82.668,21.155],[83.198,21.173],[83.473,21.807],[83.605,22.196],[83.996,22.441],[83.97,22.539],[84.352,22.886],[84.115,22.999],[83.947,23.37],[84.015,23.554],[83.781,23.586],[83.522,24.066],[83.337,24.14],[83.206,23.944],[82.964,23.914],[82.801,23.999],[82.532,23.775],[81.778,23.802],[81.591,23.561],[81.907,23.505],[82.19,23.289],[82.129,23.096],[81.946,23.043],[81.789,22.853],[81.766,22.664],[81.418,22.437],[81.123,22.401],[80.919,22.097],[80.731,21.714],[80.679,21.351],[80.485,21.168],[80.622,20.601],[80.622,20.326],[80.531,20.135],[80.566,19.74],[80.894,19.484],[80.717,19.263],[80.576,19.392],[80.397,19.234],[80.272,18.979],[80.27,18.714]]]},"properties":{"name":"Chhattisgarh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[80.679,21.351],[80.731,21.714],[80.919,22.097],[81.123,22.401],[81.418,22.437],[81.766,22.664],[81.789,22.853],[81.946,23.043],[82.129,23.096],[82.19,23.289],[81.907,23.505],[81.591,23.561],[81.778,23.802],[82.532,23.775],[82.801,23.999],[82.679,24.167],[82.767,24.386],[82.772,24.668],[82.424,24.648],[81.881,24.922],[81.817,25.036],[81.585,25.08],[81.537,25.2],[81.243,25.17],[81.185,24.973],[80.779,24.971],[80.58,25.148],[80.422,25.181],[80.284,25.414],[79.468,25.104],[78.885,25.266],[78.597,25.414],[78.516,25.266],[78.955,24.393],[78.826,24.23],[78.229,24.533],[78.169,24.865],[78.337,25.023],[78.366,25.186],[78.262,25.412],[78.371,25.553],[78.715,25.626],[79.061,26.355],[78.936,26.694],[78.693,26.798],[78.2,26.824],[78.079,26.683],[76.908,26.099],[76.478,25.72],[76.551,25.46],[76.913,25.309],[77.359,25.407],[77.399,25.212],[76.861,25.034],[76.767,24.16],[76.573,24.273],[76.23,24.278],[75.998,23.984],[75.597,23.818],[75.805,24.119],[75.734,24.424],[75.875,24.514],[75.759,24.777],[75.448,24.703],[75.172,24.763],[75.318,24.955],[75.133,25.04],[74.807,24.736],[74.712,24.524],[74.847,24.436],[74.968,24.033],[74.939,23.687],[74.823,23.5],[74.57,23.368],[74.716,23.179],[74.323,23.036],[74.458,22.804],[74.376,22.651],[74.161,22.517],[74.056,22.294],[74.129,21.952],[74.486,21.946],[74.512,21.727],[74.708,21.611],[75.048,21.554],[75.312,21.381],[75.878,21.4],[76.083,21.368],[76.187,21.086],[76.614,21.202],[76.794,21.577],[77.333,21.774],[77.552,21.697],[77.578,21.384],[78.029,21.438],[78.413,21.606],[78.696,21.475],[78.922,21.572],[79.413,21.69],[79.552,21.55],[80.005,21.548],[80.187,21.639],[80.418,21.447],[80.679,21.351]]]},"properties":{"name":"Madhya Pradesh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[79.849,10.98],[79.737,10.986],[79.85,10.769],[79.849,10.98]]]},"properties":{"name":"Puducherry"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[79.85,10.769],[79.737,10.986],[79.849,10.98],[79.849,11.197],[79.754,11.575],[79.813,11.832],[79.848,11.954],[80.143,12.452],[80.229,12.69],[80.342,13.361],[80.231,13.468],[80.098,13.464],[79.816,13.295],[79.45,13.331],[79.42,13.22],[79.162,13.045],[78.944,13.093],[78.645,12.992],[78.583,12.778],[78.419,12.633],[78.23,12.76],[78.056,12.846],[77.801,12.857],[77.609,12.673],[77.619,12.467],[77.492,12.205],[77.769,12.12],[77.671,11.971],[77.434,11.812],[77.083,11.757],[76.908,11.8],[76.821,11.626],[76.416,11.667],[76.409,11.437],[76.719,11.139],[76.69,10.933],[76.89,10.78],[76.809,10.437],[76.928,10.236],[77.191,10.351],[77.277,10.21],[77.188,9.613],[77.399,9.5],[77.165,9.001],[77.249,8.859],[77.179,8.695],[77.279,8.526],[77.11,8.284],[77.518,8.078],[78.06,8.385],[78.192,8.891],[78.421,9.105],[78.98,9.269],[78.919,9.453],[78.996,9.683],[79.258,10.035],[79.391,10.306],[79.838,10.323],[79.85,10.769]]]},"properties":{"name":"Tamil Nadu"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[71.048,24.688],[71.044,24.4],[70.716,24.238],[70.547,24.418],[70.098,24.287],[70.021,24.192],[69.716,24.173],[69.559,24.273],[68.728,24.266],[68.724,23.965],[68.283,23.928],[68.165,23.857],[68.235,23.597],[68.417,23.571],[68.641,23.19],[68.817,23.054],[69.236,22.849],[69.665,22.759],[70.251,22.971],[70.328,22.816],[70.177,22.573],[69.549,22.408],[69.277,22.285],[69.131,22.416],[69.009,22.197],[69.192,21.992],[69.748,21.506],[70.127,21.095],[70.485,20.84],[70.719,20.74],[71.025,20.739],[71.396,20.87],[72.015,21.156],[72.254,21.531],[72.257,21.661],[72.037,21.823],[72.244,22.028],[72.333,22.27],[72.59,22.278],[72.522,21.976],[72.543,21.697],[72.84,21.687],[72.613,21.462],[72.692,21.178],[72.814,21.117],[72.881,20.563],[72.709,20.078],[72.947,20.127],[73.05,20.33],[73.166,20.115],[73.364,20.178],[73.361,20.369],[73.476,20.679],[73.7,20.562],[73.909,20.776],[73.868,20.975],[73.695,21.123],[73.8,21.281],[73.809,21.836],[74.129,21.952],[74.056,22.294],[74.161,22.517],[74.376,22.651],[74.458,22.804],[74.323,23.036],[74.233,23.156],[73.812,23.435],[73.362,23.784],[73.424,23.941],[73.246,24.016],[72.897,24.361],[71.948,24.663],[71.546,24.688],[71.251,24.637],[71.048,24.688]]]},"properties":{"name":"Gujarat"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[91.632,27.76],[91.595,27.558],[91.743,27.443],[91.991,27.45],[92.083,27.291],[91.992,27.1],[92.073,26.921],[92.21,26.912],[92.815,27.051],[93.02,26.953],[93.695,27.006],[93.983,27.328],[94.353,27.593],[94.475,27.594],[95.313,27.896],[95.717,27.99],[95.964,27.993],[95.776,27.717],[95.978,27.45],[95.904,27.276],[95.644,27.23],[95.176,27.033],[95.246,26.655],[95.905,27.047],[96.061,27.217],[96.666,27.339],[96.88,27.178],[96.9,27.644],[97.335,27.938],[97.323,28.218],[97.075,28.369],[96.776,28.367],[96.603,28.46],[96.279,28.428],[96.581,28.764],[96.436,29.051],[96.162,28.91],[96.122,29.082],[96.235,29.246],[96.035,29.447],[95.516,29.206],[95.42,29.054],[94.769,29.176],[94.623,29.312],[94.293,29.145],[93.902,28.803],[93.665,28.69],[93.207,28.591],[93.119,28.402],[92.702,28.147],[92.664,27.949],[92.415,27.825],[92.101,27.808],[91.978,27.73],[91.632,27.76]]]},"properties":{"name":"Arunachal Pradesh"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[93.312,24.033],[92.995,24.095],[93.018,24.399],[92.829,24.377],[92.489,24.133],[92.298,24.238],[92.319,23.851],[92.246,23.684],[92.334,23.324],[92.362,22.929],[92.491,22.685],[92.561,22.048],[92.689,22.131],[92.965,22.004],[93.162,22.36],[93.079,22.718],[93.366,23.133],[93.415,23.682],[93.312,24.033]]]},"properties":{"name":"Mizoram"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[92.246,23.684],[92.319,23.851],[92.298,24.238],[92.139,24.545],[91.877,24.195],[91.367,24.094],[91.232,23.92],[91.16,23.661],[91.315,23.104],[91.62,22.98],[91.774,23.106],[91.754,23.287],[91.938,23.505],[91.93,23.686],[92.246,23.684]]]},"properties":{"name":"Tripura"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[74.104,15.645],[74.186,15.766],[74.331,15.762],[74.47,16.11],[74.292,16.528],[74.557,16.552],[74.685,16.708],[74.867,16.776],[74.96,16.951],[75.167,16.868],[75.647,17.091],[75.553,17.366],[75.613,17.472],[75.936,17.326],[76.21,17.389],[76.322,17.618],[76.513,17.773],[76.676,17.707],[76.885,17.974],[76.893,18.144],[77.231,18.334],[77.551,18.308],[77.592,18.548],[77.912,18.835],[77.752,19.046],[77.92,19.332],[78.168,19.264],[78.384,19.685],[78.322,19.863],[78.848,19.725],[79.198,19.462],[79.266,19.59],[79.539,19.534],[79.735,19.603],[79.931,19.483],[79.96,18.867],[80.091,18.697],[80.27,18.714],[80.272,18.979],[80.397,19.234],[80.576,19.392],[80.717,19.263],[80.894,19.484],[80.566,19.74],[80.531,20.135],[80.622,20.326],[80.622,20.601],[80.485,21.168],[80.679,21.351],[80.418,21.447],[80.187,21.639],[80.005,21.548],[79.552,21.55],[79.413,21.69],[78.922,21.572],[78.696,21.475],[78.413,21.606],[78.029,21.438],[77.578,21.384],[77.552,21.697],[77.333,21.774],[76.794,21.577],[76.614,21.202],[76.187,21.086],[76.083,21.368],[75.878,21.4],[75.312,21.381],[75.048,21.554],[74.708,21.611],[74.512,21.727],[74.486,21.946],[74.129,21.952],[73.809,21.836],[73.8,21.281],[73.695,21.123],[73.868,20.975],[73.909,20.776],[73.7,20.562],[73.476,20.679],[73.361,20.369],[73.364,20.178],[73.166,20.115],[72.947,20.127],[72.709,20.078],[72.668,19.831],[72.812,19.299],[72.871,18.683],[72.994,18.098],[73.156,17.622],[73.239,17.199],[73.338,16.46],[73.476,16.054],[73.679,15.711],[73.808,15.775],[73.992,15.611],[74.104,15.645]]]},"properties":{"name":"Maharashtra"}}]},"neigh":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[100.122,20.317],[99.89,20.424],[98.917,19.773],[97.817,19.46],[97.754,18.621],[97.485,18.494],[97.793,17.681],[98.439,16.976],[98.689,16.305],[98.565,15.404],[98.246,14.815],[99.137,13.717],[99.22,12.74],[99.615,11.781],[98.757,10.661],[98.703,10.19],[98.371,9.291],[98.238,8.423],[98.579,8.344],[99.72,7.106],[100.345,6.55],[101.054,6.243],[101.257,5.789],[101.874,5.825],[102,6.32],[101.498,6.865],[101.018,6.861],[100.586,7.176],[100.279,8.269],[99.724,9.314],[99.161,9.734],[99.165,10.32],[99.989,12.171],[100.017,13.353],[100.963,13.432],[100.863,12.715],[102,12.544],[102,18.135],[101.105,17.48],[101.051,18.407],[101.286,18.977],[101.155,19.579],[100.625,19.5],[100.543,20.089],[100.122,20.317]]]},"properties":{"name":"Tailandia"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[67.759,37.172],[68.068,36.95],[70.215,37.924],[70.879,38.456],[71.552,37.933],[71.433,37.128],[71.802,36.694],[73.481,37.472],[74.891,37.232],[74.745,38.51],[73.802,38.607],[73.632,39.449],[72.043,39.352],[71.404,39.598],[69.298,39.525],[67.719,39.621],[67.35,39.242],[68.048,38.669],[68.294,38.033],[67.759,37.172]]]},"properties":{"name":"Tayikist\u00e1n"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[79.982,9.813],[80.118,9.327],[79.929,8.899],[79.792,7.585],[80.095,6.153],[80.724,5.979],[81.637,6.425],[81.874,7.288],[81.373,8.431],[80.711,9.366],[79.982,9.813]]]},"properties":{"name":"Sri Lanka"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[76.767,35.662],[75.945,36.018],[75.84,36.65],[74.541,37.022],[72.623,36.83],[71.621,36.436],[71.185,36.042],[71.621,35.183],[70.966,34.53],[71.052,34.05],[69.868,33.898],[70.284,33.369],[69.502,33.02],[69.279,31.937],[68.869,31.634],[68.214,31.807],[67.287,31.218],[66.397,30.912],[66.177,29.836],[64.099,29.392],[63.568,29.498],[62.477,29.408],[60.843,29.859],[61.623,28.792],[62.74,28.002],[62.763,27.25],[63.168,26.666],[62.439,26.561],[61.87,26.242],[61.588,25.202],[63.491,25.211],[63.721,25.386],[64.659,25.184],[66.429,25.575],[66.703,24.861],[67.171,24.756],[67.309,24.175],[67.668,23.811],[68.724,23.965],[68.728,24.266],[69.716,24.173],[71.048,24.688],[70.652,25.423],[70.078,26.072],[70.157,26.471],[69.47,26.804],[69.568,27.175],[70.404,28.025],[70.737,27.729],[71.87,27.963],[72.342,28.752],[72.903,29.029],[73.382,29.934],[74.633,31.035],[74.51,31.713],[75.333,32.279],[74.658,32.519],[73.994,33.242],[74.15,33.507],[73.961,34.653],[74.3,34.765],[75.709,34.503],[76.594,34.736],[77.049,35.11],[76.767,35.662]]]},"properties":{"name":"Pakist\u00e1n"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[88.11,27.871],[86.409,27.929],[85.678,28.277],[85.122,28.316],[83.583,29.184],[83.155,29.613],[81.417,30.338],[81.01,30.165],[80.402,29.73],[80.071,28.83],[80.587,28.65],[81.853,27.867],[83.29,27.371],[84.091,27.491],[85.293,26.741],[88.055,26.43],[88.11,27.871]]]},"properties":{"name":"Nepal"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[102,18.135],[102,22.439],[101.737,21.827],[101.139,21.567],[100.249,20.73],[100.122,20.317],[100.543,20.089],[100.625,19.5],[101.155,19.579],[101.286,18.977],[101.051,18.407],[101.105,17.48],[102,18.135]]]},"properties":{"name":"Laos"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[58,37.823],[58,25.654],[59.456,25.481],[61.412,25.102],[61.588,25.202],[61.87,26.242],[62.439,26.561],[63.168,26.666],[62.763,27.25],[62.74,28.002],[61.623,28.792],[60.843,29.859],[61.784,30.832],[61.66,31.382],[60.854,31.483],[60.829,32.249],[60.561,33.138],[60.486,34.095],[61.08,34.856],[61.262,35.62],[61.12,36.643],[60.341,36.638],[59.241,37.521],[58,37.823]]]},"properties":{"name":"Ir\u00e1n"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[102,22.439],[102,40],[73.956,40],[73.632,39.449],[73.802,38.607],[74.745,38.51],[74.891,37.232],[74.541,37.022],[75.84,36.65],[75.945,36.018],[76.767,35.662],[78.012,35.251],[78.282,34.654],[78.936,34.352],[78.802,33.5],[79.113,33.226],[79.219,32.501],[78.39,32.52],[79.107,31.403],[79.565,30.949],[80.194,30.759],[81.01,30.165],[81.417,30.338],[83.155,29.613],[83.583,29.184],[85.122,28.316],[85.678,28.277],[86.409,27.929],[88.11,27.871],[88.621,28.092],[88.891,27.316],[89.537,28.107],[91.606,27.952],[91.632,27.76],[92.664,27.949],[93.207,28.591],[93.902,28.803],[94.623,29.312],[95.42,29.054],[96.035,29.447],[96.436,29.051],[96.603,28.46],[97.322,28.218],[98.099,28.142],[98.651,27.572],[98.655,25.918],[97.82,25.252],[97.531,24.492],[97.686,23.898],[98.764,24.116],[98.864,23.191],[99.341,23.096],[99.193,22.126],[99.918,22.028],[100.215,21.463],[101.139,21.567],[101.737,21.827],[102,22.439]]]},"properties":{"name":"China"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[100.122,20.317],[100.249,20.73],[101.139,21.567],[100.215,21.463],[99.918,22.028],[99.193,22.126],[99.341,23.096],[98.864,23.191],[98.764,24.116],[97.686,23.898],[97.531,24.492],[97.82,25.252],[98.655,25.918],[98.651,27.572],[98.099,28.142],[97.322,28.218],[97.335,27.938],[96.666,27.339],[96.061,27.217],[95.129,26.597],[95.132,26.041],[94.623,25.41],[94.708,25.049],[94.128,23.876],[93.307,24.022],[93.366,23.133],[93.079,22.718],[92.965,22.004],[92.575,21.978],[92.593,21.467],[92.18,21.293],[92.324,20.792],[93.002,20.075],[93.362,20.058],[93.998,19.441],[94.07,18.893],[94.589,17.569],[94.214,16.127],[94.588,16.289],[94.943,15.818],[95.39,15.723],[95.763,16.169],[96.622,16.564],[97.178,17.062],[97.62,16.537],[97.812,14.859],[98.576,13.162],[98.741,11.592],[98.465,10.676],[98.703,10.19],[98.757,10.661],[99.615,11.781],[99.22,12.74],[99.137,13.717],[98.246,14.815],[98.565,15.404],[98.689,16.305],[98.439,16.976],[97.793,17.681],[97.485,18.494],[97.754,18.621],[97.817,19.46],[98.917,19.773],[99.89,20.424],[100.122,20.317]]]},"properties":{"name":"Birmania"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[91.632,27.76],[91.606,27.952],[89.537,28.107],[88.891,27.316],[88.858,26.961],[89.764,26.702],[91.998,26.855],[92.083,27.291],[91.632,27.76]]]},"properties":{"name":"But\u00e1n"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[89.051,22.093],[89.234,21.722],[89.812,21.983],[90.159,21.817],[90.946,22.597],[91.482,22.797],[92.324,20.792],[92.18,21.293],[92.593,21.467],[92.575,21.978],[92.246,23.684],[91.62,22.98],[91.16,23.661],[91.367,24.094],[91.877,24.195],[92.251,24.895],[92.05,25.169],[90.439,25.158],[89.814,25.305],[89.823,25.941],[88.44,26.369],[88.085,25.888],[88.452,25.574],[88.146,24.486],[88.734,24.231],[88.741,23.437],[89.051,22.093]]]},"properties":{"name":"Banglad\u00e9s"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[66.522,37.348],[65.765,37.569],[65.555,37.251],[64.816,37.132],[64.511,36.341],[63.109,35.819],[62.611,35.233],[61.262,35.62],[61.08,34.856],[60.486,34.095],[60.561,33.138],[60.829,32.249],[60.854,31.483],[61.66,31.382],[61.784,30.832],[60.843,29.859],[62.477,29.408],[63.568,29.498],[64.099,29.392],[66.177,29.836],[66.397,30.912],[67.287,31.218],[68.214,31.807],[68.869,31.634],[69.279,31.937],[69.502,33.02],[70.284,33.369],[69.868,33.898],[71.052,34.05],[70.966,34.53],[71.621,35.183],[71.185,36.042],[71.621,36.436],[72.623,36.83],[74.541,37.022],[74.891,37.232],[73.481,37.472],[71.802,36.694],[71.433,37.128],[71.552,37.933],[70.879,38.456],[70.215,37.924],[68.068,36.95],[67.759,37.172],[66.522,37.348]]]},"properties":{"name":"Afganist\u00e1n"}}]},"rivers":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.782,34.623],[72.848,34.258],[72.707,34.086]]},"properties":{"name":"Indo"}},{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.997,16.23],[79.211,16.301],[79.313,16.579]]},"properties":{"name":"Krishna"}},{"type":"Feature","geometry":{"type":"LineString","coordinates":[[83.858,21.52],[83.636,21.728],[83.3,21.695]]},"properties":{"name":"Mahanadi"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[81.295,30.792],[81.199,30.852]],[[76.765,31.409],[76.435,31.422]]]},"properties":{"name":"Sutlej"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[89.739,24.33],[89.708,23.962],[90.074,23.573],[90.267,23.459]],[[89.739,24.33],[89.809,24.172],[90.116,23.971],[90.218,23.776],[90.562,23.537]],[[95.396,28.003],[95.369,27.806],[94.878,27.543],[94.518,27.072],[94.193,26.885],[93.752,26.732],[93.403,26.739],[92.312,26.495],[91.966,26.27],[91.644,26.164],[90.58,26.204],[90.088,26.065],[89.89,25.901],[89.699,25.49],[89.62,24.895],[89.739,24.33]]]},"properties":{"name":"Brahmaputra"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[72.139,31.183],[71.771,30.614],[71.435,30.38],[71.221,29.986],[71.014,29.326],[70.612,29.023]],[[77.436,32.293],[76.94,32.593],[76.552,32.736],[76.338,33.122],[76.02,33.323],[75.788,33.171],[75.468,33.144],[75.122,33.246],[74.809,33.123],[74.583,32.789],[74.188,32.542],[73.335,32.146],[72.974,31.758],[72.334,31.457],[72.139,31.183]]]},"properties":{"name":"Chenab"}},{"type":"Feature","geometry":{"type":"LineString","coordinates":[[94.356,29.31],[94.759,29.489],[95.171,29.876],[95.395,29.691],[95.385,29.41],[94.944,29.09],[94.809,28.846],[95.097,28.506],[95.022,28.202],[95.396,28.003]]},"properties":{"name":"Brahmaputra"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[89.483,22.276],[89.3,22.619]],[[89.3,22.619],[89.255,22.445],[89.379,22.058],[89.354,21.721]],[[88.44,22.986],[88.29,22.549],[88.087,22.218]],[[88.44,22.986],[88.82,22.858],[89.05,22.275],[89.051,22.093]],[[90.074,23.573],[90.435,22.752]],[[89.109,23.992],[89.598,23.443],[89.638,23.252],[90.008,22.685],[89.985,22.466]],[[89.109,23.992],[89.604,23.823],[89.749,23.848]],[[88.397,24.389],[88.868,23.752],[88.811,23.463],[88.989,23.333],[89.113,22.893],[89.3,22.619]],[[88.397,24.389],[88.724,24.275],[89.109,23.992]],[[87.92,24.825],[87.94,24.666],[88.238,24.234],[88.183,23.7],[88.486,23.134],[88.44,22.986]],[[87.92,24.825],[88.145,24.486],[88.397,24.389]],[[79.841,30.888],[79.745,30.543],[79.47,30.516],[79.232,30.301],[78.777,30.26],[78.614,30.116],[78.281,30.093],[78.022,29.492],[78.098,28.882],[78.284,28.352],[78.43,28.146],[78.855,27.893],[79.112,27.82],[79.519,27.568],[79.733,27.217],[79.922,27.126],[80.094,26.837],[80.652,26.138],[80.978,26.053],[81.458,25.646],[81.686,25.518],[81.907,25.487],[81.903,25.413],[82.226,25.243],[82.965,25.188],[83.353,25.498],[83.67,25.607],[83.803,25.519],[84.171,25.722],[84.827,25.747],[85.338,25.544],[85.88,25.462],[86.098,25.324],[86.5,25.437],[86.668,25.276],[87.115,25.26],[87.444,25.394],[87.734,25.237],[87.92,24.825]]]},"properties":{"name":"Ganges"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[81.739,16.942],[81.856,16.553],[81.712,16.334]],[[81.739,16.942],[82.034,16.713],[82.339,16.707]],[[73.652,20.013],[74.084,20.036],[75.473,19.425],[76.319,19.257],[76.337,19.14],[76.71,18.986],[77.319,19.134],[77.784,18.873],[77.968,18.87],[78.953,19.063],[79.201,18.871],[79.727,18.69],[79.925,18.807],[80.366,18.632],[80.541,18.261],[80.84,17.996],[80.986,17.622],[81.587,17.41],[81.739,16.942]]]},"properties":{"name":"Godavari"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[67.86,23.903],[67.925,24.001]],[[67.646,23.92],[67.713,24.066]],[[67.925,24.001],[68.037,23.848]],[[67.925,24.001],[67.713,24.066]],[[67.713,24.066],[67.661,24.105]],[[79.735,32.444],[79.43,32.745]],[[79.437,32.738],[79.044,33.133],[78.64,33.208],[78.245,33.398],[78.15,33.542],[77.53,34.106],[76.967,34.288],[76.222,34.789],[76.209,34.924],[75.863,35.297],[75.568,35.357],[75.333,35.561],[74.83,35.694],[74.461,35.445],[74.22,35.408],[73.423,35.538],[73.175,35.204],[72.872,34.939],[72.782,34.623]],[[72.707,34.086],[72.297,33.959],[72.038,33.757],[71.762,33.372],[71.651,32.994],[71.425,32.838],[71.273,32.311],[70.861,31.569],[70.792,30.212],[70.827,30.004],[70.688,29.676],[70.612,29.023],[69.715,28.444],[69.389,28.172],[69.026,28.04],[68.705,27.759],[68.307,27.572],[68.318,27.42],[67.911,26.91],[67.9,26.369],[68.379,25.795],[68.398,25.621],[68.269,25.009],[68.068,24.87],[67.936,24.43],[67.627,24.078],[67.454,24.04]]]},"properties":{"name":"Indo"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[79.313,16.579],[79.657,16.69],[79.993,16.678],[80.63,16.475],[80.784,16.307],[80.865,15.782]],[[73.796,17.992],[74.118,17.633],[74.193,17.203],[74.457,17.016],[74.754,16.596],[75.231,16.621],[75.443,16.448],[75.677,16.422],[76.213,16.167],[76.954,16.534],[77.616,16.349],[78.193,15.956],[78.361,16.072],[78.805,16.064],[78.997,16.23]]]},"properties":{"name":"Krishna"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[80.625,20.599],[80.889,20.97],[81.156,21.083],[81.428,21.588],[82.003,21.863],[82.376,21.728],[83.3,21.695]],[[83.857,21.52],[83.943,21.337],[83.83,21.055],[83.932,20.86],[84.31,20.847],[84.922,20.48],[85.344,20.357],[85.832,20.445],[86.245,20.053]]]},"properties":{"name":"Mahanadi"}},{"type":"Feature","geometry":{"type":"LineString","coordinates":[[81.574,22.754],[80.854,23.03],[80.509,22.925],[80.498,22.678],[80.06,22.775],[79.834,23.112],[79.419,23.122],[79.096,23.03],[78.672,23.038],[78.133,22.812],[77.88,22.857],[77.457,22.639],[76.884,22.458],[76.615,22.248],[76.458,22.309],[75.608,22.146],[74.567,22.021],[73.703,21.872],[73.518,21.981],[73.258,21.919],[73.112,21.75]]},"properties":{"name":"Narmada"}},{"type":"Feature","geometry":{"type":"MultiLineString","coordinates":[[[81.376,30.758],[81.294,30.792]],[[81.199,30.852],[80.731,31.121],[80.418,31.064],[79.917,31.426],[79.315,31.632],[78.922,31.697],[78.749,31.837],[78.269,31.541],[77.757,31.512],[77.27,31.267],[76.765,31.409]],[[76.435,31.422],[76.526,31.003],[75.305,31.035],[74.984,31.177],[74.339,30.894],[73.806,30.363],[73.382,30.229],[72.554,29.829],[72.309,29.794],[72.121,29.557],[71.565,29.382],[71.209,29.413],[71.014,29.326]]]},"properties":{"name":"Sutlej"}},{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.34,30.915],[77.987,30.568],[77.655,30.456],[77.528,30.203],[77.187,29.871],[77.074,29.538],[77.249,28.647],[77.489,28.374],[77.552,27.86],[77.681,27.749],[77.765,27.371],[78.02,27.202],[78.707,26.911],[79.024,26.721],[79.28,26.433],[79.473,26.416],[79.804,26.108],[80.211,25.92],[80.524,25.87],[80.897,25.696],[81.399,25.289],[81.804,25.352],[81.903,25.415]]},"properties":{"name":"Yamuna"}}]}};
+</script>
+<script>/* Contenido de la app. Cifras aproximadas y redondeadas; fuentes principales:
+   Censo de India 2011, ONU (World Population Prospects), UNESCO, gobiernos estatales.
+   Las cifras de población de ciudades son del censo de 2011 (el siguiente censo está en curso). */
+
+window.TOPICS = [
+  { id: "geo",    label: "Geografía" },
+  { id: "demo",   label: "Demografía" },
+  { id: "hist",   label: "Historia" },
+  { id: "stats",  label: "Estadísticas" },
+  { id: "eco",    label: "Empresas" },
+  { id: "pol",    label: "Política" },
+  { id: "nat",    label: "Naturaleza" },
+  { id: "fauna",  label: "Animales" },
+  { id: "rel",    label: "Religión" },
+  { id: "events", label: "Eventos" }
+];
+
+window.PLACES = {
+  india: {
+    level: "país", name: "India", local: "भारत · Bhārat", ll: [22.5, 80.5], zoom: 5,
+    tagline: "El país más poblado del mundo y la democracia más grande.",
+    facts: [["Superficie", "3,29 M km²"], ["Población", "≈1.450 M"], ["Capital", "Nueva Delhi"], ["Moneda", "Rupia (₹)"]],
+    sections: {
+      geo: ["Séptimo país más grande del mundo, con unos 3,29 millones de km² y más de 7.500 km de costa.",
+        "Cinco grandes regiones: el Himalaya al norte, la llanura del Indo y el Ganges, el desierto de Thar al oeste, la meseta del Decán en el centro-sur y las cordilleras costeras de los Ghats.",
+        "El pico más alto en territorio indio es el Kangchenjunga (8.586 m), en la frontera con Nepal.",
+        "El clima lo manda el monzón: entre junio y septiembre cae la mayor parte de la lluvia del año."],
+      demo: ["Unos 1.450 millones de habitantes. Superó a China como país más poblado en 2023.",
+        "Población joven: la edad mediana ronda los 28-29 años (en España, unos 46).",
+        "La Constitución reconoce 22 lenguas en su Octava Lista. El hindi y el inglés son las lenguas oficiales de la Unión.",
+        "Alrededor de un tercio de la población vive en ciudades, y la proporción crece cada año."],
+      hist: ["Civilización del valle del Indo (≈2600-1900 a.C.): ciudades planificadas como Harappa y Mohenjo-Daro.",
+        "Imperio Maurya (s. IV-II a.C.): el emperador Ashoka se convirtió al budismo y difundió sus edictos de no violencia.",
+        "Imperio Gupta (s. IV-VI): la «edad de oro» de las matemáticas, la astronomía y el sánscrito. De aquí viene la notación decimal con el cero.",
+        "Sultanato de Delhi (1206-1526) e Imperio mogol (1526-1857): el Taj Mahal, el Fuerte Rojo y gran parte de lo que verás en Delhi y Agra.",
+        "Dominio británico: primero la Compañía de las Indias Orientales y, tras la rebelión de 1857, el Raj directo (1858-1947).",
+        "Independencia el 15 de agosto de 1947, con la Partición en India y Pakistán. La Constitución entró en vigor el 26 de enero de 1950."],
+      stats: ["PIB en torno a 4 billones de dólares (2025): entre las cinco mayores economías del mundo.",
+        "Esperanza de vida de unos 70-72 años.",
+        "Alfabetización cercana al 78% (más alta en hombres que en mujeres).",
+        "28 estados y 8 territorios de la unión."],
+      eco: ["Grandes grupos empresariales: Tata (de la sal a Jaguar Land Rover), Reliance (petróleo, telecomunicaciones, comercio), Adani (puertos, energía) y Mahindra.",
+        "Gigantes de la informática y la externalización: TCS, Infosys, Wipro y HCL. Bangalore es el «Silicon Valley» indio.",
+        "UPI, el sistema público de pagos por móvil, mueve miles de millones de transacciones al mes: verás códigos QR hasta en los puestos de chai.",
+        "Cine: la industria que más películas produce del mundo (Bollywood en Mumbai, más las de Tamil Nadu, Telangana, Kerala y otras)."],
+      pol: ["República federal parlamentaria. El presidente es jefe de Estado; el primer ministro dirige el Gobierno.",
+        "Presidenta: Droupadi Murmu (desde 2022), primera persona de origen adivasi (tribal) en el cargo. Primer ministro: Narendra Modi (BJP), en el cargo desde 2014 y reelegido en 2024.",
+        "Parlamento bicameral: Lok Sabha (543 escaños elegidos) y Rajya Sabha (cámara de los estados).",
+        "En las elecciones de 2024 había unos 970 millones de personas con derecho a voto, el mayor ejercicio electoral de la historia."],
+      nat: ["Uno de los 17 países megadiversos del planeta, con más de cien parques nacionales.",
+        "Cuatro puntos calientes de biodiversidad: Himalaya, Ghats occidentales, Indo-Birmania y Sundaland (islas Nicobar).",
+        "El Ganges, río sagrado, nace en el glaciar de Gangotri y desemboca en el delta de los Sundarbans, el mayor manglar del mundo."],
+      fauna: ["Animal nacional: el tigre de Bengala. El censo de 2022 contó unos 3.680 tigres salvajes, cerca del 75% de los del mundo.",
+        "Ave nacional: el pavo real. Lo verás suelto en Rajastán.",
+        "El león asiático solo sobrevive en estado salvaje en el bosque de Gir (Gujarat).",
+        "Otros iconos: el elefante asiático, el rinoceronte indio (Kaziranga) y el delfín del Ganges, animal acuático nacional."],
+      rel: ["Censo de 2011: hinduismo 79,8%, islam 14,2%, cristianismo 2,3%, sijismo 1,7%, budismo 0,7% y jainismo 0,4%.",
+        "En India nacieron cuatro religiones: hinduismo, budismo, jainismo y sijismo.",
+        "Tiene una de las mayores poblaciones musulmanas del mundo, más de 200 millones de personas.",
+        "La Constitución define al país como república laica (secular)."],
+      events: ["Diwali, la fiesta de las luces (octubre-noviembre).",
+        "Holi, la fiesta de los colores (marzo).",
+        "26 de enero, Día de la República: gran desfile en Kartavya Path, Delhi.",
+        "15 de agosto, Día de la Independencia: el primer ministro habla desde el Fuerte Rojo.",
+        "Kumbh Mela: peregrinación multitudinaria. La de Prayagraj de 2025 reunió a cientos de millones de personas a lo largo de seis semanas."]
+    },
+    quiz: [
+      { q: "¿En qué año superó India a China como país más poblado?", a: ["2011", "2019", "2023", "2030"], c: 2, why: "Según la ONU, ocurrió en 2023." },
+      { q: "¿Qué animal es el animal nacional de India?", a: ["Elefante", "Tigre de Bengala", "León asiático", "Vaca"], c: 1, why: "El tigre de Bengala. India alberga cerca del 75% de los tigres salvajes." },
+      { q: "¿Qué fecha se celebra como Día de la República?", a: ["15 de agosto", "2 de octubre", "26 de enero", "1 de mayo"], c: 2, why: "El 26 de enero de 1950 entró en vigor la Constitución. El 15 de agosto es la Independencia y el 2 de octubre, el nacimiento de Gandhi." },
+      { q: "¿Cuál de estas religiones NO nació en India?", a: ["Jainismo", "Sijismo", "Budismo", "Zoroastrismo"], c: 3, why: "El zoroastrismo nació en Persia. Sus fieles en India son los parsis." },
+      { q: "¿Qué estación concentra la mayor parte de la lluvia?", a: ["El invierno", "El monzón de verano", "La primavera", "Llueve igual todo el año"], c: 1, why: "El monzón del suroeste, de junio a septiembre." },
+      { q: "¿Cuántas lenguas reconoce la Octava Lista de la Constitución?", a: ["2", "11", "22", "100"], c: 2, why: "22 lenguas. Hindi e inglés son las oficiales de la Unión." }
+    ]
+  },
+
+  rajasthan: {
+    level: "estado", name: "Rajastán", local: "राजस्थान · «Tierra de reyes»", ll: [26.6, 73.8], zoom: 6,
+    tagline: "El estado más grande de India: desierto, fortalezas y maharajás.",
+    facts: [["Superficie", "342.239 km²"], ["Población (2011)", "68,5 M"], ["Capital", "Jaipur"], ["Lengua", "Hindi, rajastaní"]],
+    sections: {
+      geo: ["Es el estado más grande de India: un 10,4% del país.",
+        "La cordillera Aravalli, de las más antiguas del planeta, lo cruza en diagonal. Al noroeste queda el desierto de Thar y al sureste, colinas y lagos.",
+        "Su único hill station es el monte Abu (1.722 m en Guru Shikhar)."],
+      demo: ["68,5 millones de habitantes en 2011. Hoy se estima que pasan de 80 millones.",
+        "Se hablan dialectos rajastaníes: marwari (Jodhpur), mewari (Udaipur), dhundhari (Jaipur)...",
+        "Hay una gran población tribal (bhil, meena, garasia), sobre todo en el sur, alrededor de Udaipur."],
+      hist: ["Fue la Rajputana: decenas de reinos de clanes rajputs (Rathore en Jodhpur, Sisodia en Mewar-Udaipur, Kachwaha en Jaipur).",
+        "Unos reinos pactaron con los mogoles y otros les hicieron frente, como Maharana Pratap en Haldighati (1576).",
+        "Con los británicos fueron «estados principescos»: tenían sus propios maharajás bajo tutela británica.",
+        "Entre 1948 y 1956 los 19 estados principescos se unieron para formar el actual Rajastán."],
+      stats: ["Recibe decenas de millones de turistas al año y es uno de los estados más visitados por extranjeros.",
+        "Seis fortalezas de colina son Patrimonio Mundial desde 2013: Chittorgarh, Kumbhalgarh, Ranthambore, Gagron, Amber y Jaisalmer.",
+        "Lidera la energía solar de India gracias a su radiación. En Bhadla está uno de los mayores parques solares del mundo."],
+      eco: ["Minería: zinc, plomo, mármol (Makrana, el del Taj Mahal), arenisca y yeso.",
+        "Artesanía: textiles bandhani y block-print, joyería, miniaturas y marionetas (kathputli).",
+        "Turismo de palacios-hotel: muchos maharajás convirtieron sus residencias en hoteles."],
+      pol: ["Jefe de gobierno (Chief Minister): Bhajan Lal Sharma (BJP), desde diciembre de 2023.",
+        "Asamblea de 200 escaños. Durante décadas el poder se ha alternado entre el BJP y el Congreso.",
+        "Las antiguas familias reales siguen teniendo prestigio y algunos de sus miembros se dedican a la política."],
+      nat: ["El desierto de Thar es uno de los desiertos más poblados del mundo.",
+        "Parques: Ranthambore (tigres), Keoladeo-Bharatpur (aves, Patrimonio Mundial) y el Parque Nacional del Desierto.",
+        "El agua es el gran tema: stepwells (baoris) y lagos artificiales son la respuesta histórica a la escasez."],
+      fauna: ["Ave estatal: la avutarda india (Great Indian Bustard), en peligro crítico, con unos 150 ejemplares.",
+        "Animal estatal: el camello (y el chinkara entre los salvajes).",
+        "Leopardos en las colinas de Aravalli; en Jawai conviven con pastores rabari."],
+      rel: ["Mayoría hindú, con importantes comunidades musulmana y jainista.",
+        "Ajmer guarda la tumba de Moinuddin Chishti, uno de los santuarios sufíes más visitados de Asia del Sur.",
+        "Pushkar: uno de los pocos templos dedicados a Brahma.",
+        "Los jainistas, tradicionalmente comerciantes, construyeron Ranakpur y Dilwara (monte Abu)."],
+      events: ["Feria de Pushkar (octubre-noviembre): camellos, ganado y peregrinos.",
+        "Gangaur y Teej: fiestas de mujeres dedicadas a la diosa Gauri/Parvati.",
+        "Festival del Desierto de Jaisalmer (febrero)."]
+    },
+    quiz: [
+      { q: "¿Qué significa «Rajastán»?", a: ["Tierra de reyes", "Tierra de arena", "Tierra de ríos", "Tierra de templos"], c: 0, why: "Raja (rey) + sthan (lugar/tierra)." },
+      { q: "¿Qué cordillera cruza Rajastán?", a: ["Himalaya", "Ghats occidentales", "Aravalli", "Vindhya"], c: 2, why: "La Aravalli, de las cordilleras más antiguas del mundo." },
+      { q: "¿Qué ave en peligro crítico es símbolo de Rajastán?", a: ["Pavo real", "Avutarda india", "Flamenco", "Cálao"], c: 1, why: "La avutarda india. Quedan alrededor de 150." }
+    ]
+  },
+
+  uttarpradesh: {
+    level: "estado", name: "Uttar Pradesh", local: "उत्तर प्रदेश · «Provincia del norte»", ll: [27.0, 80.9], zoom: 6,
+    tagline: "El estado más poblado de India: si fuera un país, estaría entre los diez primeros del mundo.",
+    facts: [["Superficie", "240.928 km²"], ["Población (2011)", "199,8 M"], ["Capital", "Lucknow"], ["Lengua", "Hindi, urdu"]],
+    sections: {
+      geo: ["Ocupa el corazón de la llanura del Ganges y el Yamuna, que se unen en Prayagraj (Allahabad).",
+        "Tierra muy fértil y llana, con un denso regadío."],
+      demo: ["199,8 millones de habitantes en 2011 y hoy unos 240 millones estimados: más que Brasil.",
+        "Aquí se fraguó la cultura hindi-urdu: Lucknow es sinónimo de cortesía y poesía urdu."],
+      hist: ["Escenario del Ramayana (Ayodhya) y del Mahabharata.",
+        "Buda dio su primer sermón en Sarnath, junto a Varanasi, y murió en Kushinagar.",
+        "Agra y Fatehpur Sikri fueron capitales mogolas. En 1857 la rebelión contra los británicos tuvo aquí algunos de sus focos principales (Lucknow, Kanpur)."],
+      stats: ["Elige 80 diputados de los 543 de la Lok Sabha: el mayor bloque del país.",
+        "Hay un dicho: «el camino a Delhi pasa por Uttar Pradesh»."],
+      eco: ["Agricultura: el mayor productor de caña de azúcar y trigo.",
+        "Noida y Greater Noida, junto a Delhi, concentran electrónica e informática (aquí se fabrican muchos móviles).",
+        "Agra: cuero y calzado. Varanasi: seda. Moradabad: latón. Firozabad: vidrio y pulseras."],
+      pol: ["Jefe de gobierno: Yogi Adityanath (BJP), monje y político, desde 2017.",
+        "Ha dado más primeros ministros a India que ningún otro estado, entre ellos Nehru, Indira Gandhi y Vajpayee."],
+      nat: ["Parque Nacional de Dudhwa (frontera con Nepal) y el santuario del Chambal (gaviales)."],
+      fauna: ["Animal estatal: el barasinga (ciervo de los pantanos).",
+        "En el río Chambal vive la mayor población de gaviales, cocodrilos de hocico fino en peligro crítico."],
+      rel: ["Varanasi es una de las ciudades sagradas más antiguas del hinduismo.",
+        "Mathura y Vrindavan, a 50 km de Agra, son la tierra de Krishna.",
+        "Ayodhya: en 2024 se inauguró el gran templo de Ram."],
+      events: ["Kumbh Mela de Prayagraj (Maha Kumbh 2025).",
+        "Holi en Mathura y Vrindavan, la celebración más famosa de India (Lathmar Holi en Barsana)."]
+    },
+    quiz: [
+      { q: "¿Qué dos ríos se unen en Prayagraj?", a: ["Indo y Sutlej", "Ganges y Yamuna", "Narmada y Tapti", "Godavari y Krishna"], c: 1, why: "El Sangam: Ganges, Yamuna y el mítico Saraswati." },
+      { q: "¿Dónde dio Buda su primer sermón?", a: ["Bodh Gaya", "Sarnath", "Lumbini", "Agra"], c: 1, why: "En Sarnath, junto a Varanasi." }
+    ]
+  },
+
+  delhi: {
+    level: "ciudad", name: "Delhi", local: "दिल्ली", ll: [28.6139, 77.209], zoom: 11, stop: 1,
+    tagline: "Siete ciudades superpuestas a lo largo de mil años, y hoy una megaciudad.",
+    facts: [["Territorio", "1.484 km²"], ["Población (2011)", "16,8 M"], ["Área urbana", ">30 M"], ["Altitud", "≈216 m"]],
+    sections: {
+      geo: ["A orillas del Yamuna, en el extremo norte de los Aravalli. El último tramo de la cordillera es el Ridge, un cinturón de bosque dentro de la ciudad.",
+        "Clima extremo: más de 45 °C en mayo-junio, monzón en julio-agosto e inviernos de niebla y smog (5-20 °C).",
+        "La Región Capital Nacional (NCR) suma ciudades de Haryana (Gurugram, Faridabad) y Uttar Pradesh (Noida, Ghaziabad)."],
+      demo: ["16,8 millones de habitantes en el territorio en 2011. El área urbana supera hoy los 30 millones: una de las mayores del mundo.",
+        "Ciudad de migrantes: tras la Partición de 1947 llegaron cientos de miles de refugiados hindúes y sijs del Punyab, que transformaron la ciudad.",
+        "Se habla hindi, punjabi, urdu e inglés."],
+      hist: ["Se habla de «siete ciudades de Delhi»: Qila Rai Pithora (s. XII), Siri (Khilji), Tughlaqabad, Jahanpanah, Firozabad, Dinpanah-Purana Qila (Humayun) y Shahjahanabad (1639-1648).",
+        "En 1192, Muhammad de Ghor derrotó a Prithviraj Chauhan. Su general Qutb ud-Din Aibak fundó el Sultanato de Delhi en 1206.",
+        "Shah Jahan trasladó la capital mogola de Agra a Shahjahanabad, la actual Vieja Delhi, con el Fuerte Rojo y la Jama Masjid.",
+        "En 1911 los británicos anunciaron el traslado de la capital desde Calcuta. Nueva Delhi, diseñada por Edwin Lutyens y Herbert Baker, se inauguró en 1931."],
+      stats: ["Tiene una de las rentas per cápita más altas de India.",
+        "El metro, abierto en 2002, tiene cerca de 400 km de red y transporta millones de viajeros al día.",
+        "El aeropuerto Indira Gandhi es de los más transitados del mundo.",
+        "En invierno el índice de calidad del aire (AQI) supera a menudo 400 («severo»)."],
+      eco: ["Una economía de servicios: administración, comercio, finanzas, medios y turismo.",
+        "Gurugram y Noida, en la NCR, acogen sedes de multinacionales, centros tecnológicos y fábricas de automóviles (Maruti Suzuki en Gurugram-Manesar).",
+        "Chandni Chowk y Sadar Bazaar están entre los mayores mercados mayoristas de Asia.",
+        "Comida de calle legendaria: parathas de Paranthe Wali Gali, chaat, kebabs de Jama Masjid."],
+      pol: ["Es sede del Gobierno de la Unión: Parlamento, Rashtrapati Bhavan (palacio presidencial) y Tribunal Supremo.",
+        "Delhi es un territorio de la unión con asamblea propia (70 escaños). La policía y el suelo dependen del Gobierno central, lo que genera choques entre ambos gobiernos.",
+        "En 2025 el BJP ganó las elecciones locales tras más de una década de gobiernos del AAP (Arvind Kejriwal). Rekha Gupta es la jefa de gobierno."],
+      nat: ["El Ridge (bosque de Aravalli) funciona como «pulmón verde» de la ciudad.",
+        "El Yamuna llega muy contaminado: en otoño se ve espuma tóxica en su superficie.",
+        "Jardines Lodhi: tumbas de los siglos XV-XVI entre árboles, donde los vecinos van a correr al amanecer."],
+      fauna: ["Milanos negros sobrevolando la ciudad a cientos: muchos vecinos les lanzan carne como ofrenda.",
+        "Macacos rhesus en los edificios del Gobierno y loros por todas partes.",
+        "En el santuario de Okhla y el lago de Sultanpur se ven aves migratorias en invierno."],
+      rel: ["Ciudad multirreligiosa: Jama Masjid (islam), Akshardham (hinduismo, 2005), Gurdwara Bangla Sahib (sijismo), Templo del Loto (fe bahaí) y Sacred Heart (catolicismo).",
+        "En la dargah de Nizamuddin hay qawwali, música devocional sufí, los jueves al atardecer.",
+        "En Bangla Sahib el langar (comedor comunitario) sirve comida gratis a miles de personas al día, sin importar su religión."],
+      events: ["1739: el persa Nadir Shah saqueó Delhi y se llevó el Trono del Pavo Real y el diamante Koh-i-Noor.",
+        "1857: la rebelión contra la Compañía Británica proclamó emperador a Bahadur Shah Zafar, el último mogol.",
+        "30 de enero de 1948: Gandhi fue asesinado en Birla House (hoy Gandhi Smriti).",
+        "Juegos Asiáticos de 1951 y 1982, Juegos de la Commonwealth en 2010 y cumbre del G20 en 2023 (Bharat Mandapam)."]
+    },
+    quiz: [
+      { q: "¿Quién diseñó Nueva Delhi?", a: ["Le Corbusier", "Edwin Lutyens y Herbert Baker", "Gaudí", "Shah Jahan"], c: 1, why: "Lutyens y Baker. Le Corbusier diseñó Chandigarh." },
+      { q: "¿Desde qué monumento habla el primer ministro cada 15 de agosto?", a: ["India Gate", "Qutub Minar", "Fuerte Rojo", "Rashtrapati Bhavan"], c: 2, why: "Desde las murallas del Fuerte Rojo." },
+      { q: "¿Qué se llevó Nadir Shah en 1739?", a: ["El Trono del Pavo Real", "La Columna de Hierro", "La Jama Masjid", "Nada"], c: 0, why: "El Trono del Pavo Real y el Koh-i-Noor." },
+      { q: "¿En qué año fue asesinado Gandhi en Delhi?", a: ["1942", "1947", "1948", "1950"], c: 2, why: "El 30 de enero de 1948." },
+      { q: "¿Qué ave rapaz verás por cientos sobre Delhi?", a: ["Águila real", "Milano negro", "Buitre leonado", "Halcón peregrino"], c: 1, why: "El milano negro." },
+      { q: "¿Qué ofrece gratis el langar de Bangla Sahib?", a: ["Agua bendita", "Comida para cualquiera", "Alojamiento", "Turbantes"], c: 1, why: "El langar es un comedor comunitario sij, abierto a todos." }
+    ]
+  },
+
+  agra: {
+    level: "ciudad", name: "Agra", local: "आगरा", ll: [27.1767, 78.0081], zoom: 12, stop: 2,
+    tagline: "La capital del amor... y del poder mogol.",
+    facts: [["Estado", "Uttar Pradesh"], ["Población (2011)", "1,6 M"], ["Desde Delhi", "≈210 km"], ["Patrimonio UNESCO", "3 sitios"]],
+    sections: {
+      geo: ["A orillas del Yamuna, en la llanura del Ganges, a unos 170 m de altitud.",
+        "Desde Delhi se llega por la autopista Yamuna Expressway (165 km) o en tren rápido (Gatimaan/Vande Bharat, menos de 2 h).",
+        "Forma con Delhi y Jaipur el «Triángulo de Oro» turístico."],
+      demo: ["Unos 1,6 millones de habitantes en 2011.",
+        "Herencia hindi-urdu muy marcada y una importante comunidad musulmana ligada a la artesanía."],
+      hist: ["Sikandar Lodi la convirtió en capital hacia 1504-1506.",
+        "Akbar reconstruyó el Fuerte de Agra en arenisca roja (1565-1573) y fundó la ciudad-palacio de Fatehpur Sikri (1571).",
+        "Shah Jahan construyó el Taj Mahal (1632-1653) para su esposa Mumtaz Mahal, que murió en 1631 al dar a luz a su 14.º hijo.",
+        "Su hijo Aurangzeb lo encerró en el Fuerte de Agra, desde donde Shah Jahan veía el Taj, hasta su muerte en 1666."],
+      stats: ["El Taj Mahal recibe varios millones de visitantes al año y es el monumento más visitado de India.",
+        "Unos 20.000 artesanos trabajaron en el Taj, que tardó unos 22 años en completarse.",
+        "El minarete del Taj mide unos 40 m y la cúpula principal alcanza unos 73 m."],
+      eco: ["El turismo es el motor principal.",
+        "Es uno de los mayores centros de calzado y cuero de India, con exportación a Europa.",
+        "Taracea en mármol (parchin kari, pietra dura), heredera de los talleres del Taj.",
+        "Dulce típico: el petha, de calabaza blanca confitada."],
+      pol: ["Pertenece a Uttar Pradesh, el estado más poblado.",
+        "En 1996 el Tribunal Supremo creó la Zona del Trapecio del Taj (más de 10.000 km²), que restringe la industria contaminante para que el mármol no amarillee."],
+      nat: ["El Yamuna pasa detrás del Taj: Shah Jahan lo concibió como un jardín junto al río.",
+        "Mehtab Bagh, en la orilla opuesta, es un jardín mogol con la mejor vista del Taj al atardecer.",
+        "Cerca está el santuario nacional del Chambal, uno de los ríos más limpios del norte de India."],
+      fauna: ["Wildlife SOS gestiona aquí un centro para osos bezudos rescatados de la práctica, ya prohibida, de los «osos bailarines».",
+        "En el Chambal viven gaviales, delfines del Ganges y tortugas de río.",
+        "En el Taj verás ardillas de cinco rayas, papagayos y garzas en el río."],
+      rel: ["El Taj es un mausoleo islámico que incluye una mezquita funcional: por eso cierra los viernes, día de oración.",
+        "Fatehpur Sikri guarda la tumba del santo sufí Salim Chishti. Muchas personas atan hilos a su celosía para pedir deseos.",
+        "Akbar organizaba allí debates entre sabios de varias religiones (Ibadat Khana) y creó su propio culto sincrético, el Din-i Ilahi.",
+        "Mathura, cuna de Krishna, está a unos 55 km."],
+      events: ["Taj Mahotsav (febrero): diez días de artesanía, música y comida en Shilpgram.",
+        "Visitas nocturnas al Taj en las noches de luna llena (dos días antes y dos después, con cupo).",
+        "1803: los británicos tomaron Agra a los marathas."]
+    },
+    quiz: [
+      { q: "¿Para quién construyó Shah Jahan el Taj Mahal?", a: ["Su madre", "Mumtaz Mahal", "Nur Jahan", "Su hija Jahanara"], c: 1, why: "Para su esposa Mumtaz Mahal, muerta en 1631." },
+      { q: "¿Qué día cierra el Taj Mahal?", a: ["Lunes", "Viernes", "Domingo", "Nunca"], c: 1, why: "Los viernes, por la oración en su mezquita." },
+      { q: "¿Dónde pasó Shah Jahan sus últimos años?", a: ["Lahore", "Fuerte Rojo de Delhi", "Fuerte de Agra", "Fatehpur Sikri"], c: 2, why: "Su hijo Aurangzeb lo recluyó en el Fuerte de Agra hasta 1666." },
+      { q: "¿Qué técnica decorativa del Taj siguen practicando los artesanos de Agra?", a: ["Azulejo", "Taracea en mármol (pietra dura)", "Mosaico bizantino", "Laca"], c: 1, why: "Parchin kari: piedras semipreciosas incrustadas en mármol." },
+      { q: "¿Qué protege la Zona del Trapecio del Taj?", a: ["Los tigres", "El mármol de la contaminación", "El río de la sequía", "Las tiendas"], c: 1, why: "Restringe la industria contaminante para evitar que el mármol amarillee." }
+    ]
+  },
+
+  jodhpur: {
+    level: "ciudad", name: "Jodhpur", local: "जोधपुर · Ciudad Azul", ll: [26.2389, 73.0243], zoom: 12, stop: 3,
+    tagline: "La Ciudad Azul y del Sol, al pie de una de las mayores fortalezas de India.",
+    facts: [["Estado", "Rajastán"], ["Población (2011)", "1,03 M"], ["Fundación", "1459"], ["Lluvia anual", "≈360 mm"]],
+    sections: {
+      geo: ["En el borde oriental del desierto de Thar, a unos 230 m de altitud.",
+        "La fortaleza de Mehrangarh se alza sobre un cerro de roca volcánica (riolita) que domina la ciudad desde unos 125 m de altura.",
+        "Se la llama «Ciudad del Sol» porque tiene sol casi todo el año. El agua dependió durante siglos de lagos y stepwells."],
+      demo: ["Alrededor de 1 millón de habitantes en 2011. Es la segunda ciudad de Rajastán.",
+        "Se habla marwari: de aquí son los «marwaris», comerciantes famosos en toda India.",
+        "El azul de la ciudad vieja (Brahmpuri) se asocia a los brahmanes. También se dice que refresca y ahuyenta insectos."],
+      hist: ["Fundada en 1459 por Rao Jodha, del clan rajput Rathore, que trasladó la capital del reino de Marwar desde Mandore.",
+        "Los Rathore alternaron alianzas y guerras con los mogoles. El maharajá Jaswant Singh fue general de Shah Jahan.",
+        "El palacio Umaid Bhawan (1929-1943) se construyó en parte para dar trabajo durante una hambruna.",
+        "En 1949 Marwar-Jodhpur se integró en la Unión India dentro de Rajastán."],
+      stats: ["Mehrangarh tiene murallas de hasta 36 m de alto y 21 m de ancho.",
+        "Umaid Bhawan tiene 347 habitaciones y es una de las mayores residencias privadas del mundo.",
+        "La palabra inglesa «jodhpurs» (pantalón de montar) viene de aquí: la popularizaron los jugadores de polo de Jodhpur."],
+      eco: ["Muebles y artesanía para exportación (madera, hierro y antigüedades restauradas).",
+        "Uno de los mayores centros mundiales de goma guar, usada en alimentación y en la industria petrolera.",
+        "Textiles bandhani (atado y teñido), mojaris (calzado) y especias del Sardar Market.",
+        "Educación y defensa: IIT, AIIMS y una base aérea importante."],
+      pol: ["Distrito de Rajastán. Su familia real (Gaj Singh II) sigue viviendo en parte de Umaid Bhawan y gestiona Mehrangarh mediante un fideicomiso.",
+        "El exjefe de gobierno de Rajastán Ashok Gehlot (Congreso) es de Jodhpur."],
+      nat: ["El Rao Jodha Desert Rock Park, junto a la fortaleza, recupera desde 2006 la vegetación nativa del desierto sobre roca volcánica.",
+        "Toorji ka Jhalra y otros stepwells muestran cómo se recogía el agua de la escasa lluvia.",
+        "El lago Kaylana, artificial (1872), está al oeste de la ciudad."],
+      fauna: ["En las aldeas bishnoi de los alrededores, antílopes negros y chinkaras se acercan a la gente sin miedo. Los bishnoi protegen árboles y animales por religión.",
+        "1730, Khejarli: Amrita Devi y 363 bishnois murieron abrazados a árboles khejri para impedir que los talaran. Se considera un precedente del movimiento ecologista Chipko.",
+        "En Khichan (a unas 2-3 h) se reúnen en invierno miles de grullas damisela.",
+        "Langures y milanos sobrevuelan Mehrangarh."],
+      rel: ["Mayoría hindú. En la fortaleza está el templo de Chamunda Mata, diosa protectora de los Rathore.",
+        "En Osian (65 km) hay templos hindúes y jainistas de los siglos VIII-XI.",
+        "Los bishnoi siguen 29 principios del gurú Jambheshwar (s. XV), entre ellos no talar árboles verdes ni matar animales."],
+      events: ["Festival Internacional de Folk de Rajastán (RIFF), en octubre en Mehrangarh.",
+        "Festival Marwar (octubre, luna llena de Sharad Purnima).",
+        "30 de septiembre de 2008: una estampida en el templo de Chamunda, en Mehrangarh, causó más de 200 muertos durante Navratri.",
+        "El tribunal de Jodhpur condenó en 2018 al actor Salman Khan por cazar antílopes negros en 1998, tras la denuncia de los bishnoi."]
+    },
+    quiz: [
+      { q: "¿Quién fundó Jodhpur en 1459?", a: ["Akbar", "Rao Jodha", "Maharana Pratap", "Jai Singh"], c: 1, why: "Rao Jodha, del clan Rathore." },
+      { q: "¿Qué comunidad protege a los antílopes negros cerca de Jodhpur?", a: ["Rabari", "Bishnoi", "Bhil", "Jat"], c: 1, why: "Los bishnoi. En Khejarli (1730), 363 murieron defendiendo sus árboles." },
+      { q: "¿Qué prenda tomó su nombre de esta ciudad?", a: ["Pantalón de montar", "Sari", "Turbante", "Pashmina"], c: 0, why: "Los «jodhpurs», popularizados por los jinetes de polo de Jodhpur." },
+      { q: "¿Por qué Umaid Bhawan se construyó en plena crisis?", a: ["Para una boda", "Para dar trabajo durante una hambruna", "Como cuartel británico", "Para un rodaje"], c: 1, why: "Se construyó entre 1929 y 1943, en parte para dar empleo durante la hambruna." },
+      { q: "¿Sobre qué tipo de roca se alza Mehrangarh?", a: ["Mármol", "Granito", "Roca volcánica (riolita)", "Arenisca blanda"], c: 2, why: "Sobre riolita, una roca volcánica, en el Desert Rock Park." }
+    ]
+  },
+
+  ranakpur: {
+    level: "lugar", name: "Ranakpur", local: "रणकपुर", ll: [25.1155, 73.4729], zoom: 13, stop: 4,
+    tagline: "Un bosque de 1.444 columnas de mármol en un valle de los Aravalli.",
+    facts: [["Distrito", "Pali, Rajastán"], ["Templo", "Desde 1437"], ["Columnas", "1.444"], ["Desde Udaipur", "≈90 km"]],
+    sections: {
+      geo: ["Valle boscoso de los Aravalli, junto al río Maghai, a medio camino entre Jodhpur (≈165 km) y Udaipur (≈90 km).",
+        "Es una aldea pequeña: el viaje lo motiva el templo. La carretera de montaña hacia Udaipur pasa por bosque y aldeas pastoriles.",
+        "A unos 50 km está la fortaleza de Kumbhalgarh."],
+      demo: ["Población rural dispersa. Verás pastores rabari, con turbante rojo y rebaños de cabras, ovejas y camellos.",
+        "En la zona también vive población tribal bhil y garasia."],
+      hist: ["El templo principal, Chaturmukha Dharana Vihara, se empezó en 1437 por iniciativa del mercader jainista Dharna Shah, tras un sueño según la tradición.",
+        "Contó con el apoyo del rana Kumbha de Mewar, que cedió la tierra. De ahí viene el nombre «Rana-pur».",
+        "El arquitecto fue Depaka (Deepa). La obra se prolongó durante más de 50 años.",
+        "Quedó medio abandonado tras los ataques y la decadencia regional, y se restauró a fondo en el siglo XX."],
+      stats: ["Tiene 1.444 columnas talladas en mármol y, según la tradición, no hay dos iguales.",
+        "Se suelen citar 29 salas y unas 80 cúpulas.",
+        "Su planta es «chaumukha»: cuatro entradas orientadas a los cuatro puntos cardinales, con la imagen de Adinath mirando hacia cada una."],
+      eco: ["Lo gestiona el Seth Anandji Kalyanji Trust, una fundación jainista de Ahmedabad.",
+        "Los jainistas fueron históricamente comerciantes y banqueros. Ranakpur se financió con fortunas mercantiles.",
+        "Hoy la economía local vive del templo, del turismo de paso y del pastoreo."],
+      pol: ["Aldea del distrito de Pali, en Rajastán, gobernada por un panchayat local.",
+        "Mewar (Udaipur) y Marwar (Jodhpur) eran reinos rivales. Esta zona fronteriza cambió de manos varias veces."],
+      nat: ["Lo rodea el Santuario de Vida Salvaje de Kumbhalgarh (más de 600 km²) de bosque seco caducifolio.",
+        "En el monzón el valle se vuelve muy verde. En la estación seca predominan el ocre y el polvo."],
+      fauna: ["Langures grises (monos de cara negra) viven en el recinto del templo.",
+        "En el santuario hay leopardos, lobos indios, osos bezudos, hienas rayadas, nilgais y chinkaras.",
+        "Hay planes para reintroducir tigres en Kumbhalgarh."],
+      rel: ["Templo jainista svetambara dedicado a Adinath (Rishabhanatha), el primero de los 24 tirthankaras.",
+        "El jainismo predica ahimsa (no violencia absoluta): muchos jainistas no comen ni raíces para no matar pequeños organismos.",
+        "Normas: nada de cuero (cinturones, carteras), ni comida, ni pantalón corto. Los no jainistas suelen entrar a partir del mediodía.",
+        "Al lado hay templos de Parshvanatha y Neminath y un templo hindú al Sol (Surya)."],
+      events: ["Mahavir Jayanti (marzo-abril) y Paryushana (agosto-septiembre), las grandes fiestas jainistas.",
+        "Festival de Kumbhalgarh (diciembre), en la fortaleza cercana.",
+        "1540: en Kumbhalgarh nació Maharana Pratap, héroe de Mewar."]
+    },
+    quiz: [
+      { q: "¿Cuántas columnas tiene el templo de Ranakpur?", a: ["108", "365", "1.444", "10.000"], c: 2, why: "1.444, y según la tradición no hay dos iguales." },
+      { q: "¿A qué religión pertenece el templo principal?", a: ["Hinduismo", "Budismo", "Jainismo", "Sijismo"], c: 2, why: "Es jainista, dedicado a Adinath." },
+      { q: "¿De dónde viene el nombre «Ranakpur»?", a: ["De un río", "Del rana Kumbha de Mewar", "De un tigre", "De una diosa"], c: 1, why: "Rana Kumbha cedió la tierra. Ranakpur significa «ciudad del rana»." },
+      { q: "¿Qué NO puedes llevar dentro del templo?", a: ["Agua", "Objetos de cuero", "Sombrero", "Gafas"], c: 1, why: "Nada de cuero ni comida, por respeto a la no violencia." },
+      { q: "¿Qué significa ahimsa?", a: ["Ayuno", "No violencia", "Peregrinación", "Silencio"], c: 1, why: "Ahimsa es la no violencia hacia todo ser vivo." }
+    ]
+  },
+
+  udaipur: {
+    level: "ciudad", name: "Udaipur", local: "उदयपुर · Ciudad de los Lagos", ll: [24.5854, 73.6833], zoom: 13, stop: 5,
+    tagline: "Palacios blancos sobre lagos artificiales, capital del orgulloso reino de Mewar.",
+    facts: [["Estado", "Rajastán"], ["Población (2011)", "0,45 M"], ["Fundación", "1559"], ["Altitud", "≈580 m"]],
+    sections: {
+      geo: ["En un valle de los Aravalli, a unos 580 m de altitud: algo más fresca que el desierto.",
+        "Tiene una red de lagos artificiales: Pichola (s. XIV, ampliado por Udai Singh), Fateh Sagar, Swaroop Sagar y Udai Sagar.",
+        "Cuando falla el monzón, los lagos pueden quedarse casi secos."],
+      demo: ["Unos 450.000 habitantes en 2011 (ciudad).",
+        "El distrito tiene una gran población tribal, sobre todo bhil.",
+        "Se habla mewari, además de hindi."],
+      hist: ["Fundada en 1559 por Maharana Udai Singh II, de la dinastía Sisodia, buscando un lugar más defendible que Chittorgarh.",
+        "En 1568 Akbar tomó Chittorgarh. Su hijo, Maharana Pratap, se enfrentó a los mogoles en Haldighati (1576) con su caballo Chetak.",
+        "La familia de Mewar se considera una de las dinastías reinantes más antiguas del mundo. Presume de no haber dado nunca princesas en matrimonio a los mogoles.",
+        "En 1818 firmó un tratado con los británicos y en 1949 se integró en Rajastán."],
+      stats: ["El City Palace es el complejo palaciego más grande de Rajastán, construido a lo largo de casi 400 años.",
+        "El lago Pichola mide unos 4 km de largo.",
+        "Aparece con frecuencia entre las «mejores ciudades del mundo» en rankings de revistas de viajes."],
+      eco: ["Turismo de lujo y bodas de destino de millonarios indios y extranjeros.",
+        "Minería: aquí tiene su sede Hindustan Zinc (grupo Vedanta). En Zawar se fundía zinc hace siglos, uno de los primeros lugares del mundo en conseguirlo.",
+        "Pintura en miniatura de Mewar y pichwai (telas pintadas de Nathdwara).",
+        "Mármol y piedra de la región."],
+      pol: ["Distrito de Rajastán con amplias «áreas programadas» (Scheduled Areas), con protecciones especiales para las comunidades tribales.",
+        "La familia Mewar no tiene poder político, pero gestiona el City Palace y sus museos mediante fundaciones."],
+      nat: ["Sajjangarh, el Palacio del Monzón (1884), corona un cerro dentro de un santuario de fauna.",
+        "El lago Jaisamand (s. XVII, a unos 50 km) fue durante siglos uno de los mayores lagos artificiales del mundo.",
+        "Atardeceres sobre el Pichola, con los ghats (escalinatas) y las lavanderas por la mañana."],
+      fauna: ["Leopardos en las colinas de Aravalli alrededor de la ciudad.",
+        "En la reserva de Bagdarrah, cerca de la ciudad, se protegen cocodrilos de pantano (mugger).",
+        "Cormoranes, garzas y martines pescadores en los lagos."],
+      rel: ["El templo de Jagdish (1651), dedicado a Vishnu, está junto al City Palace.",
+        "Según la tradición, el verdadero rey de Mewar es el dios Shiva (Eklingji, 22 km). Los maharanas gobernaban como sus administradores.",
+        "Nathdwara (≈48 km) es uno de los grandes santuarios de Krishna (Shrinathji)."],
+      events: ["Festival de Mewar durante Gangaur (marzo-abril).",
+        "Holika Dahan en el City Palace, la víspera de Holi.",
+        "1983: se rodó aquí «Octopussy», de James Bond, en el Lake Palace y el Palacio del Monzón. Muchos restaurantes todavía la proyectan cada noche."]
+    },
+    quiz: [
+      { q: "¿Quién fundó Udaipur?", a: ["Rao Jodha", "Maharana Udai Singh II", "Akbar", "Rana Kumbha"], c: 1, why: "Udai Singh II, en 1559." },
+      { q: "¿Qué batalla de 1576 enfrentó a Maharana Pratap con los mogoles?", a: ["Panipat", "Haldighati", "Plassey", "Talikota"], c: 1, why: "Haldighati, cerca de Udaipur." },
+      { q: "¿Qué película de James Bond se rodó en Udaipur?", a: ["Goldfinger", "Moonraker", "Octopussy", "Skyfall"], c: 2, why: "Octopussy (1983)." },
+      { q: "¿Qué dios es, según la tradición, el verdadero rey de Mewar?", a: ["Vishnu", "Shiva (Eklingji)", "Ganesha", "Krishna"], c: 1, why: "Los maharanas gobernaban en nombre de Eklingji." },
+      { q: "¿Qué metal se fundía en Zawar, cerca de Udaipur, desde muy antiguo?", a: ["Oro", "Cobre", "Zinc", "Estaño"], c: 2, why: "Zinc. Hoy Hindustan Zinc tiene su sede en Udaipur." }
+    ]
+  }
+};
+
+/* Capitales del resto de estados y territorios (vista de estado sin ficha completa) */
+window.STATE_INFO = {
+  "Andaman and Nicobar": ["Islas Andamán y Nicobar", "Sri Vijaya Puram (Port Blair)"],
+  "Andhra Pradesh": ["Andhra Pradesh", "Amaravati"],
+  "Arunachal Pradesh": ["Arunachal Pradesh", "Itanagar"],
+  "Assam": ["Assam", "Dispur"],
+  "Bihar": ["Bihar", "Patna"],
+  "Chandigarh": ["Chandigarh", "Chandigarh"],
+  "Chhattisgarh": ["Chhattisgarh", "Raipur"],
+  "Dadra and Nagar Haveli and Daman and Diu": ["Dadra y Nagar Haveli y Damán y Diu", "Damán"],
+  "Delhi": ["Delhi", "Nueva Delhi"],
+  "Goa": ["Goa", "Panaji"],
+  "Gujarat": ["Gujarat", "Gandhinagar"],
+  "Haryana": ["Haryana", "Chandigarh"],
+  "Himachal Pradesh": ["Himachal Pradesh", "Shimla"],
+  "Jammu and Kashmir": ["Jammu y Cachemira", "Srinagar / Jammu"],
+  "Jharkhand": ["Jharkhand", "Ranchi"],
+  "Karnataka": ["Karnataka", "Bengaluru"],
+  "Kerala": ["Kerala", "Thiruvananthapuram"],
+  "Ladakh": ["Ladakh", "Leh"],
+  "Lakshadweep": ["Laquedivas", "Kavaratti"],
+  "Madhya Pradesh": ["Madhya Pradesh", "Bhopal"],
+  "Maharashtra": ["Maharashtra", "Mumbai"],
+  "Manipur": ["Manipur", "Imphal"],
+  "Meghalaya": ["Meghalaya", "Shillong"],
+  "Mizoram": ["Mizoram", "Aizawl"],
+  "Nagaland": ["Nagaland", "Kohima"],
+  "Odisha": ["Odisha", "Bhubaneswar"],
+  "Puducherry": ["Puducherry", "Puducherry"],
+  "Punjab": ["Punyab", "Chandigarh"],
+  "Rajasthan": ["Rajastán", "Jaipur"],
+  "Sikkim": ["Sikkim", "Gangtok"],
+  "Tamil Nadu": ["Tamil Nadu", "Chennai"],
+  "Telangana": ["Telangana", "Hyderabad"],
+  "Tripura": ["Tripura", "Agartala"],
+  "Uttar Pradesh": ["Uttar Pradesh", "Lucknow"],
+  "Uttarakhand": ["Uttarakhand", "Dehradun"],
+  "West Bengal": ["Bengala Occidental", "Calcuta (Kolkata)"]
+};
+window.STATE_KEY = { "Rajasthan": "rajasthan", "Uttar Pradesh": "uttarpradesh", "Delhi": "delhi" };
+
+/* Lugares concretos. type: fort | tomb | temple | mosque | palace | lake | park | market | memorial */
+window.POIS = [
+  // Delhi
+  { id: "redfort", city: "delhi", name: "Fuerte Rojo (Lal Qila)", ll: [28.6562, 77.2410], type: "fort", year: 1648,
+    text: "La residencia de los emperadores mogoles durante casi 200 años, construida por Shah Jahan en arenisca roja entre 1639 y 1648. Patrimonio Mundial desde 2007.",
+    fact: "En su Diwan-i-Khas estuvo el Trono del Pavo Real. Hay una inscripción persa que dice: «Si hay un paraíso en la tierra, es este»." },
+  { id: "jama", city: "delhi", name: "Jama Masjid", ll: [28.6507, 77.2334], type: "mosque", year: 1656,
+    text: "Una de las mayores mezquitas de India (1650-1656), con un patio para unas 25.000 personas. También es obra de Shah Jahan.",
+    fact: "Desde el minarete sur se ve todo el laberinto de la Vieja Delhi. Fuera de los horarios de oración se visita con ropa que cubra brazos y piernas." },
+  { id: "chandni", city: "delhi", name: "Chandni Chowk", ll: [28.6506, 77.2303], type: "market", year: 1650,
+    text: "La gran avenida comercial de Shahjahanabad, diseñada según la tradición por Jahanara, hija de Shah Jahan. Un canal que reflejaba la luna le dio su nombre, «plaza de la luz de luna».",
+    fact: "En unos pocos cientos de metros conviven un templo jainista, un gurdwara, una iglesia y una mezquita." },
+  { id: "qutub", city: "delhi", name: "Qutub Minar", ll: [28.5245, 77.1855], type: "tower", year: 1199,
+    text: "El minarete de ladrillo más alto del mundo (72,5 m), iniciado hacia 1199 por Qutb ud-Din Aibak y terminado por sus sucesores. Patrimonio Mundial (1993).",
+    fact: "En el patio está la Columna de Hierro (s. IV-V), con más de 1.600 años y casi sin óxido gracias al fósforo del hierro." },
+  { id: "humayun", city: "delhi", name: "Tumba de Humayun", ll: [28.5933, 77.2507], type: "tomb", year: 1570,
+    text: "El primer gran jardín-mausoleo mogol (1565-1572), encargado por la viuda de Humayun, Bega Begum. Arquitecto: Mirak Mirza Ghiyas.",
+    fact: "Es el «ensayo» del Taj Mahal: tiene la misma idea de jardín dividido en cuatro (charbagh) y cúpula doble." },
+  { id: "indiagate", city: "delhi", name: "India Gate", ll: [28.6129, 77.2295], type: "memorial", year: 1931,
+    text: "Arco de 42 m diseñado por Lutyens en memoria de los soldados del ejército indio británico muertos en la I Guerra Mundial y en la tercera guerra anglo-afgana.",
+    fact: "Lleva inscritos más de 13.000 nombres. Al lado está el Memorial Nacional de Guerra (2019)." },
+  { id: "rashtrapati", city: "delhi", name: "Rashtrapati Bhavan", ll: [28.6143, 77.1994], type: "palace", year: 1929,
+    text: "Antiguo palacio del virrey y hoy residencia de la presidenta de India. Mezcla clasicismo europeo con elementos indios: la cúpula se inspira en las estupas budistas.",
+    fact: "Tiene unas 340 habitaciones. Sus jardines mogoles (Amrit Udyan) abren al público en primavera." },
+  { id: "lotus", city: "delhi", name: "Templo del Loto", ll: [28.5535, 77.2588], type: "temple", year: 1986,
+    text: "Casa de culto bahaí con forma de flor de loto, de 27 «pétalos» de mármol. Está abierta a personas de cualquier fe.",
+    fact: "Dentro no hay imágenes ni sermones: solo silencio y lecturas de textos de distintas religiones." },
+  { id: "akshardham", city: "delhi", name: "Akshardham", ll: [28.6127, 77.2773], type: "temple", year: 2005,
+    text: "Enorme complejo hindú inaugurado en 2005, tallado en arenisca rosa y mármol sin estructura de acero.",
+    fact: "No se permite entrar con móviles ni cámaras: se dejan en consigna." },
+  { id: "bangla", city: "delhi", name: "Gurdwara Bangla Sahib", ll: [28.6264, 77.2091], type: "temple", year: 1783,
+    text: "El templo sij más visitado de Delhi, con estanque sagrado (sarovar) y cúpula dorada.",
+    fact: "Puedes entrar a la cocina del langar y ayudar a hacer chapatis. Hay que cubrirse la cabeza y descalzarse." },
+  { id: "nizamuddin", city: "delhi", name: "Dargah de Nizamuddin", ll: [28.5913, 77.2425], type: "mosque", year: 1325,
+    text: "El mausoleo del santo sufí Nizamuddin Auliya (m. 1325), en un barrio medieval vivo. Aquí también está enterrado el poeta Amir Khusrau.",
+    fact: "Los jueves al atardecer hay qawwali: música sufí en directo y gratuita." },
+  { id: "rajghat", city: "delhi", name: "Raj Ghat", ll: [28.6406, 77.2495], type: "memorial", year: 1948,
+    text: "Plataforma de mármol negro en el lugar donde fue incinerado Mahatma Gandhi el 31 de enero de 1948.",
+    fact: "Las delegaciones extranjeras suelen visitarlo descalzas para depositar flores." },
+
+  // Agra
+  { id: "taj", city: "agra", name: "Taj Mahal", ll: [27.1751, 78.0421], type: "tomb", year: 1653,
+    text: "Mausoleo de mármol blanco de Makrana construido por Shah Jahan para Mumtaz Mahal (1632-1653). Patrimonio Mundial desde 1983.",
+    fact: "Es simétrico salvo un detalle: la tumba de Shah Jahan, añadida después, rompe la simetría de la cripta. Los minaretes se inclinan ligeramente hacia fuera para no caer sobre la cúpula en caso de terremoto." },
+  { id: "agrafort", city: "agra", name: "Fuerte de Agra", ll: [27.1795, 78.0211], type: "fort", year: 1573,
+    text: "Fortaleza-ciudad de arenisca roja reconstruida por Akbar (1565-1573). Sus sucesores añadieron palacios de mármol. Patrimonio Mundial (1983).",
+    fact: "Desde la torre Musamman Burj, Shah Jahan contemplaba el Taj durante su cautiverio." },
+  { id: "babytaj", city: "agra", name: "Itimad-ud-Daulah («Baby Taj»)", ll: [27.1929, 78.0311], type: "tomb", year: 1628,
+    text: "La tumba que la emperatriz Nur Jahan construyó para su padre (1622-1628): el primer mausoleo mogol revestido de mármol con incrustaciones de piedras.",
+    fact: "Es mucho más pequeño y tranquilo que el Taj, y anticipa su decoración." },
+  { id: "mehtab", city: "agra", name: "Mehtab Bagh", ll: [27.1801, 78.0422], type: "park", year: 1652,
+    text: "Jardín mogol en la orilla opuesta del Yamuna, alineado exactamente con el Taj.",
+    fact: "Circula una leyenda, sin pruebas, de que Shah Jahan quería levantar aquí un Taj negro." },
+  { id: "fatehpur", city: "agra", name: "Fatehpur Sikri", ll: [27.0945, 77.6679], type: "palace", year: 1571,
+    text: "Ciudad palaciega fundada por Akbar en 1571 y abandonada hacia 1585, posiblemente por falta de agua. Patrimonio Mundial (1986).",
+    fact: "La Buland Darwaza («puerta majestuosa»), de unos 54 m, celebra la conquista de Gujarat." },
+  { id: "sikandra", city: "agra", name: "Tumba de Akbar (Sikandra)", ll: [27.2203, 77.9505], type: "tomb", year: 1613,
+    text: "Mausoleo del emperador Akbar, terminado por su hijo Jahangir en 1613.",
+    fact: "En sus jardines pastan ciervos axis y antílopes negros." },
+
+  // Jodhpur
+  { id: "mehrangarh", city: "jodhpur", name: "Fuerte Mehrangarh", ll: [26.2978, 73.0185], type: "fort", year: 1459,
+    text: "Una de las mayores fortalezas de India, iniciada por Rao Jodha en 1459 sobre un cerro rocoso. Dentro hay palacios con celosías, un museo de palanquines, armas y miniaturas.",
+    fact: "En la puerta Loha Pol están las huellas de las manos (sati) de las reinas que se inmolaron en la pira de un maharajá en 1843." },
+  { id: "jaswant", city: "jodhpur", name: "Jaswant Thada", ll: [26.3046, 73.0217], type: "memorial", year: 1899,
+    text: "Cenotafio de mármol blanco (1899) en memoria del maharajá Jaswant Singh II, junto a un pequeño lago.",
+    fact: "El mármol es tan fino que, con sol, algunas placas dejan pasar la luz." },
+  { id: "umaid", city: "jodhpur", name: "Umaid Bhawan", ll: [26.2810, 73.0475], type: "palace", year: 1943,
+    text: "Palacio art déco de arenisca (1929-1943), hoy dividido en residencia de la familia real, hotel de lujo y museo.",
+    fact: "Fue uno de los últimos grandes palacios construidos en el mundo." },
+  { id: "clocktower", city: "jodhpur", name: "Torre del Reloj y Sardar Market", ll: [26.2945, 73.0245], type: "market",
+    text: "La Ghanta Ghar, levantada por el maharajá Sardar Singh, preside el mercado de especias, textiles y artesanía.",
+    fact: "Buen sitio para probar el makhaniya lassi y el mirchi vada (pimiento rebozado)." },
+  { id: "toorji", city: "jodhpur", name: "Toorji ka Jhalra", ll: [26.2947, 73.0229], type: "lake", year: 1740,
+    text: "Stepwell de arenisca rosa de la década de 1740, encargado por una reina consorte. Estuvo enterrado bajo basura décadas y se recuperó hacia 2010.",
+    fact: "Los stepwells eran obras de mujeres de la realeza: dar agua era un acto de mérito." },
+  { id: "bluecity", city: "jodhpur", name: "Barrio azul (Brahmpuri)", ll: [26.2985, 73.0225], type: "market",
+    text: "Las callejuelas azules al pie de la fortaleza: la foto clásica de Jodhpur.",
+    fact: "La mejor vista del azul es desde las murallas de Mehrangarh, por la mañana." },
+  { id: "mandore", city: "jodhpur", name: "Jardines de Mandore", ll: [26.3519, 73.0350], type: "memorial",
+    text: "La antigua capital de Marwar antes de Jodhpur, con cenotafios (devals) de maharajás construidos como templos.",
+    fact: "Según una tradición local, Mandore es la ciudad natal de Mandodari, esposa de Ravana en el Ramayana." },
+
+  // Ranakpur
+  { id: "ranakpurtemple", city: "ranakpur", name: "Templo jainista de Ranakpur", ll: [25.1155, 73.4729], type: "temple", year: 1437,
+    text: "Chaturmukha Dharana Vihara, dedicado a Adinath: un bosque de 1.444 columnas de mármol con luz que cambia a lo largo del día.",
+    fact: "Busca la columna inclinada (dicen que adrede, para no competir con la perfección divina) y la talla de Parshvanatha con 1.008 cabezas de serpiente en una sola pieza." },
+  { id: "suntemple", city: "ranakpur", name: "Templo del Sol", ll: [25.1137, 73.4752], type: "temple",
+    text: "Pequeño templo hindú dedicado a Surya, con su carro de caballos tallado en los muros.",
+    fact: "Es un ejemplo de cómo se mezclan templos hindúes y jainistas en el mismo valle." },
+  { id: "kumbhalgarh", city: "ranakpur", name: "Fuerte de Kumbhalgarh", ll: [25.1528, 73.5870], type: "fort", year: 1458,
+    text: "Fortaleza de Rana Kumbha (s. XV) con una muralla de unos 36 km, a menudo citada como la segunda más larga del mundo. Patrimonio Mundial (2013).",
+    fact: "Aquí nació Maharana Pratap en 1540. Nunca fue tomada por asalto directo." },
+
+  // Udaipur
+  { id: "citypalace", city: "udaipur", name: "City Palace", ll: [24.5764, 73.6835], type: "palace", year: 1559,
+    text: "El mayor complejo palaciego de Rajastán, levantado durante unos 400 años por sucesivos maharanas sobre la orilla del Pichola.",
+    fact: "En la sala Mor Chowk hay pavos reales de mosaico de vidrio que se renuevan desde el s. XVII." },
+  { id: "lakepalace", city: "udaipur", name: "Lake Palace (Jag Niwas)", ll: [24.5754, 73.6800], type: "palace", year: 1746,
+    text: "Palacio de verano de mármol (1743-1746) que parece flotar en el Pichola. Hoy es un hotel de lujo, solo accesible para huéspedes.",
+    fact: "Fue escenario de «Octopussy» (1983)." },
+  { id: "jagmandir", city: "udaipur", name: "Jag Mandir", ll: [24.5684, 73.6799], type: "palace", year: 1620,
+    text: "Palacio-isla en el sur del Pichola donde se refugió el príncipe Khurram, el futuro Shah Jahan, cuando se rebeló contra su padre.",
+    fact: "Se dice que su cúpula inspiró ideas del Taj Mahal. Se llega en barca desde el embarcadero del City Palace." },
+  { id: "jagdish", city: "udaipur", name: "Templo de Jagdish", ll: [24.5795, 73.6838], type: "temple", year: 1651,
+    text: "Templo de Vishnu de 1651, en estilo nagara, con fachadas cubiertas de tallas de músicos, elefantes y bailarinas.",
+    fact: "Las aartis (rituales con fuego) del amanecer y la tarde reúnen a los vecinos." },
+  { id: "bagore", city: "udaipur", name: "Bagore ki Haveli", ll: [24.5797, 73.6815], type: "palace", year: 1751,
+    text: "Mansión del s. XVIII en el ghat de Gangaur, hoy museo.",
+    fact: "Cada tarde ofrece el espectáculo Dharohar de danzas folclóricas: ghoomar y la danza con vasijas en la cabeza." },
+  { id: "fatehsagar", city: "udaipur", name: "Lago Fateh Sagar", ll: [24.6015, 73.6747], type: "lake", year: 1678,
+    text: "Lago artificial de 1678, reconstruido en 1888 por Maharana Fateh Singh. Es el paseo vespertino de la ciudad.",
+    fact: "En la isla de Nehru Park hay un jardín, y en otra isla, el observatorio solar de Udaipur." },
+  { id: "sajjangarh", city: "udaipur", name: "Sajjangarh (Palacio del Monzón)", ll: [24.5945, 73.6290], type: "palace", year: 1884,
+    text: "Palacio de 1884 en lo alto de un cerro, pensado para ver las nubes del monzón.",
+    fact: "Es el mejor mirador para el atardecer sobre los lagos." },
+  { id: "saheliyon", city: "udaipur", name: "Saheliyon ki Bari", ll: [24.6033, 73.6863], type: "park", year: 1735,
+    text: "El «jardín de las damas de honor», con fuentes, estanques de lotos y elefantes de mármol.",
+    fact: "Sus fuentes funcionan por gravedad con el agua del Fateh Sagar, sin bombas." }
+];
+
+/* Línea del tiempo para el reto de ordenar */
+window.TIMELINE = [
+  { y: -2600, t: "Florece la civilización del valle del Indo" },
+  { y: -260, t: "Ashoka se convierte al budismo tras la guerra de Kalinga" },
+  { y: 1199, t: "Empieza a construirse el Qutub Minar" },
+  { y: 1437, t: "Se inicia el templo jainista de Ranakpur" },
+  { y: 1459, t: "Rao Jodha funda Jodhpur" },
+  { y: 1526, t: "Babur funda el Imperio mogol (batalla de Panipat)" },
+  { y: 1559, t: "Udai Singh II funda Udaipur" },
+  { y: 1571, t: "Akbar funda Fatehpur Sikri" },
+  { y: 1576, t: "Batalla de Haldighati" },
+  { y: 1632, t: "Empieza la construcción del Taj Mahal" },
+  { y: 1648, t: "Se termina el Fuerte Rojo de Delhi" },
+  { y: 1730, t: "Sacrificio bishnoi de Khejarli" },
+  { y: 1739, t: "Nadir Shah saquea Delhi" },
+  { y: 1857, t: "Gran rebelión contra la Compañía Británica" },
+  { y: 1931, t: "Se inaugura Nueva Delhi" },
+  { y: 1943, t: "Se termina el palacio Umaid Bhawan" },
+  { y: 1947, t: "Independencia y Partición" },
+  { y: 1950, t: "Entra en vigor la Constitución de India" },
+  { y: 1983, t: "El Taj Mahal, Patrimonio Mundial / se rueda Octopussy en Udaipur" },
+  { y: 2023, t: "India pasa a ser el país más poblado" }
+];
+</script>
+<script>(function () {
+  "use strict";
+  const P = window.PLACES, POIS = window.POIS, TOPICS = window.TOPICS, GEO = window.GEO;
+  const STOPS = ["delhi", "agra", "jodhpur", "ranakpur", "udaipur"];
+  const GLYPH = { fort: "🏰", tomb: "🕌", mosque: "🕌", temple: "🛕", palace: "👑", lake: "💧", park: "🌳", market: "🛍️", memorial: "🕯️", tower: "🗼" };
+  const TYPE_ES = { fort: "Fortaleza", tomb: "Mausoleo", mosque: "Mezquita / santuario", temple: "Templo", palace: "Palacio", lake: "Agua", park: "Jardín", market: "Barrio / mercado", memorial: "Memorial", tower: "Minarete" };
+  const CITY_HINT = { delhi: "la capital, a orillas del Yamuna", agra: "Uttar Pradesh, unos 200 km al sur de Delhi", jodhpur: "al borde del desierto de Thar, en Rajastán", ranakpur: "en un valle de los Aravalli, entre Jodhpur y Udaipur", udaipur: "en el sur de Rajastán, entre lagos" };
+  const LEVELS = [[0, "Turista"], [80, "Viajero"], [200, "Explorador"], [400, "Cronista"], [700, "Maharajá del saber"]];
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- progreso (solo en este navegador) ---------- */
+  const KEY = "mirador-india-v1";
+  let S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0 };
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderXP(); };
+  function addXP(n, why) { S.xp += n; save(); if (why) toast("+" + n + " XP · " + why); }
+  function level() { let l = LEVELS[0]; for (const x of LEVELS) if (S.xp >= x[0]) l = x; return l; }
+  function renderXP() { $("#xp").innerHTML = S.xp + " XP <small>· " + esc(level()[1]) + "</small>"; }
+
+  let toastT;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+  /* ---------- mapa ---------- */
+  let focusState = null;
+  let game = null; // reto en curso
+  const map = L.map("map", { zoomControl: false, minZoom: 4, maxZoom: 17, worldCopyJump: false, attributionControl: true })
+    .setView(P.india.ll, 5);
+  map.setMaxBounds([[-2, 55], [42, 105]]);
+  L.control.zoom({ position: "bottomleft" }).addTo(map);
+  map.attributionControl.setPrefix(false).addAttribution("Fronteras: Natural Earth");
+
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const neighLayer = L.geoJSON(GEO.neigh, { interactive: false, style: () => ({ color: css("--line"), weight: 1, fillColor: css("--neigh"), fillOpacity: 1 }) }).addTo(map);
+  const stateLayer = L.geoJSON(GEO.states, { style: stateStyle, onEachFeature: (f, l) => l.on("click", (e) => { if (!game) map.flyTo(e.latlng, Math.max(map.getZoom(), 6)); }) }).addTo(map);
+  const riverLayer = L.geoJSON(GEO.rivers, { interactive: false, style: () => ({ color: css("--river"), weight: 1.6, opacity: .9 }) }).addTo(map);
+  function stateStyle(f) {
+    const on = focusState && f.properties.name === focusState;
+    return { color: css("--ink-2"), weight: on ? 2 : .7, opacity: on ? .9 : .45, fillColor: on ? css("--land-hi") : css("--land"), fillOpacity: on ? .55 : 1 };
+  }
+  // Re-pintar al cambiar el tema
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const repaint = () => { neighLayer.setStyle(() => ({ color: css("--line"), weight: 1, fillColor: css("--neigh"), fillOpacity: 1 })); stateLayer.setStyle(stateStyle); riverLayer.setStyle(() => ({ color: css("--river"), weight: 1.6, opacity: .9 })); routeLine.setStyle({ color: css("--accent") }); };
+  mq.addEventListener && mq.addEventListener("change", repaint);
+  new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // Teselas de OpenStreetMap si el entorno las permite (versión independiente); si no, solo el mapa vectorial.
+  let tiles = null;
+  (function tryTiles() {
+    const img = new Image();
+    img.onload = () => {
+      tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { minZoom: 8, maxZoom: 19, opacity: .9,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    };
+    img.src = "https://tile.openstreetmap.org/5/22/13.png";
+  })();
+
+  // Etiquetas de estado
+  const stateLabels = L.layerGroup();
+  GEO.states.features.forEach((f) => {
+    const name = (window.STATE_INFO[f.properties.name] || [f.properties.name])[0];
+    const c = L.geoJSON(f).getBounds().getCenter();
+    if (["Delhi", "Chandigarh", "Lakshadweep", "Puducherry", "Dadra and Nagar Haveli and Daman and Diu", "Goa", "Sikkim", "Tripura"].includes(f.properties.name)) return;
+    stateLabels.addLayer(L.marker(c, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="state-label">' + esc(name) + "</div>", iconSize: [0, 0] }) }));
+  });
+
+  // Ruta del viaje
+  const routeLine = L.polyline(STOPS.map((k) => P[k].ll), { color: css("--accent"), weight: 3, dashArray: "6 8", opacity: .9, interactive: false }).addTo(map);
+  const cityMarkers = L.layerGroup().addTo(map);
+  STOPS.forEach((k, i) => {
+    const m = L.marker(P[k].ll, { icon: L.divIcon({ className: "", html: '<div class="city-pin"><i>' + (i + 1) + "</i><span>" + esc(P[k].name) + "</span></div>", iconSize: [0, 0] }) });
+    m.on("click", () => { if (!game) goPlace(k); });
+    cityMarkers.addLayer(m);
+  });
+
+  // Monumentos
+  const poiLayer = L.layerGroup();
+  const poiMarkers = {};
+  POIS.forEach((p) => {
+    const m = L.marker(p.ll, { title: p.name, icon: poiIcon(p, false), riseOnHover: true });
+    m.on("click", () => { if (!game) openPoi(p.id, true); });
+    poiMarkers[p.id] = m; poiLayer.addLayer(m);
+  });
+  const poiNames = L.layerGroup();
+  POIS.forEach((p) => poiNames.addLayer(L.marker(p.ll, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="poi-label">' + esc(p.name) + "</div>", iconSize: [0, 0] }) })));
+  function poiIcon(p, sel) { return L.divIcon({ className: "", html: '<div class="poi-pin' + (sel ? " sel" : "") + '">' + GLYPH[p.type] + "</div>", iconSize: [0, 0] }); }
+
+  function layerVisibility() {
+    const z = map.getZoom();
+    const show = (layer, on) => { if (on && !map.hasLayer(layer)) layer.addTo(map); if (!on && map.hasLayer(layer)) map.removeLayer(layer); };
+    show(stateLabels, z >= 5 && z <= 7 && !game);
+    show(poiLayer, z >= 10);
+    show(poiNames, z >= 14);
+    show(cityMarkers, z <= 13 || !!game);
+  }
+
+  /* ---------- geometría ---------- */
+  function inRing(pt, ring) { let x = pt[0], y = pt[1], ins = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) ins = !ins; } return ins; }
+  function inGeom(pt, g) { const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates; return polys.some((poly) => inRing(pt, poly[0]) && !poly.slice(1).some((h) => inRing(pt, h))); }
+  function stateAt(ll) { const pt = [ll.lng, ll.lat]; const f = GEO.states.features.find((f) => inGeom(pt, f.geometry)); return f ? f.properties.name : null; }
+  function neighAt(ll) { const pt = [ll.lng, ll.lat]; const f = GEO.neigh.features.find((f) => inGeom(pt, f.geometry)); return f ? f.properties.name : null; }
+  function km(a, b) { const R = 6371, t = Math.PI / 180; const dLat = (b[0] - a[0]) * t, dLon = (b[1] - a[1]) * t; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+  const fmtDist = (d) => d < 1 ? Math.round(d * 1000) + " m" : (d < 10 ? d.toFixed(1).replace(".", ",") : Math.round(d)) + " km";
+
+  /* ---------- foco: qué estás mirando ---------- */
+  let focus = { kind: "place", key: "india" }, poiSel = null, topicSel = "geo", tab = "explore";
+  function computeFocus() {
+    const c = map.getCenter(), z = map.getZoom(), ll = [c.lat, c.lng];
+    if (z >= 8) {
+      let best = null, bd = 1e9;
+      STOPS.forEach((k) => { const d = km(ll, P[k].ll); if (d < bd) { bd = d; best = k; } });
+      const lim = z >= 11 ? 40 : z >= 9 ? 70 : 45;
+      if (best && bd < lim) return { kind: "place", key: best };
+    }
+    if (z >= 6) {
+      const st = stateAt(c);
+      if (st) { const k = window.STATE_KEY[st]; return k ? { kind: "place", key: k, state: st } : { kind: "state", state: st }; }
+      const n = neighAt(c);
+      if (n) return { kind: "foreign", name: n };
+      return { kind: "sea" };
+    }
+    return { kind: "place", key: "india" };
+  }
+  function focusName(f) { return f.kind === "place" ? P[f.key].name : f.kind === "state" ? (window.STATE_INFO[f.state] || [f.state])[0] : f.kind === "foreign" ? f.name : "Océano Índico"; }
+  function sameFocus(a, b) { return a.kind === b.kind && a.key === b.key && a.state === b.state && a.name === b.name; }
+
+  function onMove() {
+    layerVisibility();
+    if (game) return;
+    const f = computeFocus();
+    let st = f.kind === "state" ? f.state : f.kind === "place" ? (f.state || ({ rajasthan: "Rajasthan", uttarpradesh: "Uttar Pradesh", delhi: "Delhi", agra: "Uttar Pradesh", jodhpur: "Rajasthan", ranakpur: "Rajasthan", udaipur: "Rajasthan" })[f.key] || null) : null;
+    if (map.getZoom() < 6) st = null;
+    if (st !== focusState) { focusState = st; stateLayer.setStyle(stateStyle); }
+    $("#lensLabel").textContent = nearLabel(f);
+    if (!sameFocus(f, focus)) {
+      focus = f;
+      if (poiSel && (f.kind !== "place" || POIS.find((p) => p.id === poiSel).city !== f.key)) selectPoi(null);
+      if (f.kind === "place") markSeen(f.key);
+      if (tab === "explore") renderExplore();
+      renderRoute();
+    }
+  }
+  function nearLabel(f) {
+    const z = map.getZoom();
+    if (z >= 13) {
+      const c = map.getCenter(), ll = [c.lat, c.lng];
+      let best = null, bd = 1e9; POIS.forEach((p) => { const d = km(ll, p.ll); if (d < bd) { bd = d; best = p; } });
+      if (best && bd < 1.5) return best.name + " · " + fmtDist(bd);
+    }
+    return focusName(f);
+  }
+  function markSeen(k) { if (!S.seen[k]) { S.seen[k] = 1; addXP(5, "Has llegado a " + P[k].name); } }
+
+  function goPlace(k) { const p = P[k]; map.flyTo(p.ll, p.zoom, { duration: 1.4 }); }
+  function openPoi(id, fly) {
+    const p = POIS.find((x) => x.id === id);
+    selectPoi(id);
+    if (fly) map.flyTo(p.ll, Math.max(map.getZoom(), 15), { duration: 1 });
+    focus = { kind: "place", key: p.city }; markSeen(p.city);
+    if (!S.read["poi:" + id]) { S.read["poi:" + id] = 1; addXP(3, p.name); }
+    setTab("explore");
+    $("#panel").scrollTop = 0;
+  }
+  function selectPoi(id) {
+    if (poiSel && poiMarkers[poiSel]) poiMarkers[poiSel].setIcon(poiIcon(POIS.find((p) => p.id === poiSel), false));
+    poiSel = id;
+    if (id) poiMarkers[id].setIcon(poiIcon(POIS.find((p) => p.id === id), true));
+  }
+
+  /* ---------- barra de ruta ---------- */
+  function renderRoute() {
+    const cur = focus.kind === "place" ? focus.key : null;
+    $("#route").innerHTML = '<button data-go="india" class="' + (cur === "india" ? "on" : "") + '">India</button>' +
+      STOPS.map((k, i) => '<button data-go="' + k + '" class="' + (cur === k ? "on" : "") + '"><b>' + (i + 1) + "</b>" + esc(P[k].name) + "</button>").join("");
+  }
+  $("#route").addEventListener("click", (e) => { const b = e.target.closest("button[data-go]"); if (b && !game) goPlace(b.dataset.go); });
+  $("#btnIndia").onclick = () => { if (!game) goPlace("india"); };
+  $("#btnLocate").onclick = () => {
+    if (!navigator.geolocation) return toast("Tu navegador no da la ubicación.");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { const ll = [pos.coords.latitude, pos.coords.longitude]; L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: css("--blue"), fillOpacity: 1 }).addTo(map); map.flyTo(ll, 14); },
+      () => toast("No puedo ver tu ubicación aquí. Abre la versión independiente (index.html) para usar el GPS."),
+      { timeout: 8000 });
+  };
+
+  /* ---------- pestañas ---------- */
+  function setTab(t) {
+    if (game && t !== "play") endGame();
+    tab = t;
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+    if (t === "explore") renderExplore(); else if (t === "play") renderPlay(); else renderPass();
+    $("#panel").scrollTop = 0;
+  }
+  document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); });
+  $("#grab").onclick = () => $("#panel").classList.toggle("big");
+
+  /* ---------- Explorar ---------- */
+  function renderExplore() {
+    const el = $("#panelIn");
+    let h = "";
+    if (poiSel) h += poiCard(POIS.find((p) => p.id === poiSel));
+    if (focus.kind === "place") h += placeView(focus.key);
+    else if (focus.kind === "state") h += stateView(focus.state);
+    else if (focus.kind === "foreign") h += '<section class="place"><div class="eyebrow">Fuera de India</div><h2>' + esc(focus.name) + '</h2><p class="tag">Estás mirando un país vecino. Este mapa se centra en India, pero puedes preguntarle a Claude por este lugar.</p></section>';
+    else h += '<section class="place"><div class="eyebrow">Agua</div><h2>Océano Índico</h2><p class="tag">El único océano que lleva el nombre de un país. Mueve el mapa hacia tierra firme.</p></section>';
+    h += askBox();
+    el.innerHTML = h;
+    wireAsk();
+  }
+  function placeView(k) {
+    const p = P[k];
+    const stop = p.stop ? " · parada " + p.stop + " de tu viaje" : "";
+    const pois = POIS.filter((x) => x.city === k);
+    const readN = TOPICS.filter((t) => S.read[k + ":" + t.id]).length;
+    let h = '<section class="place"><div class="eyebrow">' + esc(p.level) + esc(stop) + "</div><h2>" + esc(p.name) + '</h2><div class="local">' + esc(p.local) + '</div><p class="tag">' + esc(p.tagline) + "</p></section>";
+    h += '<dl class="facts">' + p.facts.map((f) => "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>").join("") + "</dl>";
+    h += '<section><div class="sec-title">Aprende sobre ' + esc(p.name) + " <small>" + readN + "/" + TOPICS.length + ' leídos</small></div><div class="topics" style="margin-top:8px">' +
+      TOPICS.map((t) => '<button data-topic="' + t.id + '" aria-pressed="' + (t.id === topicSel) + '" class="' + (S.read[k + ":" + t.id] ? "read" : "") + '">' + esc(t.label) + "</button>").join("") + "</div></section>";
+    const items = p.sections[topicSel] || [];
+    h += '<section class="topic-body" id="topicBody"><h3>' + esc(TOPICS.find((t) => t.id === topicSel).label) + "</h3><ul>" + items.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></section>";
+    if (pois.length) h += '<section><div class="sec-title">Qué ver <small>toca para ir</small></div><ul class="pois">' + pois.map((x) => '<li><button data-poi="' + x.id + '"><span class="glyph">' + GLYPH[x.type] + "</span><span>" + esc(x.name) + '</span><span class="yr">' + (x.year ? x.year : "") + "</span></button></li>").join("") + "</ul></section>";
+    if (p.quiz && p.quiz.length) {
+      const best = S.quiz[k];
+      h += '<div class="cta"><p>' + (best != null ? "Tu mejor nota en " + esc(p.name) + ": " + best + "%" : "¿Cuánto sabes de " + esc(p.name) + "?") + '</p><button class="btn accent" data-quiz="' + k + '">Hacer el reto</button></div>';
+    }
+    setTimeout(() => markRead(k, topicSel), 0);
+    return h;
+  }
+  function stateView(st) {
+    const info = window.STATE_INFO[st] || [st, "—"];
+    return '<section class="place"><div class="eyebrow">estado o territorio</div><h2>' + esc(info[0]) + '</h2><p class="tag">Capital: <b>' + esc(info[1]) + '</b></p></section><p class="muted">Este estado no está en tu ruta, así que no tiene ficha completa. Pregúntale a Claude por su historia, su gente o qué ver, o vuelve a una parada del viaje.</p>';
+  }
+  function poiCard(p) {
+    const g = "https://www.google.com/maps/search/?api=1&query=" + p.ll[0] + "," + p.ll[1];
+    return '<section class="poi-card"><button class="close" data-closepoi aria-label="Cerrar">×</button><div class="eyebrow">' + esc(TYPE_ES[p.type]) + (p.year ? " · " + p.year : "") + " · " + esc(P[p.city].name) + "</div><h3>" + esc(p.name) + "</h3><p style=\"margin:0\">" + esc(p.text) + '</p><div class="fact"><b>Fíjate:</b> ' + esc(p.fact) + '</div><div class="row"><a class="btn ghost" href="' + g + '" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div></section>';
+  }
+  function markRead(k, t) { const id = k + ":" + t; if (!S.read[id]) { S.read[id] = 1; addXP(2, ""); const b = document.querySelector('.topics button[data-topic="' + t + '"]'); if (b) b.classList.add("read"); } }
+
+  $("#panelIn").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-topic]"); if (t && focus.kind === "place") { topicSel = t.dataset.topic; renderExplore(); const tb = $("#topicBody"); tb && tb.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+    const p = e.target.closest("[data-poi]"); if (p) { openPoi(p.dataset.poi, true); return; }
+    if (e.target.closest("[data-closepoi]")) { selectPoi(null); renderExplore(); return; }
+    const q = e.target.closest("[data-quiz]"); if (q) { setTab("play"); startQuiz(q.dataset.quiz); return; }
+  });
+
+  /* ---------- Pregúntale a Claude (capability sample) ---------- */
+  let sample = null, askCtl = null;
+  if (window.claude && window.claude.use) window.claude.use("sample").then((s) => { sample = s; if (tab === "explore" && !game) renderExplore(); if (tab === "play" && !game) renderPlay(); }).catch(() => {});
+  function contextText() {
+    const c = map.getCenter();
+    let ctx = "El viajero está mirando en el mapa: " + focusName(focus) + " (centro " + c.lat.toFixed(4) + ", " + c.lng.toFixed(4) + ", zoom " + map.getZoom() + ").";
+    if (poiSel) { const p = POIS.find((x) => x.id === poiSel); ctx += " Ha seleccionado el monumento: " + p.name + "."; }
+    const near = POIS.map((p) => [p, km([c.lat, c.lng], p.ll)]).filter((x) => x[1] < 5).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    if (near.length && map.getZoom() >= 12) ctx += " Cerca del centro: " + near.map((x) => x[0].name + " (" + fmtDist(x[1]) + ")").join(", ") + ".";
+    return ctx + " Su viaje: Delhi → Agra → Jodhpur → Ranakpur → Udaipur.";
+  }
+  function askBox() {
+    if (!sample) return "";
+    const n = poiSel ? POIS.find((p) => p.id === poiSel).name : focusName(focus);
+    const sugg = ["¿Qué estoy viendo aquí?", "Cuéntame una leyenda local", "¿Qué comer aquí?", "Un consejo de etiqueta o seguridad", "Explícaselo a un niño"];
+    return '<section class="ask"><div class="sec-title">Pregúntale a Claude <small>sobre ' + esc(n) + '</small></div><form id="askForm"><input id="askInput" placeholder="Ej.: ¿por qué el mármol del Taj cambia de color?" autocomplete="off"><button class="btn" type="submit">Preguntar</button></form><div class="chips">' +
+      sugg.map((s) => '<button type="button" data-sugg="' + esc(s) + '">' + esc(s) + "</button>").join("") + '</div><div class="answer" id="answer" aria-live="polite"></div></section>';
+  }
+  function wireAsk() {
+    const f = $("#askForm"); if (!f) return;
+    f.onsubmit = (e) => { e.preventDefault(); const v = $("#askInput").value.trim(); if (v) ask(v); };
+    document.querySelectorAll("[data-sugg]").forEach((b) => b.onclick = () => { $("#askInput").value = b.dataset.sugg; ask(b.dataset.sugg); });
+  }
+  async function ask(question) {
+    const out = $("#answer"); if (!out || !sample) return;
+    askCtl && askCtl.abort(); askCtl = new AbortController();
+    out.textContent = "Pensando...";
+    const prompt = "Eres un guía cultural experto en India que responde en español de España, con tono cercano y preciso. " +
+      "Responde en 120-180 palabras, sin markdown ni listas largas. Si das cifras, que sean fiables y aproximadas; si no estás seguro de algo, dilo. " +
+      "Termina con una pregunta corta para que el viajero piense o observe algo en el lugar.\n\n" + contextText() + "\n\nPregunta: " + question;
+    try {
+      await sample(prompt, { signal: askCtl.signal, modelTier: "quick", onText: ({ text }) => { out.textContent = text; } });
+      if (!S.read["ask:" + focusName(focus)]) { S.read["ask:" + focusName(focus)] = 1; addXP(4, "Curiosidad"); }
+    } catch (e) {
+      if (e && e.code === "cancelled") return;
+      out.textContent = e && e.code === "not_granted" ? "No se ha dado permiso para usar Claude en esta página." : e && e.code === "rate_limited" ? "Demasiadas preguntas seguidas. Espera un momento." : "No he podido obtener respuesta. Inténtalo de nuevo.";
+    }
+  }
+
+  /* ---------- Retos ---------- */
+  let pickPlace = "delhi";
+  function renderPlay() {
+    if (game) return;
+    if (focus.kind === "place") pickPlace = focus.key;
+    const places = ["india"].concat(STOPS).concat(["rajasthan", "uttarpradesh"]);
+    let h = '<section class="place"><div class="eyebrow">Aprender jugando</div><h2>Retos</h2><p class="tag">Elige un lugar y un juego. Cada acierto suma XP y, si sacas un 80% o más en el test, consigues el sello para tu pasaporte.</p></section>';
+    h += '<div class="picker" id="picker">' + places.map((k) => '<button data-pick="' + k + '" aria-pressed="' + (k === pickPlace) + '">' + esc(P[k].name) + "</button>").join("") + "</div>";
+    h += '<div class="games">' +
+      gameBtn("quiz", "?", "Test de " + P[pickPlace].name, P[pickPlace].quiz.length + " preguntas con explicación") +
+      gameBtn("where", "◎", "¿Dónde está?", POIS.some((p) => p.city === pickPlace) ? "Toca en el mapa dónde está cada monumento de " + P[pickPlace].name : "Sitúa las ciudades de tu viaje en el mapa de India") +
+      gameBtn("cities", "⌖", "Ciudades en el mapa", "Sitúa tus cinco paradas sobre el mapa de India") +
+      gameBtn("time", "↕", "Línea del tiempo", "Ordena 5 acontecimientos del más antiguo al más reciente") +
+      (sample ? gameBtn("ai", "✦", "Reto sorpresa de Claude", "5 preguntas nuevas sobre " + focusName(focus)) : "") + "</div>";
+    $("#panelIn").innerHTML = h;
+  }
+  const gameBtn = (id, ic, t, s) => '<button class="game" data-game="' + id + '"><span class="ic">' + ic + "</span><span><b>" + esc(t) + "</b><span>" + esc(s) + "</span></span></button>";
+
+  $("#panelIn").addEventListener("click", (e) => {
+    if (tab !== "play") return;
+    const pk = e.target.closest("[data-pick]"); if (pk) { pickPlace = pk.dataset.pick; if (P[pickPlace]) goPlace(pickPlace); renderPlayKeep(); return; }
+    const g = e.target.closest("[data-game]"); if (g) {
+      const t = g.dataset.game;
+      if (t === "quiz") startQuiz(pickPlace);
+      else if (t === "where") POIS.some((p) => p.city === pickPlace) ? startWhere(pickPlace) : startWhere(null);
+      else if (t === "cities") startWhere(null);
+      else if (t === "time") startTime();
+      else if (t === "ai") startAI();
+      return;
+    }
+    const a = e.target.closest("[data-ans]"); if (a && game && game.type === "quiz") { answerQuiz(+a.dataset.ans); return; }
+    if (e.target.closest("[data-next]")) { game && game.next && game.next(); return; }
+    if (e.target.closest("[data-exit]")) { endGame(); renderPlay(); return; }
+    const o = e.target.closest("[data-ord]"); if (o && game && game.type === "time") { pickOrder(+o.dataset.ord); return; }
+  });
+  function renderPlayKeep() { const keep = pickPlace; renderPlay(); pickPlace = keep; document.querySelectorAll("[data-pick]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pick === keep))); }
+
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function endGame() {
+    if (game && game.layer) map.removeLayer(game.layer);
+    if (game && game.onClick) map.off("click", game.onClick);
+    if (tiles && !map.hasLayer(tiles)) tiles.addTo(map);
+    game = null; document.getElementById("app").classList.remove("playing"); layerVisibility(); onMove();
+  }
+  const prog = (n, i, res) => '<div class="prog">' + Array.from({ length: n }, (_, k) => '<i class="' + (k < i ? (res[k] ? "ok" : "ko") : k === i ? "now" : "") + '"></i>').join("") + "</div>";
+
+  // Test
+  function startQuiz(k, questions) {
+    const qs = questions || shuffle(P[k].quiz).map((q) => { const order = shuffle(q.a.map((_, i) => i)); return { q: q.q, a: order.map((i) => q.a[i]), c: order.indexOf(q.c), why: q.why }; });
+    game = { type: "quiz", key: k, qs, i: 0, res: [], answered: false, ai: !!questions };
+    game.next = () => { game.i++; game.answered = false; drawQuiz(); };
+    drawQuiz();
+  }
+  function drawQuiz() {
+    const g = game, el = $("#panelIn");
+    if (g.i >= g.qs.length) {
+      const ok = g.res.filter(Boolean).length, pct = Math.round(ok / g.qs.length * 100);
+      let msg = pct === 100 ? "¡Perfecto!" : pct >= 80 ? "¡Sello conseguido!" : pct >= 50 ? "Bien. Repasa las fichas y vuelve a intentarlo." : "Explora las fichas de este lugar y vuelve a probar.";
+      if (!g.ai) { const prev = S.quiz[g.key]; if (prev == null || pct > prev) S.quiz[g.key] = pct; if (pct >= 80 && (prev == null || prev < 80)) addXP(25, "Sello de " + P[g.key].name); }
+      S.games++; save();
+      el.innerHTML = '<section class="q"><div class="eyebrow">' + (g.ai ? "Reto de Claude" : "Test · " + esc(P[g.key].name)) + '</div><div class="score">' + ok + "/" + g.qs.length + "</div><h3>" + esc(msg) + '</h3><div class="row"><button class="btn accent" data-game="quiz">Repetir</button><button class="btn ghost" data-exit>Otros retos</button></div></section>';
+      if (g.ai) el.querySelector('[data-game="quiz"]').remove();
+      return;
+    }
+    const q = g.qs[g.i];
+    el.innerHTML = '<section class="q"><div class="eyebrow">' + (g.ai ? "Reto de Claude · " + esc(g.title) : "Test · " + esc(P[g.key].name)) + " · " + (g.i + 1) + "/" + g.qs.length + "</div>" + prog(g.qs.length, g.i, g.res) + "<h3>" + esc(q.q) + '</h3><div class="opts">' +
+      q.a.map((a, i) => '<button data-ans="' + i + '">' + esc(a) + "</button>").join("") + '</div><div id="qwhy"></div><div class="row"><button class="btn ghost" data-exit>Salir</button></div></section>';
+    pickPlace = g.key || pickPlace;
+  }
+  function answerQuiz(i) {
+    const g = game; if (g.answered) return; g.answered = true;
+    const q = g.qs[g.i], ok = i === q.c; g.res.push(ok);
+    if (ok) addXP(10, "¡Correcto!");
+    const btns = document.querySelectorAll("[data-ans]");
+    btns.forEach((b, k) => { b.disabled = true; if (k === q.c) b.classList.add("ok"); else if (k === i) b.classList.add("ko"); });
+    $("#qwhy").innerHTML = '<div class="why"><b>' + (ok ? "Correcto. " : "No exactamente. ") + "</b>" + esc(q.why || "") + '</div><div class="row" style="margin-top:10px"><button class="btn accent" data-next>' + (g.i + 1 < g.qs.length ? "Siguiente" : "Ver resultado") + "</button></div>";
+  }
+
+  // ¿Dónde está?
+  function startWhere(city) {
+    const targets = city ? shuffle(POIS.filter((p) => p.city === city)).slice(0, 5).map((p) => ({ name: p.name, ll: p.ll, hint: TYPE_ES[p.type] }))
+      : shuffle(STOPS).map((k) => ({ name: P[k].name, ll: P[k].ll, hint: CITY_HINT[k] }));
+    const scale = city ? 3 : 400; // km a los que la puntuación llega a 0
+    game = { type: "where", city, targets, i: 0, pts: 0, res: [], layer: L.layerGroup().addTo(map), scale, locked: false };
+    document.getElementById("app").classList.add("playing");
+    if (city) map.flyTo(P[city].ll, P[city].zoom - (city === "ranakpur" ? 2 : 0), { duration: 1.2 }); else map.flyTo([23.5, 78], 5, { duration: 1.2 });
+    if (tiles && map.hasLayer(tiles)) map.removeLayer(tiles); // las teselas muestran los nombres
+    // Ocultar etiquetas que delatan la respuesta
+    [poiLayer, poiNames, cityMarkers].forEach((l) => map.hasLayer(l) && map.removeLayer(l));
+    game.onClick = (e) => {
+      if (!game || game.locked) return; game.locked = true;
+      const t = game.targets[game.i], d = km([e.latlng.lat, e.latlng.lng], t.ll);
+      const pts = Math.max(0, Math.round(100 * (1 - d / game.scale)));
+      game.pts += pts; game.res.push(pts >= 50);
+      game.layer.addLayer(L.marker(e.latlng, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="guess-pin"></div>', iconSize: [0, 0] }) }));
+      game.layer.addLayer(L.marker(t.ll, { interactive: false, icon: L.divIcon({ className: "", html: '<div class="truth-pin"></div>', iconSize: [0, 0] }) }));
+      game.layer.addLayer(L.polyline([e.latlng, t.ll], { color: css("--accent"), weight: 2, dashArray: "4 6", interactive: false }));
+      if (pts > 0) addXP(Math.max(1, Math.round(pts / 10)), pts + " puntos");
+      drawWhere(d, pts);
+    };
+    map.on("click", game.onClick);
+    game.next = () => { game.i++; game.locked = false; game.layer.clearLayers(); drawWhere(); };
+    drawWhere();
+    layerVisibilityGame();
+  }
+  function layerVisibilityGame() { [poiLayer, poiNames, cityMarkers, stateLabels].forEach((l) => map.hasLayer(l) && map.removeLayer(l)); }
+  const _lv = layerVisibility;
+  layerVisibility = function () { if (game && game.type === "where") return layerVisibilityGame(); _lv(); };
+  function drawWhere(d, pts) {
+    const g = game, el = $("#panelIn");
+    if (g.i >= g.targets.length) {
+      S.games++; save();
+      el.innerHTML = '<section class="q"><div class="eyebrow">¿Dónde está?</div><div class="score">' + g.pts + '</div><h3>puntos de ' + g.targets.length * 100 + ' posibles</h3><div class="row"><button class="btn accent" data-again>Otra vez</button><button class="btn ghost" data-exit>Otros retos</button></div></section>';
+      el.querySelector("[data-again]").onclick = () => { const c = g.city; endGame(); startWhere(c); };
+      return;
+    }
+    const t = g.targets[g.i];
+    el.innerHTML = '<section class="q"><div class="eyebrow">¿Dónde está? · ' + (g.i + 1) + "/" + g.targets.length + "</div>" + prog(g.targets.length, g.i, g.res) +
+      "<h3>Toca en el mapa: " + esc(t.name) + '</h3><p class="muted" style="margin:0">' + (g.city ? "Pista: " + esc(t.hint) + ". Puedes mover el mapa y acercarte antes de tocar." : "Pista: " + esc(t.hint) + ".") + "</p>" +
+      (d != null ? '<div class="why"><b>' + pts + " puntos.</b> Te has quedado a " + fmtDist(d) + '.</div><div class="row"><button class="btn accent" data-next>' + (g.i + 1 < g.targets.length ? "Siguiente" : "Ver resultado") + "</button></div>" : "") +
+      '<div class="row"><button class="btn ghost" data-exit>Salir</button></div></section>';
+  }
+
+  // Línea del tiempo
+  function startTime() {
+    const items = shuffle(window.TIMELINE).slice(0, 5);
+    game = { type: "time", items, picked: [], done: false };
+    drawTime();
+  }
+  function drawTime() {
+    const g = game, el = $("#panelIn");
+    const sorted = g.items.slice().sort((a, b) => a.y - b.y);
+    const yr = (y) => y < 0 ? (-y) + " a.C." : String(y);
+    el.innerHTML = '<section class="q"><div class="eyebrow">Línea del tiempo</div><h3>Toca los acontecimientos del más antiguo al más reciente</h3><div class="order">' +
+      g.items.map((it, i) => { const pos = g.picked.indexOf(i); const cls = g.done ? (sorted[pos] === it ? "ok" : "ko") : pos >= 0 ? "picked" : ""; return '<button data-ord="' + i + '" class="' + cls + (pos >= 0 ? " picked" : "") + '"' + (g.done ? " disabled" : "") + '><span class="n">' + (pos >= 0 ? pos + 1 : "") + "</span><span>" + esc(it.t) + '</span><span class="y">' + (g.done ? yr(it.y) : "") + "</span></button>"; }).join("") +
+      "</div>" + (g.done ? '<div class="why">' + esc(g.msg) + '</div><div class="row"><button class="btn accent" data-retime>Otra ronda</button><button class="btn ghost" data-exit>Otros retos</button></div>' : '<div class="row"><button class="btn ghost" data-undo' + (g.picked.length ? "" : " disabled") + '>Deshacer</button><button class="btn ghost" data-exit>Salir</button></div>') + "</section>";
+    const r = el.querySelector("[data-retime]"); if (r) r.onclick = startTime;
+    const u = el.querySelector("[data-undo]"); if (u) u.onclick = () => { g.picked.pop(); drawTime(); };
+  }
+  function pickOrder(i) {
+    const g = game; if (g.done || g.picked.includes(i)) return;
+    g.picked.push(i);
+    if (g.picked.length === g.items.length) {
+      const sorted = g.items.slice().sort((a, b) => a.y - b.y);
+      const ok = g.picked.filter((idx, pos) => g.items[idx] === sorted[pos]).length;
+      g.done = true; g.msg = ok === g.items.length ? "¡Orden perfecto!" : ok + " de " + g.items.length + " en su sitio. Fíjate en los años.";
+      addXP(ok * 4, ok + " bien ordenados"); S.games++; save();
+    }
+    drawTime();
+  }
+
+  // Reto generado por Claude
+  async function startAI() {
+    const name = poiSel ? POIS.find((p) => p.id === poiSel).name : focusName(focus);
+    const el = $("#panelIn");
+    el.innerHTML = '<section class="q"><div class="eyebrow">Reto de Claude</div><h3>Preparando 5 preguntas sobre ' + esc(name) + '...</h3><p class="muted">Puede tardar unos segundos.</p><div class="row"><button class="btn ghost" data-exit>Cancelar</button></div></section>';
+    game = { type: "loading" };
+    try {
+      const data = await sample.json("Crea un test de 5 preguntas en español de España para un viajero en India que quiere aprender sobre: " + name + ". " + contextText() +
+        " Mezcla temas (historia, geografía, gente, religión, naturaleza, economía, curiosidades). Usa solo datos bien establecidos. " +
+        'Devuelve SOLO JSON con esta forma: {"questions":[{"q":"pregunta","a":["opción 1","opción 2","opción 3","opción 4"],"c":0,"why":"explicación de 1-2 frases"}]} donde c es el índice de la respuesta correcta.', { modelTier: "default", cache: false });
+      if (!game || game.type !== "loading") return;
+      const qs = (data && data.questions || []).filter((q) => q && q.q && Array.isArray(q.a) && q.a.length >= 2 && Number.isInteger(q.c) && q.c >= 0 && q.c < q.a.length).slice(0, 5)
+        .map((q) => { const order = shuffle(q.a.map((_, i) => i)); return { q: String(q.q), a: order.map((i) => String(q.a[i])), c: order.indexOf(q.c), why: String(q.why || "") }; });
+      if (!qs.length) throw { code: "bad" };
+      startQuiz(null, qs); game.title = name; drawQuiz();
+    } catch (e) {
+      if (!game || game.type !== "loading") return;
+      game = null;
+      el.innerHTML = '<section class="q"><h3>No he podido crear el reto.</h3><p class="muted">' + (e && e.code === "not_granted" ? "No se ha dado permiso para usar Claude en esta página." : "Inténtalo de nuevo en un momento.") + '</p><div class="row"><button class="btn ghost" data-exit>Volver</button></div></section>';
+    }
+  }
+
+  /* ---------- Pasaporte ---------- */
+  function renderPass() {
+    const keys = ["india"].concat(STOPS).concat(["rajasthan", "uttarpradesh"]);
+    const totalSec = keys.length * TOPICS.length, readSec = keys.reduce((n, k) => n + TOPICS.filter((t) => S.read[k + ":" + t.id]).length, 0);
+    const poisRead = POIS.filter((p) => S.read["poi:" + p.id]).length;
+    const lv = level(), nx = LEVELS.find((l) => l[0] > S.xp);
+    const pct = nx ? Math.round((S.xp - lv[0]) / (nx[0] - lv[0]) * 100) : 100;
+    let h = '<section class="place"><div class="eyebrow">Tu progreso</div><h2>Pasaporte</h2><p class="tag">Nivel <b>' + esc(lv[1]) + "</b> · " + S.xp + " XP" + (nx ? " · faltan " + (nx[0] - S.xp) + " para " + esc(nx[1]) : "") + '</p></section><div class="bar"><i style="width:' + pct + '%"></i></div>';
+    h += '<dl class="facts"><div><dt>Fichas leídas</dt><dd>' + readSec + "/" + totalSec + "</dd></div><div><dt>Monumentos</dt><dd>" + poisRead + "/" + POIS.length + "</dd></div><div><dt>Sellos</dt><dd>" + keys.filter((k) => S.quiz[k] >= 80).length + "/" + keys.length + "</dd></div><div><dt>Retos jugados</dt><dd>" + S.games + "</dd></div></dl>";
+    h += '<div class="stamps">' + keys.map((k) => { const got = S.quiz[k] >= 80; const r = TOPICS.filter((t) => S.read[k + ":" + t.id]).length; return '<button class="stamp' + (got ? " got" : "") + '" data-stamp="' + k + '" style="background:transparent"><span class="seal">' + esc(P[k].name.charAt(0)) + "</span><b>" + esc(P[k].name) + "</b><small>" + (got ? "Sello · " + S.quiz[k] + "%" : S.quiz[k] != null ? "Mejor nota " + S.quiz[k] + "%" : "Sin sello") + " · " + r + "/10 fichas</small></button>"; }).join("") + "</div>";
+    h += '<p class="muted">Consigues el sello sacando un 80% o más en el test del lugar. El progreso se guarda solo en este navegador.</p><div class="row"><button class="btn ghost" id="reset">Borrar progreso</button></div><div id="resetBox"></div>';
+    $("#panelIn").innerHTML = h;
+    $("#reset").onclick = () => { $("#resetBox").innerHTML = '<div class="why">¿Seguro? Se borran XP, sellos y fichas leídas. <div class="row" style="margin-top:8px"><button class="btn accent" id="resetYes">Sí, borrar</button><button class="btn ghost" id="resetNo">Cancelar</button></div></div>'; $("#resetYes").onclick = () => { S = { xp: 0, read: {}, seen: {}, quiz: {}, games: 0 }; save(); renderPass(); }; $("#resetNo").onclick = () => { $("#resetBox").innerHTML = ""; }; };
+    document.querySelectorAll("[data-stamp]").forEach((b) => b.onclick = () => { const k = b.dataset.stamp; goPlace(k); setTab("play"); pickPlace = k; renderPlayKeep(); });
+  }
+
+  /* ---------- arranque ---------- */
+  map.on("moveend zoomend", onMove);
+  renderXP(); renderRoute(); renderExplore(); layerVisibility();
+  markSeen("india");
+})();
+</script>
+
+</body>
+</html>
