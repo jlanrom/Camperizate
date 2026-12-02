@@ -118,7 +118,24 @@ MODELES = [
          mesures=[("Lit déplié", "187 cm (M), jusqu'à 220 cm (XL)"), ("Largeur du kit", "115 cm"), ("Largeur avec matelas", "120 cm"),
                   ("Générations", "1996-2008, 2008-2018 et depuis 2018"), ("Places assises", "les 5 places restent utilisables")],
          videos=[("fuLKMpnw2x8", "Le kit Berlingo en vidéo"), ("BfS5PiHbbbI", "Le kit monté dans un ludospace")],
-         variantes=[("berlingo", "Citroën Berlingo (M)", "mini"), ("berlingo-xl", "Citroën Berlingo XL", "moyen")]),
+         variantes=[("berlingo", "Citroën Berlingo (M)", "mini"), ("berlingo-xl", "Citroën Berlingo XL", "moyen")],
+         # Bloc propre à la fiche (France uniquement) : vise « aménagement berlingo », « berlingo xl camper », « aménagement berlingo 2 »
+         amenager=("Aménagement Berlingo : transformer votre Citroën Berlingo en mini camper",
+                   "Le Berlingo est l'un des ludospaces les plus aménagés en Europe : coffre carré, grandes portes et largeur suffisante pour un "
+                   "lit de 120 cm avec le matelas. Avec un kit amovible, l'aménagement se pose dans le coffre et repart en quelques "
+                   "minutes : la voiture reste une voiture.",
+                   [("Berlingo 1, Berlingo 2 ou Berlingo 3 ?",
+                     "Le kit existe pour les trois générations : 1996-2008, 2008-2018 (le Berlingo 2, très répandu en occasion) et depuis "
+                     "2018. La largeur du kit est de 115 cm ; nous vérifions les mesures de votre véhicule avec vous avant la fabrication."),
+                    ("Berlingo M ou Berlingo XL ?",
+                     "Sur le Berlingo M, le lit déplié mesure 187 cm. Le Berlingo XL reçoit un meuble 30 cm plus profond et un lit "
+                     "jusqu'à 220 cm, au prix du kit van compact : c'est la version à choisir si vous mesurez plus d'1,85 m."),
+                    ("Que reste-t-il de la voiture ?",
+                     "Tout. Le kit ne demande ni perçage ni VASP, la carte grise ne change pas et les 5 places restent utilisables "
+                     "quand le lit est replié.")],
+                   [("/kit-amenagement/rifter/", "Voir le kit Peugeot Rifter (même base)"), ("/guide/kit-amenagement-van-amovible/", "Comparatif des solutions d'aménagement amovible")]),
+         faq_extra=[("Le kit Berlingo va-t-il dans un Berlingo 2 (2008-2018) ?",
+                     "Oui. Nous fabriquons le kit pour les trois générations de Berlingo, y compris le Berlingo 2 et le Berlingo First.")]),
     dict(slug="partner", nom="Peugeot Partner et Partner Tepee", court="Partner", cat="mini", groupe="ludospace",
          anciens=[W + "partner/"], titre="Peugeot Partner et Tepee",
          mesures=M_LUDO + [("Générations", "1996-2008, 2008-2018 (Partner Tepee) et depuis 2018")],
@@ -223,7 +240,25 @@ MODELES = [
                   ("Profondeur, kit replié", "88 cm"), ("Hauteur", "36 cm"), ("Génération", "2012-2021"),
                   ("Places assises", "les 5 places restent utilisables")],
          videos=[("aytApIpSFtY", "Le kit Dokker en vidéo"), ("EOo9NZ71VVk", "Le kit Dokker en détail")],
-         variantes=[("dokker", "Dacia Dokker", "mini")]),
+         variantes=[("dokker", "Dacia Dokker", "mini")],
+         # Bloc propre à la fiche (France uniquement) : vise « dacia dokker camper », « aménagement dacia dokker », « plan aménagement dacia dokker »
+         amenager=("Dacia Dokker camper : aménager le Dokker pour dormir",
+                   "Le Dokker est l'un des ludospaces les moins chers du marché d'occasion, avec un coffre haut et un plancher "
+                   "plat. Avec le kit amovible, il devient un Dokker camper pour le week-end sans perdre son usage de "
+                   "tous les jours.",
+                   [("Quelles mesures dans un Dokker ?",
+                     "Le lit déplié mesure 187 cm (jusqu'à 190 cm) et le kit fait 114 cm de large, 120 cm avec le matelas. Replié, il "
+                     "occupe 88 cm de profondeur pour 36 cm de hauteur : il reste de la place au-dessus pour les sacs."),
+                    ("Plan d'aménagement ou kit ?",
+                     "On trouve des plans pour aménager un Dokker soi-même. Ils demandent des outils, plusieurs week-ends et des "
+                     "ajustements. Le kit arrive monté et se pose dans le coffre en quelques minutes, "
+                     "sans perçage ni vissage."),
+                    ("Dokker Van ou Dokker 5 places ?",
+                     "Le kit est conçu pour le Dokker de 2012 à 2021. Sur la version 5 places, la banquette reste utilisable quand le lit "
+                     "est replié. Pour un Dokker Van tôlé, envoyez-nous une photo du coffre : nous vérifions avant la fabrication.")],
+                   [("/kit-amenagement/renault-kangoo/", "Voir le kit Renault Kangoo"), ("/guide/kit-amenagement-van-amovible/", "Comparatif des solutions d'aménagement amovible")]),
+         faq_extra=[("Combien coûte l'aménagement d'un Dacia Dokker ?",
+                     "Le kit Dokker commence à 500 € en phénolique pin, sans matelas. Le matelas sur mesure est en option.")]),
     dict(slug="dacia-jogger-lodgy", nom="Dacia Jogger et Lodgy", court="Jogger", cat="mini", groupe="ludospace",
          anciens=[W + "dacia-jogger-lodgy/"],
          intro="Le Jogger devient mini camping-car en quelques minutes, puis redevient une voiture familiale pour la semaine. "
@@ -240,7 +275,23 @@ MODELES = [
          faq=[("Le même kit va-t-il dans un Lodgy et dans un Jogger ?",
                "Oui. Le Lodgy (2012-2022) et le Jogger (depuis 2022) ont les mêmes mesures intérieures : c'est le même kit."),
               ("Garde-t-on les 5 places ?", "Oui. Kit replié dans le coffre, les 5 places restent utilisables.")],
-         variantes=[("dacia-jogger-lodgy", "Dacia Jogger / Lodgy", "mini")]),
+         variantes=[("dacia-jogger-lodgy", "Dacia Jogger / Lodgy", "mini")],
+         # Bloc propre à la fiche (France uniquement) : vise « kit camping dacia jogger », « dacia jogger aménagé », « aménagement dacia lodgy »
+         amenager=("Kit camping Dacia Jogger : aménager le Jogger ou le Lodgy",
+                   "Le Jogger est l'un des breaks familiaux les plus abordables à transformer en mini camping-car. Dacia propose son propre « pack "
+                   "Sleep » ; notre kit est une alternative qui ajoute un tiroir cuisine, un grand coffre de rangement et une table, "
+                   "à partir de 500 €.",
+                   [("Que contient le kit camping ?",
+                     "Un lit dépliable de 187 cm en deux parties, un tiroir cuisine extractible pour le réchaud et la vaisselle, un "
+                     "grand coffre à gauche et une table extérieure. Le matelas sur mesure, de 125 cm de large, est en option."),
+                    ("Jogger 5 places ou 7 places ?",
+                     "Le kit se pose sur le plancher du coffre et les sièges de la 2e rangée rabattus. Sur un Jogger 7 places, la "
+                     "3e rangée doit être retirée : envoyez-nous une photo du coffre et nous vérifions avant la fabrication."),
+                    ("Et le Dacia Lodgy ?",
+                     "Le Lodgy (2012-2022) a les mêmes mesures intérieures que le Jogger : c'est le même kit, au même prix.")],
+                   [("/kit-amenagement/dokker/", "Voir le kit Dacia Dokker"), ("/guide/kit-amenagement-van-amovible/", "Comparatif des solutions d'aménagement amovible")]),
+         faq_extra=[("Faut-il une homologation VASP pour un Jogger aménagé avec le kit ?",
+                     "Non. Le kit n'est ni vissé ni percé : c'est un chargement, comme une valise. La carte grise ne change pas.")]),
     # --- Monospaces --------------------------------------------------------------------------
     dict(slug="citroen-c8-peugeot-807", nom="Citroën C8 et Peugeot 807", court="C8", cat="mini", groupe="monospace", anciens=[],
          mesures=M_MONO, videos=V_MONO, variantes=[("citroen-c8-peugeot-807", "Citroën C8 / Peugeot 807", "mini")]),
@@ -310,7 +361,24 @@ MODELES = [
          mesures=[("Lit", "160 à 165 × 185 à 190 cm (Transit Custom)"), ("Largeur du kit", "163 cm en 3 parties (Transit Custom), 120 cm (Tourneo Custom)"),
                   ("Largeur avec matelas", "130 à 135 cm (Tourneo Custom)"), ("Hauteur", "environ 55 cm avec sièges, 40 à 44 cm sans sièges")],
          videos=[("x_w3zGccQYg", "Le kit Transit Custom en vidéo"), ("RBJzicbq6xc", "Le kit en détail")],
-         variantes=[("ford-transit-custom", "Ford Transit / Tourneo Custom", "moyen")]),
+         variantes=[("ford-transit-custom", "Ford Transit / Tourneo Custom", "moyen")],
+         # Bloc propre à la fiche (France uniquement) : vise « aménagement ford transit custom », « … l1h1 », « … l2h1 »
+         amenager=("Aménagement Ford Transit Custom : un van aménagé sans travaux",
+                   "Le Transit Custom est un van compact assez large pour un vrai lit double. Plutôt que de l'aménager de façon "
+                   "définitive, le kit amovible vous laisse un van utilitaire ou familial la semaine et un van aménagé le week-end.",
+                   [("Transit Custom ou Tourneo Custom ?",
+                     "Sur le Transit Custom, le kit fait 163 cm de large en 3 parties et le lit "
+                     "mesure 160 à 165 × 185 à 190 cm. Sur le Tourneo Custom, avec ses sièges passagers, le kit fait 120 cm de large, "
+                     "130 à 135 cm avec les rabats."),
+                    ("L1H1 ou L2H1 ?",
+                     "La largeur du kit ne change pas avec la longueur. Sur un L2, il reste plus de place derrière le lit pour "
+                     "les vélos ou les bagages. Dites-nous votre version au moment de la commande : nous vérifions les mesures avant la fabrication."),
+                    ("Avec ou sans les sièges arrière ?",
+                     "Le kit se pose avec les sièges (environ 55 cm de hauteur) ou sans sièges (40 à 44 cm). Sans perçage ni VASP : "
+                     "la carte grise ne change pas.")],
+                   [("/kit-amenagement/opel-vivaro/", "Voir le kit Opel Vivaro"), ("/guide/kit-amenagement-van-amovible/", "Comparatif des solutions d'aménagement amovible")]),
+         faq_extra=[("Combien coûte un kit d'aménagement pour Transit Custom ?",
+                     "Le kit van compact commence à 700 € en phénolique pin, sans matelas.")]),
     dict(slug="nv200", nom="Nissan NV200 et Evalia", court="NV200", cat="moyen", groupe="van", anciens=[W + "nv200/"],
          mesures=[("Lit", "180 cm"), ("Largeur du kit", "119 cm (125 cm avec matelas)"), ("Profondeur", "103 cm"),
                   ("Places assises", "les 5 places restent utilisables")],
