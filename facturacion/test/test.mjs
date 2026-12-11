@@ -2,13 +2,14 @@
 import assert from "node:assert/strict";
 import worker, { traiterSession } from "../src/index.js";
 import { signer, verifierSignature } from "../src/stripe.js";
-import { lignesHolded, totalRecalcule, lireCommande, emailCommande } from "../src/commande.js";
+import { lignesHolded, totalRecalcule, lireCommande, emailCommande, avisInterne } from "../src/commande.js";
 
 const ENV = {
   DRY_RUN: "false", SITE_METADATA: "kitamenagement.fr,kitcampermodulare.it", TAX_KEY: "s_iva_21", TAX_RATE: "21", TAX_BY_COUNTRY: "{}",
   HOLDED_SALES_ACCOUNT_ID: "67d01537b71b6257a30c39cb", HOLDED_PAYMENT_METHOD_ID: "6a591285b8a9e7007a0e35e2",
   HOLDED_ORDER_SERIES_ID: "67d01533b71b6257a30c391c", HOLDED_INVOICE_SERIES_ID: "", HOLDED_TREASURY_ID: "tresorerie1",
   APPROVE_INVOICE: "false", SEND_INVOICE: "false", STRIPE_WEBHOOK_SECRET: "whsec_test",
+  NOTIFY_EMAILS: "info@camperizatetodoen1.com, Equipe@Example.com",
 };
 
 const ligne = (nom, cle, total, q = 1) => ({ description: nom, quantity: q, amount_total: total, price: { product: { name: nom, metadata: { cle } } } });
@@ -102,13 +103,44 @@ assert.ok(mail.subject.length >= 10 && mail.message.length >= 20);
 const pay = f.appels.find((a) => a[0] === "payer")[3];
 assert.equal(pay.amount, 900);
 assert.equal(pay.treasury_id, "tresorerie1");
-console.log("✓ contact → bon de commande → e-mail → facture brouillon → paiement");
+const envois = f.appels.filter((a) => a[0] === "envoyer" && a[1] === "salesorder");
+assert.equal(envois.length, 2);
+const avis = envois[1][3];
+assert.deepEqual(avis.emails, ["info@camperizatetodoen1.com", "equipe@example.com"]);
+assert.match(avis.subject, /Nueva venta web kitamenagement\.fr · 900,00 € · Dacia Jogger 2023 · Marie Dupont/);
+assert.match(avis.message, /Teléfono: \+33612345678/);
+assert.match(avis.message, /Envío a domicilio: 12 rue des Arènes/);
+assert.match(avis.message, /Pedido Holded: SO260001/);
+assert.equal(etapes.at(-2), "envoyer:salesorder", "l'avis interne est la dernière étape");
+console.log("✓ contact → bon de commande → e-mail → facture brouillon → paiement → avis à l'équipe");
 
 // 4. Idempotence : Stripe renvoie le même événement
 const avant = f.appels.length;
 await traiterSession("cs_test_1", ENV, f);
 assert.equal(f.appels.filter((a, i) => i >= avant && a[0] !== "stripe.meta").length, 0);
 console.log("✓ renvoi du même paiement : rien n'est créé ni envoyé deux fois");
+
+// 4 bis. L'avis interne échoue : erreur (Stripe réessaie), puis il part seul au renvoi, sans doublon
+const fa = faux();
+let echecs = 1;
+const envoyer = fa.holded.envoyerCommande;
+fa.holded.envoyerCommande = async (id, e) => {
+  if (e.emails.includes("info@camperizatetodoen1.com") && echecs-- > 0) throw new Error("Holded 503");
+  return envoyer(id, e);
+};
+await assert.rejects(() => traiterSession("cs_test_1", ENV, fa), /503/);
+assert.equal(fa.appels.filter((a) => a[0] === "creer").length, 2, "commande et facture faites avant l'avis");
+const n = fa.appels.length;
+await traiterSession("cs_test_1", ENV, fa);
+const refait = fa.appels.slice(n).filter((a) => a[0] !== "stripe.meta");
+assert.deepEqual(refait.map((a) => a[0] + ":" + a[3]?.emails?.[0]), ["envoyer:info@camperizatetodoen1.com"]);
+console.log("✓ avis interne en échec : Stripe réessaie, seul l'avis est renvoyé");
+
+// 4 ter. NOTIFY_EMAILS vide : pas d'avis, le reste fonctionne
+const fv = faux();
+await traiterSession("cs_test_1", { ...ENV, NOTIFY_EMAILS: "" }, fv);
+assert.equal(fv.appels.filter((a) => a[0] === "envoyer").length, 1);
+console.log("✓ NOTIFY_EMAILS vide : aucun avis, commande et facture normales");
 
 // 5. Paiement d'une autre source (ex. Webnode) ignoré
 const g = faux();
@@ -155,5 +187,9 @@ console.log("\n--- Aperçu de l'e-mail ---");
 const e = emailCommande(cmd, "SO260001");
 console.log("Objet :", e.subject);
 console.log(e.message);
+console.log("\n--- Aviso interno (equipo) ---");
+const av = avisInterne(cmd, "SO260001");
+console.log("Asunto:", av.subject);
+console.log(av.message);
 console.log("\n--- Anteprima e-mail (IT) ---");
 console.log(emailCommande(cIT, "SO260002").message);

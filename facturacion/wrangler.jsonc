@@ -29,6 +29,9 @@
     // false = factures en brouillon (comme aujourd'hui). true = approuvées (numéro définitif, VeriFactu).
     "APPROVE_INVOICE": "false",
     // true = envoyer aussi la facture au client (seulement si APPROVE_INVOICE = true).
-    "SEND_INVOICE": "false"
+    "SEND_INVOICE": "false",
+    // Avis interne à chaque vente (bon de commande en PDF), adresses séparées par des virgules.
+    // À modifier ici (pas dans le tableau de bord Cloudflare : chaque déploiement réécrit les variables avec ce fichier).
+    "NOTIFY_EMAILS": "info@camperizatetodoen1.com"
   }
 }

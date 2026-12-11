@@ -2,11 +2,11 @@
 //
 // Étapes, chacune mémorisée dans les métadonnées du paiement Stripe (PaymentIntent), ce qui rend
 // le traitement idempotent : si Stripe renvoie l'événement, les étapes déjà faites sont sautées.
-//   holded_contact  -> holded_commande -> holded_mail -> holded_facture -> holded_paiement
+//   holded_contact  -> holded_commande -> holded_mail -> holded_facture -> holded_paiement -> holded_avis
 
 import { verifierSignature, clientStripe } from "./stripe.js";
 import { clientHolded } from "./holded.js";
-import { lireCommande, contactHolded, documentHolded, emailCommande, lignesHolded, totalRecalcule, dateISO } from "./commande.js";
+import { lireCommande, contactHolded, documentHolded, emailCommande, lignesHolded, totalRecalcule, dateISO, avisInterne, destinatairesAvis } from "./commande.js";
 
 const EVENEMENTS = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
 
@@ -45,6 +45,7 @@ export async function traiterSession(sessionId, env, deps = {}) {
     log(`DRY_RUN : commande ${JSON.stringify(documentHolded(commande, "<contact>", env, { type: "salesorder" }))}`);
     log(`DRY_RUN : facture ${JSON.stringify(documentHolded(commande, "<contact>", env, { type: "invoice" }))}`);
     log(`DRY_RUN : e-mail à ${commande.email}\n${JSON.stringify(emailCommande(commande, "SO-XXXX"))}`);
+    log(`DRY_RUN : avis interne à ${destinatairesAvis(env).join(", ") || "(personne : NOTIFY_EMAILS vide)"}\n${JSON.stringify(avisInterne(commande, "SO-XXXX"))}`);
     return { dry: true, commande, journal };
   }
 
@@ -108,6 +109,18 @@ export async function traiterSession(sessionId, env, deps = {}) {
     });
     await memoriser("holded_paiement", "ok");
     log("paiement enregistré");
+  }
+
+  // 6. Avis interne à l'équipe (NOTIFY_EMAILS) avec le bon de commande en PDF. En dernier : un échec ne bloque
+  //    ni la commande ni la facture du client, et le Worker répond en erreur pour que Stripe réessaie l'avis.
+  const equipe = destinatairesAvis(env);
+  if (!fait.holded_avis && equipe.length) {
+    const { subject, message } = avisInterne(commande, numero);
+    await holded.envoyerCommande(fait.holded_commande, { emails: equipe, subject, message });
+    await memoriser("holded_avis", "envoye");
+    log(`avis interne envoyé à ${equipe.join(", ")}`);
+  } else if (!equipe.length) {
+    log("attention : NOTIFY_EMAILS vide, aucun avis interne envoyé");
   }
 
   return { ok: true, fait, journal };
