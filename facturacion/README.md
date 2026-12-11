@@ -12,6 +12,8 @@ Pago en Stripe ──webhook──► Worker /stripe
                                │            plazos de entrega, derecho de desistimiento, CGV)
                                │ 5. Holded: crea la FACTURA (borrador por defecto)
                                │ 6. Holded: registra el cobro en la factura (si hay tesorería configurada)
+                               │ 7. AVISO AL EQUIPO: correo en español a NOTIFY_EMAILS con cliente, teléfono,
+                               │    vehículo, productos, total, entrega y el pedido en PDF
                                ▼
                cada paso se apunta en el pago de Stripe (metadatos holded_*)
 ```
@@ -21,6 +23,11 @@ Pago en Stripe ──webhook──► Worker /stripe
 
 **Si algo falla.** El Worker responde con error y Stripe reintenta automáticamente durante 3 días. Los fallos
 se ven en Stripe → Desarrolladores → Webhooks y en los registros del Worker en Cloudflare.
+
+**Aviso al equipo.** Cada venta pagada llega por correo a las direcciones de `NOTIFY_EMAILS` en
+`wrangler.jsonc` (ahora `info@camperizatetodoen1.com`; varias separadas por comas). Se cambian en ese archivo, no en
+el panel de Cloudflare, porque cada despliegue reescribe las variables. Es el último paso: si el envío falla, el
+pedido y la factura del cliente ya están hechos y Stripe reintenta solo el aviso.
 
 **Pagos de otras webs.** Solo procesa los pagos cuyos enlaces tienen el metadato `site=kitamenagement.fr`
 (los 33 enlaces de la web francesa). El resto se ignora.

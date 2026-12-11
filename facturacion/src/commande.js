@@ -137,6 +137,40 @@ export function documentHolded(commande, contactId, config, { type }) {
   return doc;
 }
 
+/** Destinataires de l'avis interne (NOTIFY_EMAILS, séparés par des virgules). */
+export function destinatairesAvis(config) {
+  return (config.NOTIFY_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => x.includes("@"));
+}
+
+/** Avis interne de nouvelle vente (en espagnol, pour l'équipe), envoyé via Holded avec le bon de commande en PDF. */
+export function avisInterne(commande, numero) {
+  const lignes = commande.lignes.map((l) => `• ${l.quantite > 1 ? `${l.quantite} × ` : ""}${l.nom}: ${euros(l.totalTTC)}`).join("\n");
+  const entrega = commande.livraison
+    ? `Envío a domicilio: ${adresseTexte(commande.livraisonAdresse)}`
+    : `Recogida: ${RITIRO[commande.ritiro] || "showroom de Nîmes"}`;
+  const subject = [`Nueva venta web ${commande.site}`, euros(commande.totalTTC), commande.vehicule, commande.nom]
+    .filter(Boolean).join(" · ");
+  const message = [
+    `Nueva venta pagada en ${commande.site}.`,
+    "",
+    `Cliente: ${commande.nom}`,
+    `E-mail: ${commande.email}`,
+    commande.telephone ? `Teléfono: ${commande.telephone}` : "Teléfono: no indicado",
+    `Vehículo: ${commande.vehicule || "no indicado"}`,
+    commande.modeleSite ? `Modelo elegido en la web: ${commande.modeleSite}` : "",
+    "",
+    lignes,
+    `Total pagado: ${euros(commande.totalTTC)} (IVA incl.)`,
+    entrega,
+    "",
+    `Pedido Holded: ${numero || "ver pedidos de venta"} (PDF adjunto). Factura creada en Holded.`,
+    `Pago Stripe: ${commande.paymentIntentId || commande.sessionId}`,
+    "",
+    "Al cliente ya le ha llegado la confirmación automática. Siguiente paso: contactarle para confirmar medidas y fecha de fabricación y entrega.",
+  ].filter((l, i, t) => l !== "" || t[i - 1] !== "").join("\n");
+  return { subject, message };
+}
+
 /** E-mail de confirmation de commande (texte), envoyé via Holded avec le bon de commande en PDF. */
 export function emailCommande(commande, numero) {
   if (commande.langue === "it") return emailCommandeIT(commande, numero);
