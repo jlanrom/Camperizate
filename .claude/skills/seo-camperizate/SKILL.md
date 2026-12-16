@@ -60,6 +60,11 @@ Foco del esfuerzo: **Francia 60 %** (que suba mucho) · **madre/España 25 %** (
 - Las acciones se miden a los 14 días (lectura temprana) y a los 28 (veredicto), descontando la tendencia de la propia web (diferencia en diferencias).
 - Si todas las fichas suben a la vez, no atribuyas la subida a una sola acción.
 
+**Programar el trabajo del ejecutor**: el ejecutor no decide, así que la conversación de análisis le deja el trabajo en `config/calendario` (`tareas`: fecha, quien, accion, tarea; `reglas`).
+- Escribe el material **después de leer la página publicada** e incluye su estado actual (título, meta, todos los H1 y H2, y los datos de producto que salen: precios, tiempos, materiales).
+- No programes dos cambios en la misma página o con la misma keyword en menos de una semana. Si van juntos, se miden como un bloque (campo `medir` de la acción).
+- Lee y responde las ideas `w…` del ejecutor (campos `estado` y `respuesta_planificador`).
+
 **Repo** `jlanrom/Camperizate`
 - La rama de producción es `kitamenagement`: Cloudflare despliega `public/` (FR) y `public-it/` (IT).
 - Regenera con `python3 tools/build.py`. No edites a mano las páginas generadas.
@@ -70,8 +75,8 @@ Foco del esfuerzo: **Francia 60 %** (que suba mucho) · **madre/España 25 %** (
 ## 4. Conversación de EJECUCIÓN en Webnode (una tarea al día)
 
 1. **Acceso**: Pepe inicia sesión él mismo en Webnode, en el navegador que usa Claude (Claude in Chrome o el navegador del escritorio). **No pidas ni aceptes contraseñas en el chat.**
-2. **Elige la tarea del día**: lee `acciones` y quédate con las que tienen `estado` pendiente o siguiente, `sitio` madre o malaga y un `material` listo. Orden: prioridad (crítica > alta > media), luego ICE. Haz **una** acción al día, o un paso de una acción grande. No hagas nunca más de 3 cambios de SEO en el mismo día, para poder medir.
-3. **Antes de tocar nada**, anota en `mediciones` el estado actual: título, meta y H1 tal como están publicados.
+2. **Elige la tarea del día en `config/calendario`** (colección `config`, documento `calendario`): la tarea con la fecha de hoy y `quien` = ejecutor o, si hay alguna atrasada, la más antigua. Si hoy no hay ninguna, no hagas nada y díselo a Pepe. Solo si el calendario está vacío, elige de `acciones` (pendiente o siguiente, sitio madre o malaga, con material listo; primero la prioridad, luego ICE). Una acción al día como máximo. Al terminar, marca la tarea del calendario con `hecha: true` y la fecha (lee antes y usa `if_version`).
+3. **Antes de tocar nada**, anota en `mediciones` el estado actual: título, meta y todos los H1 y H2 tal como están publicados. **Compara el material con la página publicada.** Si algo no cuadra (precio, tiempo de montaje, material, número de H1), pregúntale a Pepe y anota la respuesta. Las propuestas para el planificador van a la colección `ideas`, con el id `w<fecha>-n`.
 4. **Aplica el cambio exactamente como dice el `material`.** Si el texto no cabe o algo no cuadra (precio, modelo, dato técnico), para y pregúntale a Pepe. No inventes.
 5. **Publica** en Webnode y **comprueba en la web publicada**, abriendo la URL sin la sesión de editor (o con view-source), que el título, la meta, el H1 o el texto han cambiado.
 6. **Registra**:
