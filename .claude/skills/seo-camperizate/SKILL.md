@@ -5,7 +5,7 @@ description: Plan SEO de Camperízate (camperizatetodoen1.com, kitamenagement.fr
 
 # Plan SEO de Camperízate
 
-Pepe (socio de Bolo en Camperízate) lleva cuatro webs. Este plan se sigue en **dos tipos de conversación**:
+Pepe (socio de Bolo en Camperízate) lleva cuatro webs. camperizacionmalaga.com (Lifes Campers) es una web propia, no de Webnode: los cambios se piden al equipo web por el calendario (`quien` = equipo web Málaga). Este plan se sigue en **dos tipos de conversación**:
 
 | Conversación | Qué hace | Qué NO hace |
 |---|---|---|
@@ -22,6 +22,7 @@ Léelo y escríbelo con la herramienta `ArtifactData` (`url` = el enlace de arri
 
 - `objetivos` (o1…o10): métrica, base, hitos con fecha, `actual`, `estado`, `nota`.
 - `acciones` (a01…): `sitio` (madre | fr | it | malaga | todas), `prioridad` (crítica, alta, media, baja), `estado` (pendiente, siguiente, en espera, hecha, descartada), `titulo`, `porque`, `pasos`, **`material`** (texto listo para pegar), `metrica`, `base`, `objetivo`, `mediciones` (lista de {fecha, texto}), `fecha_hecha`, `resultado` (sin medir, midiendo, funciona, parcial, neutral, empeora).
+- `geo` (medición mensual de las IA, un documento por mes y web).
 - `kpis` (un documento por semana, con el lunes como id): pais_fr, pais_es, pais_it (clics, impresiones, % frente a 2025), fr (.fr), malaga.
 - `informes` (una revisión por documento), `cambios` (registro de todo lo que se toca), `ideas`, `sitios` (personalidad de cada web), `config/estrategia` (agentes, foco, aprendizajes, plan off-page).
 
@@ -41,6 +42,12 @@ Reglas de escritura: lee antes de escribir y pasa siempre `if_version`. Si hay c
 | o8 | Francia | Keywords top 10 | 130 | 200 (31/1/27) · 300 (30/4/27) · 400 (31/7/27) |
 | o9 | España | Clics país España frente a 2025 | −39 % | −30 % (30/11) · −15 % (28/2/27) · 0 % (31/5/27) |
 | o10 | Italia | Clics país Italia frente a 2025 | −5 % | nunca peor que −10 % · +5 % (30/4/27) |
+| o11 | Málaga | GEO: preguntas (de 8) en las que las IA citan a Lifes Campers | 0 | 2 (31/3/27) · 4 (30/6/27) |
+| o12 | Málaga | Posición media de «camperizacion malaga», «camperizaciones malaga» y «lifes campers malaga» | 61 | 30 (31/1/27) · 10 (31/3/27) |
+| o13 | Madre (ES) | GEO: preguntas (de 8, en español) en las que las IA citan a Camperízate | 0 | 2 (31/3/27) · 4 (30/6/27) |
+| o14 | .fr | GEO: preguntas (de 8, en francés) en las que las IA citan kitamenagement.fr | 0 | 2 (31/3/27) · 4 (30/6/27) |
+
+**GEO (que nos citen las IA)**: el día 1 de cada mes, el ejecutor hace las 8 preguntas de cada web (Málaga en la acción a36; ES en o13; FR en o14) en ChatGPT con búsqueda, Perplexity, Gemini y el Modo IA de Google. Guarda el resultado en la colección `geo` (documentos `AAAA-MM-malaga`, `AAAA-MM-es`, `AAAA-MM-fr`), con si aparecemos, en qué puesto y qué fuentes citan. Las fuentes que citan a los competidores dicen dónde hay que salir: prensa, comparativas y directorios.
 
 Foco del esfuerzo: **Francia 60 %** (que suba mucho) · **madre/España 25 %** (frenar la caída y mejorar un poco) · **Málaga 10 %** · **Italia 5 %** (que no empeore hasta la migración).
 
