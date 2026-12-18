@@ -24,6 +24,8 @@ Las pistas son manchas en el techo, olor a humedad o gotas junto al marco despu�
 
 Una batería auxiliar que no aguanta la noche no siempre está gastada. Muchas veces falla la carga desde el alternador, hay una conexión floja o un cable se queda corto para la corriente que lleva y se calienta. Con 12 V no conviene improvisar, porque un cable que se calienta puede llegar a quemarse.
 
+Y si lo que quieres es mejorarla, cambiando las baterías a litio, poniendo más potencia, otro booster o placas solares nuevas, mira nuestro servicio de [instalación eléctrica para campers](/instalacion-electrica-camper/).
+
 ### [Agua, ducha y baño](/fuga-agua-camper/)
 
 Con las vibraciones del camino, los racores y las conexiones se aflojan. Si la bomba se pone en marcha sola sin abrir ningún grifo, hay una fuga en algún punto del circuito. Lo peor de estas fugas es que suelen estar dentro de un mueble, donde nadie las ve hasta que la madera se hincha.

@@ -215,6 +215,8 @@ UI = {
         "cta_btn": "Escríbenos por WhatsApp",
         "switch_label": "English", "switch_short": "EN",
         "van_prefix": "/furgonetas/",
+        "foot_services": [("/instalacion-electrica-camper/", "Instalación eléctrica camper"),
+                          ("/reparacion-camper-andalucia/", "Reparación camper en Andalucía")],
     },
 }
 
@@ -303,6 +305,7 @@ def layout(path, title, desc, body, schema=None, active=None, og_img=None):
       <div>
         <p style="font-family:var(--serif);font-size:1.5rem;color:#fff;margin:0 0 8px">Lifes Campers</p>
         <p>{esc(u["foot_tag"])}</p>
+        {"".join(f'<p style="margin:6px 0"><a href="{h}">{esc(t)}</a></p>' for h, t in u.get("foot_services", []))}
       </div>
       <div>
         <h4>{u["foot_contact"]}</h4>
@@ -1022,6 +1025,7 @@ def main():
     import content_en
     content_en.register(sys.modules[__name__])  # textos de la versión inglesa, ALT en inglés y equivalencias de rutas
     import content_opciones
+    import content_electricidad
     content_opciones.register(sys.modules[__name__], content_en.ALT_EN)  # página de opciones y acabados (es/en)
     # Conserva las imágenes ya generadas (img/) para no recomprimirlas en cada build.
     if os.path.isdir(OUT):
@@ -1046,6 +1050,7 @@ def main():
         "/camperizacion-integral/": page_integral(),
         "/furgonetas/": page_furgonetas(),
         "/opciones-y-acabados/": content_opciones.page(sys.modules[__name__], "es"),
+        "/instalacion-electrica-camper/": content_electricidad.page(sys.modules[__name__], {f'/{p["slug"]}/' for p in posts}),
         "/trabajos/": page_trabajos(),
         "/contacto/": page_contacto(),
         "/aviso-legal/": page_legal("/aviso-legal/", "Aviso legal | Lifes Campers", "Aviso legal", AVISO),
@@ -1082,7 +1087,7 @@ def main():
         write(path, content)
     write("/404.html", page_404())
 
-    prio = {"/": "1.0", "/camperizacion-integral/": "0.9", "/furgonetas/": "0.8", "/trabajos/": "0.8", "/opciones-y-acabados/": "0.8", "/contacto/": "0.7", "/blog/": "0.7",
+    prio = {"/": "1.0", "/camperizacion-integral/": "0.9", "/furgonetas/": "0.8", "/trabajos/": "0.8", "/opciones-y-acabados/": "0.8", "/instalacion-electrica-camper/": "0.8", "/contacto/": "0.7", "/blog/": "0.7",
             "/en/": "0.9", "/en/full-campervan-conversion/": "0.8", "/en/vans/": "0.7", "/en/our-work/": "0.7", "/en/options-and-finishes/": "0.7", "/en/contact/": "0.6"}
     # Solo los artículos llevan fecha: así el sitemap no cambia cada día y el build programado
     # solo genera un commit cuando de verdad se publica algo.
