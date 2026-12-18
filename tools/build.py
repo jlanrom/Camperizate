@@ -919,6 +919,26 @@ def catalogue():
       <p class="help">{e(SOUS_TITRES[groupe])}</p>
       <ul class="model-links">{liste_modeles(groupe)}</ul>
     </div>""")
+    bloc_it = ""
+    if CFG.CODE == "it":  # a11 (18/12/2026) : texte écrit directement en italien, absent du site français
+        bloc_it = f"""
+<!-- i18n:off --><section aria-labelledby="h-senza-omologazione">
+  <div class="wrap two">
+    <div class="sec-head"><span class="kicker">Da sapere</span><h2 id="h-senza-omologazione">Camperizzare un furgone senza omologazione</h2></div>
+    <div>
+      <p>Ogni kit è fatto su misura per un modello preciso: si appoggia nel bagagliaio senza forare la carrozzeria e si toglie quando vuoi. Non modifica il veicolo, quindi non serve omologazione.</p>
+      <h3>Cosa comprende</h3>
+      <p>Letto da 187 cm (fino a 220 cm sui veicoli lunghi), cassetto cucina estraibile, vani contenitori con spazio per il frigo (15 L sul multispazio, fino a 35 L sul van) e tavolo. Si monta in 5 minuti.</p>
+      <h3>Tre finiture</h3>
+      <p>Prezzi IVA inclusa del kit per multispazio: fenolico pino da {prix("mini", "pin", False)} € ({prix("mini", "pin", True)} € con materasso), fenolico antiscivolo nero da {prix("mini", "carrossier", False)} € ({prix("mini", "carrossier", True)} € con materasso), il più venduto, e HPL di pioppo bianco o antracite da {prix("mini", "hpl", False)} € ({prix("mini", "hpl", True)} € con materasso).</p>
+      <h3>Domande frequenti</h3>
+      <p><b>Serve l'omologazione?</b> No: il kit non si fissa alla carrozzeria e non modifica il veicolo.</p>
+      <p><b>Si tengono i 5 posti?</b> Sì, sul multispazio: con il kit chiuso nel bagagliaio i 5 posti restano utilizzabili.</p>
+      <p><b>Quanto costa la spedizione?</b> Da {CATEGORIES["mini"]["livraison"]} € in Italia, consegnato montato. Il ritiro a La Garriga o Nîmes è gratuito.</p>
+      <p class="help"><a href="/boutique/">Configura il tuo kit</a> · <a href="/matelas-camper/">Materasso su misura</a></p>
+    </div>
+  </div>
+</section><!-- i18n:on -->"""
     ld = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": m["nom"], "url": f"{SITE}/kit-amenagement/{m['slug']}/"}
         for i, m in enumerate(FICHES)]}
@@ -931,7 +951,7 @@ def catalogue():
     <h1 id="h1">Le kit d'aménagement de votre véhicule</h1>
     <p class="lead">Chaque kit est fabriqué pour un modèle précis. Choisissez le vôtre pour voir le kit, les prix et les mesures.</p>
   </div>
-</section>
+</section>{bloc_it}
 <section class="kits" aria-label="Modèles compatibles">
   <div class="wrap">{''.join(blocs)}
     <p class="help" style="margin-top:28px">Modèle absent ? <a href="{TALLY}" target="_blank" rel="noopener">Écrivez-nous</a> : nous avons sûrement déjà un kit pour lui.</p>{f'''
