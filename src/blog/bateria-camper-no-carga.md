@@ -51,6 +51,8 @@ Si tu camper la hizo otro taller o la hiciste tú, necesitamos verla antes de pr
 
 Normalmente sí. El litio necesita un perfil de carga distinto y puede pedir mucha corriente al alternador, por lo que lo habitual es instalar un cargador DC-DC y revisar el regulador solar y la sección de los cables.
 
+Te lo explicamos en nuestra página de [instalación eléctrica para campers](/instalacion-electrica-camper/), donde cambiamos baterías a litio, boosters, inversores y placas solares.
+
 ### ¿Por qué se apaga la nevera cuando enciendo otros aparatos?
 
 Suele ser caída de tensión: algún cable es demasiado fino o una conexión está floja, y al subir el consumo la tensión baja tanto que la nevera se protege apagándose.
