@@ -1485,7 +1485,7 @@ def maj_landing():
     </div>
     <div class="all-models-grid">{cols}
     </div>
-    <p class="help"><a href="/kit-amenagement/">Voir tous les kits par modèle</a> · <a href="/guide-kit-meubles-camper/">Le guide du kit camper</a></p>
+    <p class="help"><a href="/kit-amenagement/">Voir tous les kits par modèle</a> · <a href="/guide-kit-meubles-camper/">Le guide du kit camper</a><!-- fr:debut --> · <a href="{COMPARATIF}">Kit, malle ou aménagement fixe : le comparatif</a><!-- fr:fin --></p>
   </div>
 </section>
 <style>
@@ -1766,7 +1766,8 @@ def build_it():
     if sortie.exists():
         shutil.rmtree(sortie)
     contenus = pages()
-    contenus["index.html"] = landing_avis((PUBLIC / "index.html").read_text(encoding="utf-8"))
+    accueil = re.sub(r"<!-- fr:debut -->.*?<!-- fr:fin -->", "", (PUBLIC / "index.html").read_text(encoding="utf-8"), flags=re.S)
+    contenus["index.html"] = landing_avis(accueil)  # liens propres à la France (comparatif) retirés
     for chemin, contenu in contenus.items():
         ecrire(loc.chemin_fichier(chemin), loc.page(contenu, xml=chemin.endswith((".xml", ".txt"))), sortie)
     # Fichiers communs copiés tels quels
