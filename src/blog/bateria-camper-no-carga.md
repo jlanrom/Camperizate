@@ -59,4 +59,4 @@ Suele ser caída de tensión: algún cable es demasiado fino o una conexión est
 
 ---
 
-¿La batería no aguanta o algo de la instalación falla? [Cuéntanos qué le pasa](https://camperizacionmalaga.com/contacto/) o escríbenos por WhatsApp al 637 37 22 96.
+¿La batería no aguanta o algo de la instalación falla? [Cuéntanos qué le pasa](https://camperizacionmalaga.com/contacto/) o escríbenos por WhatsApp al 637 31 32 52.

@@ -19,8 +19,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("SALIDA") or os.path.join(os.path.dirname(ROOT), "web")
 SITE = "https://camperizacionmalaga.com"
 BRAND = "Lifes Campers"
-TEL1, TEL2 = "637 37 22 96", "637 31 32 52"
-WA_NUM = "34637372296"
+# Teléfono general (llamadas y WhatsApp) y el de instalación eléctrica (baterías, booster, inversor, placas).
+TEL, TEL_HREF, WA_NUM = "665 31 92 87", "+34665319287", "34665319287"
+TEL_ELEC, TEL_ELEC_HREF, WA_ELEC = "637 31 32 52", "+34637313252", "34637313252"
 EMAIL = "info@lifescampers.com"
 ADDRESS = "Carril de la Serrería, 7 · 29004 San Julián, Málaga"
 INSTAGRAM = "https://www.instagram.com/malagalifescampers/"
@@ -40,9 +41,9 @@ LEGAL_UPDATED = "2026-10-09"  # cambia esta fecha cuando modifiques los textos l
 esc = html.escape
 
 
-def wa(text=None):
+def wa(text=None, num=None):
     from urllib.parse import quote
-    return f"https://wa.me/{WA_NUM}?text={quote(text or UI[LANG]['wa_msg'])}"
+    return f"https://wa.me/{num or WA_NUM}?text={quote(text or UI[LANG]['wa_msg'])}"
 
 
 # --------------------------------------------------------------------------- fotos
@@ -228,7 +229,7 @@ BUSINESS = {
     "url": SITE + "/",
     "logo": SITE + "/img/logo-lifes-campers.png",
     "image": SITE + "/img/og-lifes-campers.jpg",
-    "telephone": "+34 637 37 22 96",
+    "telephone": "+34 665 31 92 87",
     "email": EMAIL,
     "priceRange": "€€€",
     "address": {"@type": "PostalAddress", "streetAddress": "Carril de la Serrería, 7", "addressLocality": "Málaga",
@@ -310,8 +311,7 @@ def layout(path, title, desc, body, schema=None, active=None, og_img=None):
       <div>
         <h4>{u["foot_contact"]}</h4>
         <ul>
-          <li><a href="tel:+34637372296">{TEL1}</a></li>
-          <li><a href="tel:+34637313252">{TEL2}</a></li>
+          <li><a href="tel:{TEL_HREF}">{TEL}</a></li>
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
           <li><a href="{MAPS}" target="_blank" rel="noopener">{esc(ADDRESS)}</a></li>
         </ul>
@@ -356,11 +356,11 @@ def faq_block(faqs):
     return f'<div class="faq">{h}</div>', sc
 
 
-def cta(title=None, text=None):
+def cta(title=None, text=None, num=None):
     u = UI[LANG]
     return f"""<section class="section"><div class="wrap"><div class="cta">
 <div><h2>{esc(title or u["cta_title"])}</h2><p>{esc(text or u["cta_text"])}</p></div>
-<a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{WA_SVG}{u["cta_btn"]}</a>
+<a class="btn btn-wa" href="{wa(None, num)}" target="_blank" rel="noopener">{WA_SVG}{u["cta_btn"]}</a>
 </div></div></section>"""
 
 
@@ -693,11 +693,11 @@ def page_contacto():
   <div class="contact">
     <div>
       <div class="actions" style="margin-top:0">
-        <a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{WA_SVG}WhatsApp {TEL1}</a>
-        <a class="btn btn-wa" href="https://wa.me/34637313252" target="_blank" rel="noopener">{WA_SVG}WhatsApp {TEL2}</a>
+        <a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{WA_SVG}WhatsApp {TEL}</a>
       </div>
       <dl>
-        <dt>Teléfonos</dt><dd><a href="tel:+34637372296">{TEL1}</a> · <a href="tel:+34637313252">{TEL2}</a></dd>
+        <dt>Teléfono</dt><dd><a href="tel:{TEL_HREF}">{TEL}</a></dd>
+        <dt>Instalación eléctrica y baterías</dt><dd><a href="tel:{TEL_ELEC_HREF}">{TEL_ELEC}</a> · <a href="{wa("Hola, quiero mejorar la instalación eléctrica de mi camper.", WA_ELEC)}" target="_blank" rel="noopener">WhatsApp</a></dd>
         <dt>Atención telefónica</dt><dd>Lunes a viernes, de 8:00 a 14:00</dd>
         <dt>Email</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd>
         <dt>Taller</dt><dd>{esc(ADDRESS)}<br><a href="{MAPS}" target="_blank" rel="noopener">Cómo llegar en Google Maps →</a></dd>
@@ -727,7 +727,7 @@ def page_contacto():
 </div></section>
 """
     return layout("/contacto/", "Contacto | Lifes Campers, camperización en Málaga",
-                  "Contacta con Lifes Campers: WhatsApp 637 37 22 96 · 637 31 32 52. Taller de camperización de furgonetas en San Julián, Málaga.",
+                  "Contacta con Lifes Campers: teléfono y WhatsApp 665 31 92 87. Taller de camperización de furgonetas en San Julián, Málaga.",
                   body, [cr_sc], active="/contacto/")
 
 
@@ -737,7 +737,7 @@ LEGAL_HOLDER = f"""<table class="facts">
 <tr><th>CIF</th><td>B93729606</td></tr>
 <tr><th>Domicilio social</th><td>C/ Pascal, 14 · 29004 Málaga</td></tr>
 <tr><th>Taller</th><td>{esc(ADDRESS)}</td></tr>
-<tr><th>Teléfono</th><td>{TEL1} · {TEL2}</td></tr>
+<tr><th>Teléfono</th><td>{TEL}</td></tr>
 <tr><th>Email</th><td>{EMAIL}</td></tr>
 <tr><th>Sitio web</th><td>camperizacionmalaga.com</td></tr>
 </table>"""

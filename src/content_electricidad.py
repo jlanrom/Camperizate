@@ -70,8 +70,8 @@ def page(b, published=()):
     <p class="kicker">Málaga y toda Andalucía</p>
     <h1>Instalación eléctrica para campers: litio, potencia, booster y placas solares</h1>
     <p class="lead">Cambiamos baterías de AGM o gel a litio, ponemos más potencia, cambiamos el booster y las placas solares de tu camper. También en campers que no hemos hecho nosotros.</p>
-    <div class="actions"><a class="btn btn-wa" href="{b.wa(msg)}" target="_blank" rel="noopener">{b.WA_SVG}Cuéntanos qué tienes</a>
-    <a class="btn btn-line" href="/contacto/">Otras formas de contacto</a></div>
+    <div class="actions"><a class="btn btn-wa" href="{b.wa(msg, b.WA_ELEC)}" target="_blank" rel="noopener">{b.WA_SVG}WhatsApp {b.TEL_ELEC}</a>
+    <a class="btn btn-line" href="tel:{b.TEL_ELEC_HREF}">Llamar al {b.TEL_ELEC}</a></div>
   </div>
   <div class="hero-img">{b.pic("panel-control-tactil-camper", eager=True)}</div>
 </div></section>
@@ -95,7 +95,7 @@ def page(b, published=()):
   <p class="label">Preguntas frecuentes</p><h2>Lo que más nos preguntan</h2>
   {faq_h}
 </div></section>
-{b.cta("¿Quieres más autonomía en tu camper?", "Cuéntanos qué furgoneta tienes, qué lleva montado y cómo viajas. Te respondemos por WhatsApp.")}
+{b.cta("¿Quieres más autonomía en tu camper?", f"Cuéntanos qué furgoneta tienes, qué lleva montado y cómo viajas. Escríbenos por WhatsApp o llámanos al {b.TEL_ELEC}.", b.WA_ELEC)}
 """
     return b.layout(PATH, "Instalación eléctrica camper en Málaga: litio, booster, inversor y placas | Lifes Campers",
                     "Cambio de baterías AGM o gel a litio, más potencia, cambio de booster y placas solares para campers en Málaga y Andalucía. También campers de otros talleres.",

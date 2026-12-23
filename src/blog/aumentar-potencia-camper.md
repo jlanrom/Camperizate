@@ -40,4 +40,4 @@ También, pero consume mucho: necesitas bastante batería y una buena forma de r
 
 ---
 
-¿Quieres más potencia en tu camper? Mira nuestro servicio de [instalación eléctrica para campers](/instalacion-electrica-camper/) o escríbenos por WhatsApp al 637 37 22 96.
+¿Quieres más potencia en tu camper? Mira nuestro servicio de [instalación eléctrica para campers](/instalacion-electrica-camper/) o escríbenos por WhatsApp al 637 31 32 52.

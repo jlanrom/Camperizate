@@ -53,4 +53,4 @@ No. Las baterías de litio que montamos pueden descargarse hasta el 0 % sin estr
 
 ---
 
-¿Quieres que revisemos tu camper antes del invierno? [Escríbenos](/contacto/) o mándanos un WhatsApp al 637 37 22 96 y te damos cita en el taller.
+¿Quieres que revisemos tu camper antes del invierno? [Escríbenos](/contacto/) o mándanos un WhatsApp al 665 31 92 87 y te damos cita en el taller.
