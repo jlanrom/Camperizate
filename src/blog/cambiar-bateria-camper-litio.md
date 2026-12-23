@@ -62,4 +62,4 @@ Las que montamos pueden llegar al 0 % sin estropearse, aunque no conviene dejarl
 
 ---
 
-¿Quieres pasar tu camper a litio? Mira nuestro servicio de [instalación eléctrica para campers](/instalacion-electrica-camper/) o escríbenos por WhatsApp al 637 37 22 96.
+¿Quieres pasar tu camper a litio? Mira nuestro servicio de [instalación eléctrica para campers](/instalacion-electrica-camper/) o escríbenos por WhatsApp al 637 31 32 52.

@@ -78,4 +78,4 @@ Unos tres meses desde la reserva hasta la entrega. En cada reserva te confirmamo
 
 ---
 
-Si ya tienes una Ducato o estás pensando en comprarla, [cuéntanos qué quieres hacer](https://camperizacionmalaga.com/contacto/) o escríbenos por WhatsApp al 637 37 22 96. Te preparamos el presupuesto en el taller de Málaga, también si vienes de otra provincia andaluza.
+Si ya tienes una Ducato o estás pensando en comprarla, [cuéntanos qué quieres hacer](https://camperizacionmalaga.com/contacto/) o escríbenos por WhatsApp al 665 31 92 87. Te preparamos el presupuesto en el taller de Málaga, también si vienes de otra provincia andaluza.

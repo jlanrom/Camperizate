@@ -761,11 +761,11 @@ def page_contact(b):
   <div class="contact">
     <div>
       <div class="actions" style="margin-top:0">
-        <a class="btn btn-wa" href="{b.wa()}" target="_blank" rel="noopener">{b.WA_SVG}WhatsApp {b.TEL1}</a>
-        <a class="btn btn-wa" href="https://wa.me/34637313252" target="_blank" rel="noopener">{b.WA_SVG}WhatsApp {b.TEL2}</a>
+        <a class="btn btn-wa" href="{b.wa()}" target="_blank" rel="noopener">{b.WA_SVG}WhatsApp +34 {b.TEL}</a>
       </div>
       <dl>
-        <dt>Phone</dt><dd><a href="tel:+34637372296">+34 {b.TEL1}</a> · <a href="tel:+34637313252">+34 {b.TEL2}</a></dd>
+        <dt>Phone</dt><dd><a href="tel:{b.TEL_HREF}">+34 {b.TEL}</a></dd>
+        <dt>Electrical installations and batteries</dt><dd><a href="tel:{b.TEL_ELEC_HREF}">+34 {b.TEL_ELEC}</a></dd>
         <dt>Phone hours</dt><dd>Monday to Friday, 8:00 to 14:00 (Spanish time)</dd>
         <dt>Email</dt><dd><a href="mailto:{b.EMAIL}">{b.EMAIL}</a></dd>
         <dt>Workshop</dt><dd>{esc(b.ADDRESS)}<br><a href="{b.MAPS}" target="_blank" rel="noopener">Directions in Google Maps →</a></dd>
@@ -795,7 +795,7 @@ def page_contact(b):
 </div></section>
 """
     return b.layout("/en/contact/", "Contact | Lifes Campers, Campervan Conversions in Málaga",
-                    "Contact Lifes Campers: WhatsApp +34 637 37 22 96 · +34 637 31 32 52. Campervan conversion workshop in San Julián, Málaga. We speak English.",
+                    "Contact Lifes Campers: phone and WhatsApp +34 665 31 92 87. Campervan conversion workshop in San Julián, Málaga. We speak English.",
                     body, [cr_sc], active="/en/contact/")
 
 
@@ -806,7 +806,7 @@ def _legal_holder(b):
 <tr><th>Tax ID (CIF)</th><td>B93729606</td></tr>
 <tr><th>Registered office</th><td>C/ Pascal, 14 · 29004 Málaga, Spain</td></tr>
 <tr><th>Workshop</th><td>{esc(b.ADDRESS)}</td></tr>
-<tr><th>Phone</th><td>+34 {b.TEL1} · +34 {b.TEL2}</td></tr>
+<tr><th>Phone</th><td>+34 {b.TEL}</td></tr>
 <tr><th>Email</th><td>{b.EMAIL}</td></tr>
 <tr><th>Website</th><td>camperizacionmalaga.com</td></tr>
 </table>"""

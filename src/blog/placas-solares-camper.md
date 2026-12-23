@@ -43,4 +43,4 @@ Sí, si el regulador admite la nueva potencia y las placas son compatibles. Si n
 
 ---
 
-¿Quieres más sol en tu camper? Mira nuestro servicio de [instalación eléctrica para campers](/instalacion-electrica-camper/) o escríbenos por WhatsApp al 637 37 22 96.
+¿Quieres más sol en tu camper? Mira nuestro servicio de [instalación eléctrica para campers](/instalacion-electrica-camper/) o escríbenos por WhatsApp al 637 31 32 52.
