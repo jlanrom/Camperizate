@@ -1,0 +1,11 @@
+{
+  // Página de espera (fase 0 del plan v2). Independiente de los Workers de Camperízate.
+  "name": "voluntarios-ciencia",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"] },
+  // Crear antes de desplegar, con los datos en la UE:
+  //   npx wrangler d1 create voluntarios --jurisdiction eu
+  // y pegar aquí el database_id que devuelve.
+  "d1_databases": [{ "binding": "DB", "database_name": "voluntarios", "database_id": "PENDIENTE", "migrations_dir": "migrations" }]
+}
