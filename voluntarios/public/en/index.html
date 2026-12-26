@@ -41,7 +41,7 @@ f.addEventListener('submit',async ev=>{
   if(!t.abierto){s.textContent=t.nook;return}
   b.disabled=true;b.textContent=t.enviando;s.textContent='';
   try{
-    const r=await fetch('/api/apuntarse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('email').value,pais:$('pais').value,web:$('web').value,mayor:$('mayor').checked,consiente:$('consiente').checked,idioma:t.idioma})});
+    const r=await fetch('/api/lista-espera',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('email').value,pais:$('pais').value,web:$('web').value,mayor:$('mayor').checked,consiente:$('consiente').checked,idioma:t.idioma})});
     if(!r.ok)throw 0;
     s.textContent=t.ok;f.reset();
   }catch{s.textContent=t.mal}

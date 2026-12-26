@@ -1,40 +1,150 @@
-// node test/test.mjs · prueba el registro con una base SQLite en memoria
+// node test/test.mjs · recorre la plataforma entera contra el Worker, con SQLite en memoria
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, mkdtempSync, cpSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { calcular, muestra, faltas, avisos } from "../public/app/servicio.js";
+import { estudiosBase, sembrarDemo } from "../public/app/semilla.js";
 
-const raiz = new URL("..", import.meta.url);
-const lee = (f) => readFileSync(new URL(f, raiz), "utf8");
+const raiz = fileURLToPath(new URL("..", import.meta.url));
 async function carga(abierto) {
   const dir = mkdtempSync(join(tmpdir(), "vol-"));
+  for (const c of ["src", "public/app"]) cpSync(join(raiz, c), join(dir, c), { recursive: true });
   writeFileSync(join(dir, "package.json"), '{"type":"module"}');
-  writeFileSync(join(dir, "index.js"), lee("src/index.js"));
-  writeFileSync(join(dir, "config.js"), lee("src/config.js").replace(/ABIERTO = \w+/, `ABIERTO = ${abierto}`));
-  return (await import(pathToFileURL(join(dir, "index.js")))).default;
+  const c = join(dir, "src/config.js");
+  writeFileSync(c, readFileSync(c, "utf8").replace(/ABIERTO = \w+/, `ABIERTO = ${abierto}`));
+  return (await import(pathToFileURL(join(dir, "src/index.js")))).default;
 }
-const db = new DatabaseSync(":memory:");
-db.exec(lee("migrations/0001_lista_espera.sql"));
-const env = { DB: { prepare: (q) => ({ bind: (...v) => ({ run: async () => db.prepare(q).run(...v) }) }) } };
-const web = "https://x.test";
-const bien = { email: " Ana@Correo.es ", pais: "ES", idioma: "es", mayor: true, consiente: true, web: "" };
-const envia = (w, d, origin = web) => w.fetch(new Request(web + "/api/apuntarse", { method: "POST", headers: { origin }, body: typeof d === "string" ? d : JSON.stringify(d) }), env).then((r) => r.status);
-const filas = () => db.prepare("SELECT * FROM lista_espera").all();
+const sql = new DatabaseSync(":memory:");
+for (const m of ["0001_lista_espera", "0002_plataforma"]) sql.exec(readFileSync(join(raiz, `migrations/${m}.sql`), "utf8"));
+const DB = {
+  prepare: (q) => { const o = (v) => ({ bind: (...x) => o(x), first: async () => sql.prepare(q).get(...v) ?? null, all: async () => ({ results: sql.prepare(q).all(...v) }), run: async () => ({ meta: { changes: Number(sql.prepare(q).run(...v).changes) } }) }); return o([]); },
+  batch: async (l) => { for (const s of l) await s.run(); },
+};
+const env = { DB, RESEND_API_KEY: "x", REMITENTE: "a@x.test", ADMIN_EMAILS: "medico@x.test" };
+const web = "https://x.test", cerrado = await carga(false), w = await carga(true);
+let ultimo;
+globalThis.fetch = async (_, o) => { ultimo = JSON.parse(o.body); return new Response("{}"); };
+let reloj = Date.UTC(2027, 0, 11, 9); Date.now = () => reloj;
+const DIA = 864e5;
 
-const cerrado = await carga(false), w = await carga(true);
-assert.equal(await envia(cerrado, bien), 503);
-for (const mal of ["no json", "null", { ...bien, email: "ana" }, { ...bien, pais: "XX" }, { ...bien, idioma: "fr" }, { ...bien, mayor: false }, { ...bien, consiente: "true" }]) assert.equal(await envia(w, mal), 400);
-assert.equal(await envia(w, bien, "https://otra.test"), 403);
-assert.equal(await envia(w, { ...bien, web: "spam" }), 200);
-assert.equal(filas().length, 0);
-assert.equal(await envia(w, bien), 200);
-assert.equal(await envia(w, bien), 200);
-assert.equal(filas().length, 1);
-assert.equal(filas()[0].email, "ana@correo.es");
-for (const [l, d] of [["es-ES,es;q=0.9", "/es/"], ["de-DE,es;q=0.5", "/en/"], ["en-GB", "/en/"]]) {
-  const r = await w.fetch(new Request(web + "/", { headers: { "accept-language": l } }), env);
-  assert.equal(r.headers.get("location"), d);
+const pide = async (ruta, d = {}, cookie = "", { origin = web, worker = w } = {}) => {
+  const r = await worker.fetch(new Request(`${web}/api/${ruta}`, { method: "POST", headers: { origin, cookie }, body: JSON.stringify(d) }), env);
+  return { s: r.status, c: r.headers.get("set-cookie")?.split(";")[0], ...(await r.json()) };
+};
+const entra = async (email) => {
+  assert.equal((await pide("codigo", { email })).s, 200);
+  const codigo = /\d{6}/.exec(ultimo.subject)[0];
+  assert.equal((await pide("entrar", { email, codigo: codigo === "000000" ? "111111" : "000000", mayor: true })).error, "codigo");
+  const r = await pide("entrar", { email, codigo, mayor: true });
+  assert.equal(r.s, 200);
+  assert.equal((await pide("entrar", { email, codigo, mayor: true })).error, "codigo"); // de un solo uso
+  return r.c;
+};
+
+// Puertas
+assert.equal((await pide("estudios", {}, "", { worker: cerrado })).s, 503);
+assert.equal((await pide("estudios", {}, "", { origin: "https://otra.test" })).s, 403);
+assert.equal((await pide("constructor")).s, 404);
+assert.equal((await pide("panel")).s, 401);
+assert.equal((await pide("lista-espera", { email: "a@b.es", pais: "ES", idioma: "en", mayor: true, consiente: true })).s, 200);
+
+// Semilla: entra en revisión, nada público hasta que se aprueba
+const medico = await entra("medico@x.test"), autora = await entra("autora@x.test"), otro = await entra("otro@x.test");
+assert.equal((await pide("semilla", {}, autora)).error, "sin-permiso");
+assert.equal((await pide("semilla", {}, medico)).ok, 10);
+assert.equal((await pide("semilla", {}, medico)).ok, 0);
+assert.deepEqual((await pide("estudios")).ok, []);
+assert.ok(!JSON.stringify((await pide("cola", {}, medico)).ok).includes("ejemplo"));
+for (const e of estudiosBase()) assert.deepEqual(faltas(e), [], e.id);
+
+// Crear, enviar, rechazar, corregir y aprobar
+const e0 = { ...estudiosBase().find((e) => e.id === "sin-redes"), plazas: 14, alFinal: ["Cuestionario"], medidas: [{ nombre: "Ánimo", tipo: "escala", min: 1, max: 10, cuando: "diario", principal: true }, { nombre: "Peso", tipo: "numero", min: 30, max: 200, cuando: "extremos" }], ejemplo: 999, estado: "abierto", autor: "x" };
+assert.equal((await pide("guardarEstudio", { estudio: { ...e0, titulo: "" }, enviar: true, declaro: true }, autora)).error, "incompleto");
+const { ok: { id } } = await pide("guardarEstudio", { estudio: e0, enviar: true, declaro: true }, autora);
+assert.equal((await pide("estudio", { id }, otro)).error, "no-existe");
+assert.equal((await pide("revisar", { id, aprobar: true }, autora)).error, "sin-permiso");
+assert.equal((await pide("revisar", { id, aprobar: false }, medico)).error, "nota");
+assert.equal((await pide("revisar", { id, aprobar: false, nota: "Falta concretar la pauta" }, medico)).s, 200);
+assert.equal((await pide("guardarEstudio", { id, estudio: e0, enviar: true, declaro: true }, otro)).error, "no-existe");
+assert.equal((await pide("guardarEstudio", { id, estudio: e0, enviar: true, declaro: true }, autora)).s, 200);
+assert.equal((await pide("revisar", { id, aprobar: true }, medico)).s, 200);
+const lista = (await pide("estudios")).ok;
+assert.deepEqual([lista.length, lista[0].inscritos, "autor" in lista[0]], [1, 0, false]); // sin participantes inventados
+assert.equal((await pide("guardarEstudio", { id, estudio: e0 }, autora)).error, "no-editable");
+
+// Participar
+const si = e0.antes.map((r) => r.debe), datos = { id, edad: 30, respuestas: si, consiento: true, zona: "Europe/Madrid" };
+assert.deepEqual((await pide("apuntarse", { ...datos, edad: 17 }, otro)).error, "no-cumple");
+assert.equal((await pide("apuntarse", { ...datos, respuestas: si.map((x) => !x) }, otro)).detalle.length, si.length);
+assert.equal((await pide("apuntarse", { ...datos, consiento: "true" }, otro)).error, "consentimiento");
+assert.equal((await pide("apuntarse", datos, autora)).error, "es-tuyo");
+const gente = [];
+for (let i = 0; i < 14; i++) { const c = await entra(`p${i}@x.test`); assert.equal((await pide("apuntarse", datos, c)).s, 200); gente.push(c); }
+assert.equal((await pide("apuntarse", datos, gente[0])).error, "completo");
+assert.equal((await pide("apuntarse", datos, otro)).error, "completo");
+assert.equal((await pide("panel", {}, gente[0])).ok[0].parte.grupo, null); // oculto en los días de partida
+
+const manda = (c, dia, animo, extra = {}) => pide("registrar", { id, dia, valores: { m0: animo, m1: 70 }, cumple: [true], ...extra }, c);
+assert.equal((await manda(gente[0], 1, 5)).error, "fuera-de-plazo");
+assert.equal((await manda(gente[0], 0, 11)).error, "valor");
+assert.equal((await manda(gente[0], 0, "")).error, "valor");
+assert.equal((await manda(otro, 0, 5)).error, "cerrado");
+const inicio = reloj, grupos = [];
+for (let dia = 0; dia < 9; dia++) {
+  reloj = inicio + dia * DIA;
+  for (const [i, c] of gente.entries()) {
+    if (dia === 2) grupos[i] = (await pide("panel", {}, c)).ok[0].parte.grupo;
+    if (dia === 0) assert.equal((await manda(c, "inicio")).s, 200);
+    const r = await manda(c, dia, dia < 2 ? 5 : grupos[i] === 0 ? 7 + (i % 3) : 5 + (i % 2));
+    assert.equal(r.s, 200, JSON.stringify(r));
+  }
 }
-console.log("Todo correcto");
+assert.equal(grupos.filter((g) => g === 0).length, 7);
+assert.equal((await manda(gente[0], "final")).error, "fuera-de-plazo");
+reloj = inicio + 9 * DIA;
+assert.equal((await manda(gente[0], "final")).s, 200);
+
+// Privacidad: la autora ve códigos, nunca correos ni identificadores
+assert.equal((await pide("datosEstudio", { id }, otro)).error, "no-existe");
+const vista = JSON.stringify((await pide("datosEstudio", { id }, autora)).ok);
+assert.ok(vista.includes("P-") && !vista.includes("x.test") && !vista.includes("usuario") && !vista.includes("persona\""));
+for (const f of sql.prepare("SELECT usuario, datos FROM docs WHERE tipo = 'registro'").all()) assert.ok(!f.usuario && !f.datos.includes("usuario"));
+
+// Retirarse borra los registros; borrar la cuenta, todo
+const cuantos = (t) => sql.prepare("SELECT COUNT(*) n FROM docs WHERE tipo = ?").get(t).n, antes = cuantos("registro");
+await pide("salir", { id }, gente[13]);
+assert.equal(cuantos("registro"), antes - 10);
+await pide("borrarCuenta", {}, gente[12]);
+assert.equal(cuantos("participacion"), 12);
+assert.equal((await pide("yo", {}, gente[12])).ok, null);
+
+// Predicciones e ideas
+assert.equal((await pide("estudio", { id }, otro)).ok.votos, null);
+await pide("predecir", { id, opcion: 0 }, otro); await pide("predecir", { id, opcion: 2 }, otro);
+assert.deepEqual((await pide("estudio", { id }, otro)).ok.votos, [0, 0, 1]);
+await pide("proponer", { texto: "¿Cenar pronto ayuda a dormir?" }, otro);
+const [idea] = (await pide("ideas", {}, otro)).ok;
+assert.deepEqual([idea.votos, idea.votada, "usuario" in idea], [1, true, false]);
+
+// Cierre y resultado
+assert.equal((await pide("cerrar", { id }, otro)).error, "no-existe");
+assert.equal((await pide("cerrar", { id }, autora)).s, 200);
+const { resultado: r } = (await pide("estudio", { id })).ok;
+assert.ok(r.suficiente && r.claro && r.dif > 1.5 && r.bajo < r.dif && r.dif < r.alto && r.empezaron === 12);
+
+// Estadística contra valores conocidos: Welch con A = 1..6 y B = 3..8 → dif -2, error 1,0801, t(10) 2,2281
+const eT = { grupos: [{}, {}], basal: 0, duracion: 1, medidas: [{ id: "m0", principal: true, cuando: "diario", nombre: "x" }] };
+const pers = [1, 2, 3, 4, 5, 6].flatMap((x) => [[0, x], [1, x + 2]]).map(([grupo, x]) => ({ grupo, regs: [{ dia: 0, valores: { m0: x } }] }));
+const k = calcular(eT, pers);
+assert.ok(Math.abs(k.dif + 2) < 1e-9 && Math.abs(k.alto - k.dif - 2.2281 * 1.0801) < 0.003 && !k.claro);
+assert.equal(calcular(eT, pers.slice(0, 8)).suficiente, false);
+assert.equal(muestra(1, 2), 64);
+assert.ok(avisos({ ...e0, titulo: "Tomar melatonina" }).some((a) => a.includes("suplementos")));
+
+// Los estudios de la demostración declaran su resultado como simulado
+const docs = {}; await sembrarDemo({ put: async (t, i, d) => { (docs[t] ??= {})[i] = d; } }, "yo", reloj);
+assert.ok(docs.estudio["cafe-90"].resultado.simulado && docs.estudio["cafe-90"].resultado.suficiente);
+console.log("Todo correcto · resultado simulado del café:", JSON.stringify(docs.estudio["cafe-90"].resultado));

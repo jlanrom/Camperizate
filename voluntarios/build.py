@@ -1,4 +1,4 @@
-"""Genera la página de espera (es y en) y src/config.js. Uso: python3 build.py"""
+"""Genera la plataforma (es), la página de espera en inglés (en) y src/config.js. Uso: python3 build.py"""
 import json
 from html import escape as e
 from pathlib import Path
@@ -8,8 +8,9 @@ OUT = RAIZ / "public"
 
 NOMBRE = "Lo probamos"  # Provisional: falta elegir el nombre internacional.
 
-# Responsable de los datos. El registro se abre solo cuando los tres campos están rellenos;
-# hasta entonces la web avisa, no envía nada y pide a los buscadores que no la indexen.
+# Responsable de los datos. Con los tres campos rellenos la web pasa a ser el servicio real.
+# Hasta entonces es una demostración: ejemplos marcados como tales, todo queda en el navegador
+# de quien la mira, no se envía nada y los buscadores no la indexan.
 RESPONSABLE = dict(nombre="", direccion="", email="")
 VERSION_CONSENTIMIENTO = "2026-12-25"  # Cambiar si cambia el texto de la casilla o de «Tus datos».
 ABIERTO = all(RESPONSABLE.values())
@@ -20,35 +21,6 @@ PAISES = [("ES", "España", "Spain"), ("DE", "Alemania", "Germany"), ("BE", "Bé
 TOPS = "https://hra.nhs.uk/about-us/committees-and-services/the-over-volunteering-prevention-system"
 
 T = {
-"es": dict(
-    otro="English", desc="Página de espera para personas que quieren participar en estudios científicos. Explica cómo funcionará el servicio y permite dejar un correo para recibir el aviso de apertura.",
-    h1="Encuentra estudios científicos en los que puedas participar",
-    intro="Estamos preparando un único perfil para ver los estudios que encajan contigo. Empezaremos por España. Deja tu correo y te avisaremos cuando abra.",
-    form="Avísame cuando abra", email="Correo electrónico", pais="País donde vives", elige="Elige un país",
-    mayor="Tengo 18 años o más.", consiente="Acepto que guardéis mi correo y mi país para avisarme de la apertura.", ver="Qué hacemos con tus datos",
-    boton="Apuntarme", cerrado="El registro todavía no está abierto. Puedes ver el formulario, pero no guardará nada.",
-    ok="Ya estás en la lista. Te escribiremos cuando abramos.", nook="El registro todavía no está abierto. No hemos guardado tu correo.",
-    mal="No hemos podido guardar tu correo. Inténtalo de nuevo en unos minutos.", enviando="Guardando…",
-    como="Cómo funcionará",
-    pasos=[("Rellenas tu perfil", "Unas preguntas sobre ti, tu salud y tu disponibilidad. Tardarás menos de cinco minutos."),
-           ("Ves dónde encajas", "Te explicaremos los requisitos de cada estudio con palabras sencillas."),
-           ("Decides si te interesa", "Si quieres participar, enviaremos tus datos a ese centro y te llamará para una visita de selección.")],
-    seg="Tu seguridad va antes que cualquier estudio",
-    reglas=[("El centro decide quién entra", "Nosotros informamos y te ponemos en contacto. La selección médica la hace siempre el equipo del estudio."),
-            ("Cada estudio tiene que estar aprobado", "En España, un ensayo con medicamentos necesita el visto bueno de un comité de ética y la autorización de la agencia de medicamentos."),
-            ("Das permiso cada vez", "Ningún centro recibirá tus datos sin tu consentimiento para ese estudio."),
-            ("Hay que descansar entre estudios", f'Dos ensayos muy seguidos pueden mezclar medicamentos o <a href="{TOPS}">causar anemia por las extracciones de sangre</a>. Si es pronto para volver, te avisaremos y no enviaremos tu solicitud.')],
-    puertas="Dos maneras de participar",
-    p1=("Primero, estudios oficiales", "Los organizan hospitales y centros de investigación. Muchos buscan a personas sanas, porque la mayoría de los medicamentos se prueban primero en ellas."),
-    p2=("Más adelante, experimentos abiertos", "Pruebas sencillas de hábitos cotidianos, de bajo riesgo y desde casa. Un médico aprobará cada una y publicaremos los resultados."),
-    datos="Tus datos",
-    dl=[("Qué pedimos", "Tu correo y tu país. Guardamos también el idioma, la fecha y la versión del texto que aceptaste. No pedimos datos de salud."),
-        ("Para qué", "Solo para avisarte de la apertura, con tu consentimiento."),
-        ("Cuánto tiempo", "Hasta avisarte de la apertura y, como máximo, 12 meses."),
-        ("Dónde", "En una base de datos de Cloudflare situada en la Unión Europea. No los vendemos ni los damos a ningún centro."),
-        ("Tus derechos", "Puedes pedir acceso, corrección o borrado, retirar tu consentimiento cuando quieras y reclamar ante la Agencia Española de Protección de Datos.")],
-    resp="Quién responde", sinresp="Lo indicaremos aquí antes de abrir el registro.",
-    pie="Esta web no da consejo médico ni usa cookies. Apuntarte a la lista no te compromete a participar en ningún estudio."),
 "en": dict(
     otro="Español", desc="Waiting page for people who want to take part in scientific studies. It explains how the service will work and lets visitors leave an email to hear when it opens.",
     h1="Find scientific studies you can take part in",
@@ -98,7 +70,7 @@ MANOS = '<svg class="manos" viewBox="0 0 1200 330" preserveAspectRatio="xMidYMax
 
 def pagina(idioma, base, otro):
     t = T[idioma]
-    opciones = "".join(f'<option value="{c}">{es if idioma == "es" else en}</option>' for c, es, en in PAISES)
+    opciones = "".join(f'<option value="{c}">{en}</option>' for c, _, en in PAISES)
     r = RESPONSABLE
     quien = f'{e(r["nombre"])}, {e(r["direccion"])}. <a href="mailto:{e(r["email"])}">{e(r["email"])}</a>' if ABIERTO else t["sinresp"]
     dl = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in [(t["resp"], quien), *t["dl"]])
@@ -130,7 +102,7 @@ f.addEventListener('submit',async ev=>{{
   if(!t.abierto){{s.textContent=t.nook;return}}
   b.disabled=true;b.textContent=t.enviando;s.textContent='';
   try{{
-    const r=await fetch('/api/apuntarse',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{email:$('email').value,pais:$('pais').value,web:$('web').value,mayor:$('mayor').checked,consiente:$('consiente').checked,idioma:t.idioma}})}});
+    const r=await fetch('/api/lista-espera',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{email:$('email').value,pais:$('pais').value,web:$('web').value,mayor:$('mayor').checked,consiente:$('consiente').checked,idioma:t.idioma}})}});
     if(!r.ok)throw 0;
     s.textContent=t.ok;f.reset();
   }}catch{{s.textContent=t.mal}}
@@ -140,11 +112,30 @@ f.addEventListener('submit',async ev=>{{
 '''
 
 
-for i, o in (("es", "en"), ("en", "es")):
+def plataforma(base):
+    """Página única en español. Las pantallas las dibuja public/app/app.js."""
+    desc = "Plataforma de estudios ciudadanos sobre hábitos: duchas frías, ayuno, sueño, deporte. Permite apuntarse, anotar datos cada día, ver resultados y crear estudios propios. Ciencia ciudadana y autoexperimentos."
+    demo = "" if ABIERTO else '<p class="cinta"><b>Demostración.</b> Los participantes, votos y resultados son de ejemplo. Lo que hagas se queda en tu navegador.</p>'
+    return f'''<!DOCTYPE html>
+<html lang="es" data-modo="{"real" if ABIERTO else "demo"}"><head><meta charset="utf-8"><title>{e(NOMBRE)}</title>
+<meta name="claude:search" content="{desc}">
+<meta name="description" content="{desc}"><meta name="viewport" content="width=device-width,initial-scale=1">{"" if ABIERTO else '<meta name="robots" content="noindex">'}
+<link rel="stylesheet" href="{base}estilo.css"><link rel="stylesheet" href="{base}app/app.css"></head><body>
+{demo}<header class="band top"><b><a href="#inicio">{e(NOMBRE)}</a></b><nav aria-label="Principal"><a href="#estudios">Estudios</a><a href="#resultados">Resultados</a><a href="#crear">Crear</a><a href="#mi-panel">Mi panel</a></nav></header>
+<main><section class="band"><h1>Estudios sobre hábitos, hechos entre todos</h1><p>Cargando…</p></section></main>
+<footer class="band"><b>{e(NOMBRE)}</b><p>Esto no es consejo médico. Si tienes una enfermedad, habla con tu médico antes de cambiar un hábito.</p><p><a href="#seguridad">Seguridad</a> · <a href="#privacidad">Tus datos</a> · <a href="{base}en/index.html" lang="en">English</a></p></footer>
+<p id="aviso" role="status" hidden></p><template id="manos">{MANOS}</template>
+<script type="application/json" id="responsable">{json.dumps(RESPONSABLE, ensure_ascii=False).replace("<", "\\u003c")}</script>
+<script type="module" src="{base}app/app.js"></script></body></html>
+'''
+
+
+for i in ("es", "en"):
     (OUT / i).mkdir(exist_ok=True)
-    (OUT / i / "index.html").write_text(pagina(i, "../", f"../{o}/index.html"), encoding="utf-8")
+(OUT / "en/index.html").write_text(pagina("en", "../", "../es/index.html"), encoding="utf-8")
+(OUT / "es/index.html").write_text(plataforma("../"), encoding="utf-8")
 # La raíz la redirige el Worker según el idioma; esta copia sirve para verla sin él.
-(OUT / "index.html").write_text(pagina("es", "", "en/index.html"), encoding="utf-8")
+(OUT / "index.html").write_text(plataforma(""), encoding="utf-8")
 (RAIZ / "src/config.js").write_text(f'''// Generado por build.py. No editar.
 export const ABIERTO = {json.dumps(ABIERTO)};
 export const VERSION = {json.dumps(VERSION_CONSENTIMIENTO)};

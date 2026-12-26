@@ -1,0 +1,349 @@
+import { acciones, limpiar, faltas, avisos, motivos, muestra, totalDias, CATEGORIAS, MIN_GRUPO, Fallo } from "./servicio.js";
+import { sembrarDemo, estudiosBase } from "./semilla.js";
+import { almacenLocal } from "./almacen.js";
+import { dibujo } from "./dibujos.js";
+
+const DEMO = document.documentElement.dataset.modo === "demo";
+const RESPONSABLE = JSON.parse(document.getElementById("responsable").textContent);
+const main = document.querySelector("main"), aviso = document.getElementById("aviso");
+const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const nf = (x, d = 1) => Number(x).toLocaleString("es-ES", { maximumFractionDigits: d });
+const recuerda = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } } };
+
+// ---------- Acceso a los datos ----------
+let quien = null, db, adelanto = 0;
+if (DEMO) {
+  db = almacenLocal(); quien = { email: "", admin: true };
+  adelanto = recuerda.get("lp-adelanto") ?? 0;
+}
+async function llamar(accion, datos = {}) {
+  if (DEMO) return acciones[accion]({ db, yo: "tu", admin: true, ahora: Date.now() + adelanto * 864e5 }, structuredClone(datos));
+  let r, c;
+  try { r = await fetch("/api/" + accion, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos) }); c = await r.json(); }
+  catch { throw new Fallo("conexion"); }
+  if (!r.ok) throw new Fallo(c.error, c.detalle);
+  return c.ok;
+}
+const FALLOS = {
+  conexion: "No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo.", servidor: "Algo ha fallado por nuestra parte. Inténtalo de nuevo en unos minutos.",
+  completo: "Este estudio acaba de llenarse. Hay otros que buscan gente.", "ya-dentro": "Ya participas en este estudio. Lo tienes en tu panel.", cerrado: "Este estudio ya no admite cambios.",
+  "es-tuyo": "No puedes participar en un estudio que has creado tú.", "fuera-de-plazo": "Ese día ya no se puede anotar. Solo valen hoy y ayer.", consentimiento: "Marca la casilla de consentimiento para seguir.",
+  corta: "Escribe la pregunta con al menos 10 letras.", demasiadas: "Ya has propuesto 20 preguntas. Gracias, con esas tenemos para un rato.", codigo: "El código no es correcto o ha caducado. Pide otro si hace falta.", espera: "Acabamos de enviarte un código. Espera un minuto para pedir otro.",
+  email: "Revisa el correo: parece que falta algo.", correo: "No hemos podido enviar el correo. Inténtalo más tarde.", nota: "Explica el motivo en al menos 10 letras.", declaracion: "Marca las dos casillas para enviarlo.",
+  "no-existe": "No encontramos lo que buscas. Puede que se haya retirado.", "no-editable": "Este estudio ya no se puede cambiar.",
+};
+const mensaje = (e) => (e instanceof Fallo ? (e.codigo === "valor" ? `Revisa este dato: ${e.detalle}.` : FALLOS[e.codigo]) : null) ?? (console.error(e), FALLOS.servidor);
+let reloj;
+const decir = (t) => { aviso.textContent = t; aviso.hidden = false; clearTimeout(reloj); reloj = setTimeout(() => (aviso.hidden = true), 6000); };
+
+// ---------- Piezas ----------
+const falta = (e) => Math.max(0, e.plazas - e.inscritos);
+const plazas = (e) => `<div class="plazas"><div class="barra"><i style="width:${Math.min(100, (100 * e.inscritos) / e.plazas)}%"></i></div><p><b>${falta(e) ? `Faltan ${nf(falta(e))}` : "Completo"}</b> · ${nf(e.inscritos)} de ${nf(e.plazas)} personas${DEMO && e.inscritos ? " (ejemplo)" : ""}</p></div>`;
+const tarjeta = (e) => `<article class="est"><a href="#estudio-${h(e.id)}" tabindex="-1" aria-hidden="true">${dibujo(e)}</a><div><p class="dato">${CATEGORIAS[e.categoria]} · ${totalDias(e)} días · ${e.minutos} min al día</p><h3><a href="#estudio-${h(e.id)}">${h(e.titulo)}</a></h3>${plazas(e)}${e.dentro ? '<p class="dentro">Ya participas</p>' : ""}</div></article>`;
+const grupos = (e) => `<div class="ab n${e.grupos.length}">${e.grupos.map((g, i) => `<div><b>${e.grupos.length > 1 ? `Grupo ${"AB"[i]}: ` : ""}${h(g.nombre)}</b><p>${h(g.pauta)}</p></div>`).join("")}</div>`;
+const fuentes = (e) => (e.fuentes.length ? `<p>Fuentes: ${e.fuentes.map((f) => `<a href="${h(f.url)}">${h(f.nombre || f.url)}</a>`).join(", ")}</p>` : "");
+const ESTADOS = { borrador: "Borrador", revision: "En revisión médica", abierto: "Abierto, busca gente", cerrado: "Terminado", rechazado: "Devuelto con cambios" };
+const banda = (c, x, id = "") => `<section class="band ${c}"${id && ` id="${id}"`}>${x}</section>`;
+const li = (l) => `<ul>${l.map((x) => `<li>${h(x)}</li>`).join("")}</ul>`;
+const cuando = (m) => ({ diario: "cada día", extremos: "al empezar y al terminar", final: "al terminar" })[m.cuando];
+const medidas = (e) => `<ul>${e.medidas.map((m) => `<li>${h(m.nombre)}, ${cuando(m)}${m.principal ? " <b>(medida principal)</b>" : ""}</li>`).join("")}</ul>`;
+
+function resultado(e) {
+  const r = e.resultado, sim = DEMO || r.simulado ? '<p class="sim">Datos simulados: este resultado es inventado para enseñar cómo será la ficha.</p>' : "";
+  if (!r.suficiente) return `<div class="res">${sim}<h3>${h(e.titulo)}</h3><p class="grande">No hay datos suficientes</p><p>Empezaron ${r.empezaron} personas y pudimos analizar ${r.validos.join(" y ")}. Hacen falta al menos ${MIN_GRUPO} por grupo para publicar una media.</p></div>`;
+  const dos = r.medias.length === 2, u = r.unidad ? " " + r.unidad : "", lim = Math.max(Math.abs(r.bajo), Math.abs(r.alto), 0.1) * 1.25, x = (v) => 50 + (50 * v) / lim;
+  const [a, b] = e.grupos.map((g) => g.nombre), med = r.medida.toLowerCase();
+  const titular = !r.claro ? (dos ? "No vemos una diferencia clara" : "No vemos un cambio claro") : dos ? `${r.dif > 0 ? "Más" : "Menos"} ${med} en «${a}»` : r.cambio ? `${r.dif > 0 ? "Sube" : "Baja"}: ${med}` : `Media: ${nf(r.dif)}${u}`;
+  const eje = dos || r.cambio ? `<div class="eje" role="img" aria-label="Diferencia de ${nf(r.dif)}${u}, con un margen de ${nf(r.bajo)} a ${nf(r.alto)}"><i class="cero"></i><i class="margen" style="left:${x(r.bajo)}%;width:${x(r.alto) - x(r.bajo)}%"></i><i class="punto" style="left:${x(r.dif)}%"></i></div><div class="lados"><span>${dos ? `Más en «${h(b)}»` : "Baja"}</span><span>Sin diferencia</span><span>${dos ? `Más en «${h(a)}»` : "Sube"}</span></div>` : "";
+  return `<div class="res">${sim}<h3>${h(e.titulo)}</h3><p class="grande">${h(titular)}</p>${eje}<p>${dos ? "Diferencia entre grupos" : r.cambio ? "Cambio medio" : "Media"} en «${h(r.medida)}»: <b>${nf(r.dif, 2)}${h(u)}</b>. El valor real estaría, con un 95 % de confianza, entre ${nf(r.bajo, 2)} y ${nf(r.alto, 2)}.</p><p>Empezaron ${r.empezaron} personas. Analizamos ${r.validos.join(" y ")}, las que anotaron al menos la mitad de los días.</p>${e.limites ? `<p><b>Qué no dice:</b> ${h(e.limites)}</p>` : ""}<p>No equivale a un ensayo clínico.</p></div>`;
+}
+
+// ---------- Pantallas ----------
+let filtro = { cat: "", orden: "faltan", q: "" };
+const MANOS = document.getElementById("manos").innerHTML;
+const vistas = {
+  async inicio() {
+    const [es, ideas] = await Promise.all([llamar("estudios"), llamar("ideas")]);
+    const ab = es.filter((e) => e.estado === "abierto"), ce = es.filter((e) => e.estado === "cerrado" && e.resultado?.suficiente), libres = ab.filter(falta), n = libres.reduce((s, e) => s + falta(e), 0);
+    const orden = ["ducha-fria", "ayuno-10-horas", "bano-hielo", "pesas-o-cardio", "sin-redes", "luz-manana"], pos = (e) => (orden.indexOf(e.id) + 1 || 99);
+    const top = [...libres].sort((a, b) => pos(a) - pos(b)).slice(0, 6);
+    return `<div class="hero"><div class="band portada"><div><h1>Duchas frías, ayuno, pesas o cardio. Pruébalo y sal de dudas</h1><p>Únete a un estudio desde casa, anota un par de datos al día y descubre el resultado con todos los demás.</p><p class="botones"><a class="btn" href="#estudios">Elegir un estudio</a><a class="btn hueco" href="#crear">Crear el mío</a></p></div>${n ? `<p class="cifra"><b>${nf(n)}</b> plazas libres en ${libres.length} estudios${DEMO ? " <small>Cifra de ejemplo</small>" : ""}</p>` : ""}</div>${MANOS}</div>
+${banda("", `<h2>${top.length ? "Buscan gente ahora" : "Los primeros estudios están en revisión médica"}</h2>${top.length ? `<div class="ests">${top.map(tarjeta).join("")}</div><p><a class="btn hueco" href="#estudios">Ver los ${ab.length} estudios</a></p>` : "<p>Se abrirán en cuanto un médico los apruebe. Mientras tanto, vota qué quieres que probemos.</p>"}`)}
+${banda("blue", `<h2>Participar es así de sencillo</h2><ol class="steps"><li><h3>Comprueba si encajas</h3><p>Unas preguntas rápidas. Si un estudio no es seguro para ti, te lo decimos.</p></li><li><h3>Un sorteo te da grupo</h3><p>Primero anotas unos días normales. Después sabes qué te toca hacer.</p></li><li><h3>Anota un par de datos al día</h3><p>Desde el móvil, en uno o dos minutos. Puedes dejarlo cuando quieras.</p></li><li><h3>Mira qué ha salido</h3><p>Publicamos todos los resultados, también cuando no hay diferencia.</p></li></ol>`)}
+${ce.length ? banda("", `<h2>Así contamos un resultado</h2>${resultado(ce[0])}<p><a href="#resultados">Ver todos los resultados</a></p>`) : ""}
+${banda("yellow", `<div class="two"><div><h2>¿Qué probamos ahora?</h2><p>Vota la pregunta que te quite el sueño o propón otra. Las más votadas se convierten en estudio.${DEMO ? " Los votos iniciales son de ejemplo." : ""}</p><form data-f="proponer" class="linea"><label for="idea">Tu pregunta</label><input id="idea" name="texto" maxlength="140" required minlength="10" placeholder="¿Dormir la siesta…?"><button class="btn">Proponer</button></form></div><ul class="ideas">${ideas.slice(0, 7).map((i) => `<li><button data-h="votar" data-id="${h(i.id)}" aria-pressed="${i.votada}" aria-label="Votar: ${h(i.texto)}"><b>${nf(i.votos)}</b>${i.votada ? "votada" : "votar"}</button><span>${h(i.texto)}</span></li>`).join("")}</ul></div>`, "ideas")}
+${banda("", `<div class="two"><div><h2>¿Tienes una duda que nadie ha resuelto?</h2><p>Crea tu propio estudio. Tú decides qué se compara, qué datos se recogen y quién puede participar. Nosotros te ayudamos con el tamaño, el sorteo y el análisis.</p><p><a class="btn" href="#crear">Crear un estudio</a></p></div><div><h2>Nadie participa a ciegas</h2><p>Un médico revisa cada estudio antes de abrirlo. Quien lo crea ve los datos sin tu nombre ni tu correo. Si te retiras, borramos lo que anotaste.</p><p><a href="#seguridad">Cómo te protegemos</a></p></div></div>`)}`;
+  },
+
+  async estudios() {
+    const es = (await llamar("estudios")).filter((e) => e.estado === "abierto"), cats = Object.keys(CATEGORIAS).filter((c) => es.some((e) => e.categoria === c));
+    return banda("", `<h1>Estudios abiertos</h1><p>Elige uno, mira si encajas y empieza hoy mismo.</p><div class="filtros"><div><label for="q">Buscar</label><input id="q" type="search" value="${h(filtro.q)}" placeholder="Ayuno, sueño, frío…" data-i="buscar"></div><div><label for="orden">Ordenar por</label><select id="orden" data-c="ordenar">${[["faltan", "A punto de completarse"], ["corto", "Más cortos primero"], ["facil", "Menos tiempo al día"]].map(([v, t]) => `<option value="${v}"${filtro.orden === v ? " selected" : ""}>${t}</option>`).join("")}</select></div></div><div class="chips" role="group" aria-label="Tema">${["", ...cats].map((c) => `<button data-h="categoria" data-cat="${c}" aria-pressed="${filtro.cat === c}">${CATEGORIAS[c] ?? "Todos"}</button>`).join("")}</div><div id="lista">${listado(es)}</div>`);
+  },
+
+  async estudio(id) {
+    const e = await llamar("estudio", { id }), p = e.parte;
+    const cta = e.estado === "cerrado" ? "" : p ? `<a class="btn" href="#mi-panel">Ir a mi panel</a>` : e.mio ? `<a class="btn" href="#gestion-${h(e.id)}">Gestionar mi estudio</a>` : e.estado !== "abierto" ? `<p class="dentro">${ESTADOS[e.estado]}</p>` : falta(e) ? `<a class="btn" href="#participar-${h(e.id)}">Quiero participar</a>` : `<p class="dentro">Está completo. <a href="#estudios">Mira otros estudios</a></p>`;
+    const total = e.votos?.reduce((a, b) => a + b, 0), op = [...e.grupos.map((g) => `Más con «${g.nombre}»`), "No habrá diferencia"];
+    return `<div class="ficha"><div class="band"><p class="dato"><a href="#estudios">Estudios</a> · ${CATEGORIAS[e.categoria]}</p><h1>${h(e.titulo)}</h1><p class="lema">${h(e.gancho)}</p>${e.estado === "cerrado" ? "" : plazas(e)}<p class="botones">${cta}<button class="btn hueco" data-h="compartir" data-id="${h(e.id)}">Copiar enlace</button></p></div>${dibujo(e)}</div>
+${e.resultado ? banda("", `<h2>Resultado</h2>${resultado(e)}`) : ""}
+${banda("", `<h2>${e.grupos.length > 1 ? "Un sorteo decide qué te toca" : "Qué harás"}</h2>${grupos(e)}<div class="days" aria-hidden="true">${'<i class="pre"></i>'.repeat(e.basal)}${"<i></i>".repeat(e.duracion)}</div><p><b>${totalDias(e)} días en total.</b> ${e.basal ? `${e.basal} de punto de partida, sin cambiar nada, y ` : ""}${e.duracion} siguiendo la pauta. Unos ${e.minutos} min al día.</p>`)}
+${e.tipo === "azar" && e.estado === "abierto" ? banda("yellow", `<h2>¿Qué crees que saldrá?</h2><p>Sobre «${h(e.medidas.find((m) => m.principal)?.nombre)}». ${e.votos ? `Esto dice la gente${DEMO ? ", con votos de ejemplo" : ""}.` : "Verás lo que dicen los demás después de votar."}</p><div class="apuesta">${op.map((t, i) => `<button data-h="predecir" data-id="${h(e.id)}" data-op="${i}" aria-pressed="${e.voto === i}">${e.votos ? `<i style="width:${(100 * e.votos[i]) / total}%"></i>` : ""}<span>${h(t)}</span>${e.votos ? `<b>${Math.round((100 * e.votos[i]) / total)} %</b>` : ""}</button>`).join("")}</div>`) : ""}
+${banda("", `<div class="two cuatro"><div><h2>Quién puede participar</h2><p>Personas de ${e.edadMin} a ${e.edadMax} años.</p><ul class="req">${e.antes.map((r) => `<li>${h(r.pregunta)} <b>${r.debe ? "Sí" : "No"}</b></li>`).join("")}</ul></div><div><h2>Qué anotarás</h2>${medidas(e)}</div><div><h2>Durante el estudio</h2>${e.durante.length ? li(e.durante) : "<p>No hay condiciones especiales.</p>"}</div><div><h2>Al terminar</h2>${e.alFinal.length ? li(e.alFinal) : "<p>Nada más. Con tu último registro has acabado.</p>"}</div></div>`)}
+${banda("blue", `<div class="two"><div><h2>Qué se sabe ya</h2><p>${h(e.evidencia) || "Quien creó el estudio no ha añadido estudios previos."}</p>${fuentes(e)}</div><div><h2>Cuándo parar</h2><p>${h(e.parar)}</p>${e.limites ? `<h3>Límites del resultado</h3><p>${h(e.limites)}</p>` : ""}</div></div>`)}`;
+  },
+
+  async participar(id) {
+    const e = await llamar("estudio", { id });
+    if (e.parte) { location.hash = "mi-panel"; return ""; }
+    if (!quien) return entrada();
+    return banda("estrecha", `<p class="dato"><a href="#estudio-${h(e.id)}">Volver al estudio</a></p><h1>¿Encajas en este estudio?</h1><p>${h(e.titulo)}</p><p>Usamos las respuestas solo para comprobarlo. No las guardamos.</p>
+<form data-f="apuntarse" data-id="${h(e.id)}"><label for="edad">Tu edad</label><input id="edad" name="edad" type="number" inputmode="numeric" min="1" max="120" required class="corto">
+${e.antes.map((r, i) => `<fieldset><legend>${h(r.pregunta)}</legend><div class="sino">${[["si", "Sí"], ["no", "No"]].map(([v, t]) => `<label><input type="radio" id="r${i}${v}" name="r${i}" value="${v}" required><span>${t}</span></label>`).join("")}</div></fieldset>`).join("")}
+<div class="caja"><h2>Antes de aceptar</h2>${li([`Dura ${totalDias(e)} días. ${e.grupos.length > 1 ? "Un sorteo decidirá tu grupo y no podrás cambiarlo." : "Seguirás con tu costumbre."}`, "Quien creó el estudio verá lo que anotes con un código, sin tu nombre ni tu correo.", "Puedes retirarte cuando quieras. Borraremos tus registros.", "No recibirás dinero ni consejo médico."])}<p><b>Para si pasa esto:</b> ${h(e.parar)}</p>
+<label class="si"><input type="checkbox" id="consiento" name="consiento" required><span>Lo he entendido. Quiero participar y acepto que se traten los datos de salud que anote para este estudio.</span></label><p class="mini"><a href="#privacidad">Qué hacemos con tus datos</a></p></div>
+<div class="error" role="alert"></div><button class="btn">Empezar el estudio</button></form>`);
+  },
+
+  async "mi-panel"() {
+    if (!quien) return entrada();
+    const [ps, mios] = await Promise.all([llamar("panel"), llamar("misEstudios")]);
+    ps.sort((a, b) => b.parte.inicio - a.parte.inicio);
+    return banda("", `<h1>Mi panel</h1>${DEMO ? `<div class="caja demo"><p><b>Solo en la demostración:</b> pasa los días para ver un estudio completo. ${adelanto ? `Has avanzado ${adelanto} ${adelanto === 1 ? "día" : "días"}.` : ""}</p><p class="botones"><button class="btn hueco" data-h="avanzar" data-n="1">Avanzar un día</button><button class="btn hueco" data-h="avanzar" data-n="7">Avanzar una semana</button><button class="btn hueco" data-h="reiniciar">Empezar de cero</button></p></div>` : ""}
+<h2>Participo en</h2>${ps.length ? ps.map(parte).join("") : '<div class="caja"><p>Todavía no estás en ningún estudio. Hay varios que buscan gente como tú.</p><p><a class="btn" href="#estudios">Elegir un estudio</a></p></div>'}
+<h2 class="aire">He creado</h2>${mios.length ? `<ul class="filas">${mios.map((e) => `<li><div><b>${h(e.titulo || "Sin título")}</b><p>${ESTADOS[e.estado]}${PUB(e) ? ` · ${nf(e.inscritos)} de ${nf(e.plazas)} personas` : ""}</p>${e.estado === "rechazado" && e.nota ? `<p>Qué cambiar: ${h(e.nota)}</p>` : ""}</div><div class="botones">${PUB(e) ? `<a class="btn hueco" href="#gestion-${h(e.id)}">Ver datos</a>` : e.estado === "revision" ? `<a class="btn hueco" href="#estudio-${h(e.id)}">Ver ficha</a>` : `<a class="btn hueco" href="#crear-${h(e.id)}">Editar</a>`}${PUB(e) ? "" : `<button class="btn hueco" data-h="borrarEstudio" data-id="${h(e.id)}" data-seguro="Pulsa otra vez para borrarlo">Borrar</button>`}</div></li>`).join("")}</ul>` : "<p>Aún no has creado ningún estudio.</p>"}<p><a class="btn hueco" href="#crear">Crear un estudio</a></p>
+${quien.admin ? `<h2 class="aire">Revisión médica</h2><p>${DEMO ? "En la demostración también puedes hacer de médico y aprobar los estudios enviados." : "Tienes permiso para aprobar estudios."}</p><p><a class="btn hueco" href="#revision">Revisar estudios</a></p>` : ""}
+${DEMO ? "" : `<h2 class="aire">Mi cuenta</h2><p>Has entrado como ${h(quien.email)}.</p><p class="botones"><button class="btn hueco" data-h="fuera">Salir</button><button class="btn hueco" data-h="borrarCuenta" data-seguro="Pulsa otra vez: se borra todo">Borrar mi cuenta y mis datos</button></p>`}`);
+  },
+
+  async crear(id) {
+    if (!quien) return entrada();
+    if (id && ed.id !== id) { const e = (await llamar("misEstudios")).find((x) => x.id === id); if (!e) throw new Fallo("no-existe"); ed = { id, paso: 0, e, nota: e.nota }; }
+    else if (!id && ed.id) ed = nuevo();
+    return editor();
+  },
+
+  async gestion(id) {
+    if (!quien) return entrada();
+    const { estudio: e, personas: ps } = await llamar("datosEstudio", { id }), regla = (p) => { const c = p.registros.flatMap((r) => (typeof r.dia === "number" && r.dia >= e.basal ? r.cumple : [])); return c.length ? Math.round((100 * c.filter(Boolean).length) / c.length) : null; };
+    const pasados = (p) => Math.max(1, Math.min(p.dia + 1, totalDias(e))), diarios = (p) => p.registros.filter((r) => typeof r.dia === "number").length;
+    const alDia = ps.filter((p) => diarios(p) >= pasados(p) * 0.7).length, listos = ps.filter((p) => p.dia >= totalDias(e)).length;
+    const n = e.grupos.map((_, i) => ps.filter((p) => p.grupo === i).length), medidasTxt = e.medidas.find((m) => m.principal).nombre;
+    return banda("", `<p class="dato"><a href="#mi-panel">Mi panel</a> · ${ESTADOS[e.estado]}</p><h1>${h(e.titulo)}</h1>${DEMO && e.id === "sin-redes" ? '<p class="sim">Participantes y datos de ejemplo.</p>' : ""}
+<dl class="cifras"><div><dt>Participan</dt><dd>${ps.length}<small> de ${e.plazas}</small></dd></div>${e.grupos.length > 1 ? e.grupos.map((g, i) => `<div><dt>${h(g.nombre)}</dt><dd>${n[i]}</dd></div>`).join("") : ""}<div><dt>Anotan casi todos los días</dt><dd>${ps.length ? Math.round((100 * alDia) / ps.length) + " %" : "–"}</dd></div><div><dt>Han terminado</dt><dd>${listos}</dd></div></dl>
+<p class="botones"><button class="btn" data-h="compartir" data-id="${h(e.id)}">Copiar enlace para invitar</button><button class="btn hueco" data-h="csv" data-id="${h(e.id)}">Copiar los datos (CSV)</button><a class="btn hueco" href="#estudio-${h(e.id)}">Ver ficha</a></p>
+${e.estado === "abierto" ? `<div class="caja"><h2>Cerrar y publicar</h2><p>Calcularemos el resultado de «${h(medidasTxt)}» y lo publicaremos, salga lo que salga. No se puede deshacer.${listos < ps.length ? ` Aún hay ${ps.length - listos} personas a medias.` : ""}</p><p><button class="btn" data-h="cerrar" data-id="${h(e.id)}" data-seguro="Pulsa otra vez para cerrarlo">Cerrar el estudio</button></p><p class="mini">No enseñamos la diferencia entre grupos antes de cerrar. Mirarla a medias invita a parar justo cuando el resultado gusta.</p></div>` : `<h2 class="aire">Resultado</h2>${resultado(e)}`}
+<h2 class="aire">Personas</h2>${ps.length ? `<div class="scroll"><table><thead><tr><th>Código</th><th>Grupo</th><th>Día</th><th>Registros</th><th>Cumple la pauta</th></tr></thead><tbody>${ps.map((p) => `<tr><td>${h(p.codigo)}</td><td>${h(e.grupos[p.grupo].nombre)}</td><td>${Math.min(p.dia + 1, totalDias(e))} de ${totalDias(e)}</td><td>${diarios(p)} de ${pasados(p)}</td><td>${regla(p) === null ? "–" : regla(p) + " %"}</td></tr>`).join("")}</tbody></table></div>` : "<p>Todavía no se ha apuntado nadie. Copia el enlace y compártelo.</p>"}`);
+  },
+
+  async resultados() {
+    const es = (await llamar("estudios")).filter((e) => e.estado === "cerrado");
+    return banda("", `<h1>Resultados</h1><p>Aquí está todo lo que hemos terminado, también lo que no ha dado ninguna diferencia.</p>${es.map(resultado).join("") || '<div class="caja"><p>Todavía no ha terminado ningún estudio. Puedes ayudar a que el primero llegue antes.</p><p><a class="btn" href="#estudios">Elegir un estudio</a></p></div>'}`) + banda("yellow", `<h2>El próximo resultado puede llevar tus datos</h2><p><a class="btn" href="#estudios">Buscar un estudio</a></p>`);
+  },
+
+  async revision() {
+    if (!quien) return entrada();
+    const es = await llamar("cola");
+    return banda("", `<h1>Revisión médica</h1><p>Aprueba un estudio solo si el riesgo es bajo, las exclusiones son suficientes y se entiende cuándo parar.</p>${DEMO ? "" : '<p><button class="btn hueco" data-h="semilla">Cargar los estudios de partida</button></p>'}${es.map((e) => `<article class="caja rev"><h2>${h(e.titulo)}</h2><p>${h(e.gancho)}</p>${e.avisos.length ? `<div class="ojo"><b>Revisa con cuidado</b>${li(e.avisos)}</div>` : ""}${grupos(e)}<div class="two"><div><h3>Para participar</h3><p>De ${e.edadMin} a ${e.edadMax} años.</p><ul class="req">${e.antes.map((r) => `<li>${h(r.pregunta)} <b>${r.debe ? "Sí" : "No"}</b></li>`).join("")}</ul></div><div><h3>Qué se mide</h3>${medidas(e)}<h3>Duración y tamaño</h3><p>${totalDias(e)} días, ${nf(e.plazas)} personas.</p></div><div><h3>Durante</h3>${li(e.durante)}<h3>Al final</h3>${li(e.alFinal)}</div><div><h3>Cuándo parar</h3><p>${h(e.parar)}</p><h3>Evidencia previa</h3><p>${h(e.evidencia) || "No la indica."}</p>${fuentes(e)}</div></div><form data-f="revisar" data-id="${h(e.id)}"><label for="n-${h(e.id)}">Nota para quien lo creó (obligatoria si lo devuelves)</label><textarea id="n-${h(e.id)}" name="nota" maxlength="600"></textarea><div class="error" role="alert"></div><p class="botones"><button class="btn" value="si">Aprobar y abrir</button><button class="btn hueco" value="no">Devolver con cambios</button></p></form></article>`).join("") || '<div class="caja"><p>No hay estudios pendientes.</p></div>'}`);
+  },
+
+  seguridad: () => banda("", `<h1>Tu seguridad va antes que cualquier resultado</h1><div class="two"><div><h2>Qué sí probamos</h2><p>Hábitos cotidianos que puedes dejar cuando quieras. En temas con más riesgo, como los baños de hielo, solo observamos a quien ya los practica.</p></div><div><h2>Qué no probamos</h2>${li(["Medicamentos, hormonas o dosis de suplementos", "Ayunos prolongados o quitar horas de sueño", "Dejar un tratamiento", "Ejercicio extremo o aguantar la respiración"])}</div></div>`)
+    + banda("blue", `<div class="two"><div><h2>Antes de abrir</h2><p>Un médico revisa cada estudio: riesgos, exclusiones y cuándo parar. Si duda, no se abre.</p></div><div><h2>Al apuntarte</h2><p>Comprobamos los requisitos. Si no encajas, te lo decimos y no guardamos tus respuestas.</p></div><div><h2>Mientras participas</h2><p>Ves en tu panel cuándo parar. Puedes retirarte con un botón, sin dar explicaciones.</p></div><div><h2>Al publicar</h2><p>Solo mostramos medias de grupos de ${MIN_GRUPO} personas o más, con su margen de error.</p></div></div>`)
+    + banda("", `<h2>Lo que un estudio así no puede decir</h2><p>Casi siempre sabrás qué te ha tocado, y eso influye en cómo dices sentirte. Tampoco comprobamos en persona lo que anotas. Los resultados orientan, pero no sustituyen a un ensayo clínico ni a tu médico.</p><p><a href="#privacidad">Qué hacemos con tus datos</a></p>`),
+
+  privacidad: () => banda("", `<h1>Tus datos</h1>${DEMO ? '<p class="sim">Esto es una demostración. Lo que escribes se queda en este navegador y no llega a nadie. Así funcionará el servicio real:</p>' : ""}<dl class="datos">${[
+    ["Quién responde", RESPONSABLE.nombre ? `${h(RESPONSABLE.nombre)}, ${h(RESPONSABLE.direccion)}. <a href="mailto:${h(RESPONSABLE.email)}">${h(RESPONSABLE.email)}</a>` : "Lo indicaremos aquí antes de abrir."],
+    ["Qué guardamos", "Tu correo, los estudios en los que participas y lo que anotas en ellos. Las respuestas para saber si encajas no se guardan."],
+    ["Para qué", "Para hacer cada estudio y publicar su resultado en grupo. Te pedimos permiso en cada uno."],
+    ["Quién lo ve", "Quien creó el estudio ve tus registros con un código, sin nombre ni correo. No vendemos datos."],
+    ["Dónde", "En una base de datos de Cloudflare en la Unión Europea. Resend envía los correos con el código de acceso. Tu correo está en una tabla distinta de tus registros."],
+    ["Cuánto tiempo", "Hasta que te retires o borres tu cuenta. Los resultados ya publicados se quedan, porque son medias de grupo."],
+    ["Tus derechos", "Puedes ver, corregir y borrar tus datos, y retirar tu permiso, desde tu panel. También puedes reclamar ante la Agencia Española de Protección de Datos."],
+    ["Cookies", "Solo una, para mantener tu sesión abierta."]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`),
+};
+const PUB = (e) => ["abierto", "cerrado"].includes(e.estado);
+
+function listado(es) {
+  const n = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), q = n(filtro.q).split(/\s+/).filter(Boolean);
+  const v = es.filter((e) => (!filtro.cat || e.categoria === filtro.cat) && q.every((w) => n(e.titulo + e.gancho + CATEGORIAS[e.categoria]).includes(w)));
+  const orden = { faltan: (e) => (falta(e) ? falta(e) / e.plazas : 9), corto: totalDias, facil: (e) => e.minutos }[filtro.orden];
+  return v.length ? `<div class="ests">${v.sort((a, b) => orden(a) - orden(b)).map(tarjeta).join("")}</div>` : '<div class="caja"><p>No hay estudios sobre eso. Todavía.</p><p><a class="btn" href="#crear">Crear el primero</a></p></div>';
+}
+
+function campo(m, i, v) {
+  const id = `${i}-${m.id}`, et = `${h(m.nombre)}${m.unidad ? ` (${h(m.unidad)})` : ""}`;
+  if (m.tipo === "sino") return `<fieldset><legend>${et}</legend><div class="sino">${[[1, "Sí"], [0, "No"]].map(([x, t]) => `<label><input type="radio" id="${id}-${x}" name="${m.id}" value="${x}" required${v === x ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset>`;
+  if (m.tipo === "escala" && m.max - m.min <= 10) return `<fieldset><legend>${et}</legend><div class="escala">${Array.from({ length: m.max - m.min + 1 }, (_, k) => m.min + k).map((x) => `<label><input type="radio" id="${id}-${x}" name="${m.id}" value="${x}" required${v === x ? " checked" : ""}><span>${x}</span></label>`).join("")}</div><div class="lados"><span>Nada</span><span>Muchísimo</span></div></fieldset>`;
+  if (m.tipo === "texto") return `<label for="${id}">${et}</label><input id="${id}" name="${m.id}" maxlength="300" value="${h(v)}">`;
+  return `<label for="${id}">${et}</label><input id="${id}" name="${m.id}" class="corto" type="number" inputmode="decimal" step="any" min="${m.min}" max="${m.max}" required value="${h(v)}">`;
+}
+
+function parte({ estudio: e, parte: p, registros: rs }, k) {
+  const total = totalDias(e), hoy = p.dia, hecho = new Map(rs.map((r) => [r.dia, r])), n = rs.filter((r) => typeof r.dia === "number").length;
+  const extremos = e.medidas.some((m) => m.cuando === "extremos"), cierre = extremos || e.medidas.some((m) => m.cuando === "final") || e.alFinal.length;
+  const form = (dia, titulo, reglas) => {
+    const r = hecho.get(dia), tipo = typeof dia === "number" ? "diario" : dia, ms = e.medidas.filter((m) => (tipo === "diario" ? m.cuando === "diario" : m.cuando === "extremos" || (tipo === "final" && m.cuando === "final"))), i = `p${k}-${dia}`;
+    if (!ms.length && !reglas.length) return "";
+    return `<details class="reg"${r ? "" : " open"}><summary>${titulo}${r ? ": anotado. Cambiar" : ""}</summary><form data-f="registrar" data-id="${h(e.id)}" data-dia="${dia}">${ms.map((m) => campo(m, i, r?.valores[m.id])).join("")}${reglas.map((t, j) => `<label class="si"><input type="checkbox" id="${i}-c${j}" name="c${j}"${r?.cumple[j] ? " checked" : ""}><span>${h(t)}</span></label>`).join("")}<div class="error" role="alert"></div><button class="btn">Guardar</button></form></details>`;
+  };
+  const diario = (d, t) => form(d, t, d >= e.basal ? e.durante : []), fin = hoy >= total;
+  let hacer = "";
+  if (e.estado === "abierto") {
+    if (extremos && hoy <= Math.max(e.basal, 1)) hacer += form("inicio", "Antes de empezar", []);
+    if (hoy < total) hacer += diario(hoy, "Hoy");
+    if (hoy > 0 && hoy - 1 < total && !hecho.has(hoy - 1)) hacer += diario(hoy - 1, "Ayer, que se te pasó");
+    if (fin && cierre && hoy <= total + 7) hacer += form("final", "Para terminar", e.alFinal);
+  }
+  const estado = e.estado === "cerrado" ? "El estudio ha terminado" : fin ? "Has completado tus días. Gracias" : `Día ${hoy + 1} de ${total}`;
+  return `<article class="caja mia"><div class="mia-a"><a href="#estudio-${h(e.id)}" tabindex="-1" aria-hidden="true">${dibujo(e)}</a><div><p class="dato">${estado}</p><h3><a href="#estudio-${h(e.id)}">${h(e.titulo)}</a></h3><p>${p.grupo === null ? `De momento, sigue como siempre. Sabrás tu grupo en ${e.basal - hoy} ${e.basal - hoy === 1 ? "día" : "días"}.` : `<b>${h(e.grupos[p.grupo].nombre)}.</b> ${h(e.grupos[p.grupo].pauta)}`}</p></div></div>
+<div class="days peq" role="img" aria-label="${n} días anotados de ${total}">${Array.from({ length: total }, (_, d) => `<i class="${hecho.has(d) ? "ok" : d === hoy ? "hoy" : d < hoy ? "no" : ""}"></i>`).join("")}</div><p class="mini">${n} de ${total} días anotados. Cuentan los datos de quien anota al menos la mitad.</p>${hacer}
+${e.estado === "cerrado" ? `<p><a class="btn" href="#estudio-${h(e.id)}">Ver el resultado</a></p>` : `<details class="reg"><summary>Cuándo parar y cómo retirarme</summary><p>${h(e.parar)}</p><p>Si te retiras, borramos todo lo que has anotado en este estudio.</p><p><button class="btn hueco" data-h="salir" data-id="${h(e.id)}" data-seguro="Pulsa otra vez para retirarte">Retirarme del estudio</button></p></details>`}</article>`;
+}
+
+let correoPedido = "";
+const entrada = () => banda("estrecha", `<h1>Entra con tu correo</h1><p>Sin contraseña. Te enviamos un código y, si es tu primera vez, creamos tu cuenta.</p>${correoPedido ? `<form data-f="entrar"><p>Hemos enviado un código a <b>${h(correoPedido)}</b>.</p><label for="codigo">Código de 6 cifras</label><input id="codigo" name="codigo" class="corto" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required><label class="si"><input type="checkbox" id="mayor" name="mayor" required><span>Tengo 18 años o más.</span></label><div class="error" role="alert"></div><p class="botones"><button class="btn">Entrar</button><button type="button" class="btn hueco" data-h="otroCorreo">Usar otro correo</button></p></form>` : `<form data-f="codigo"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="email" required><p class="mini"><a href="#privacidad">Qué hacemos con tus datos</a></p><div class="error" role="alert"></div><button class="btn">Enviarme el código</button></form>`}`);
+
+// ---------- Creador de estudios ----------
+const PASOS = ["La pregunta", "Los grupos", "Qué se mide", "Las condiciones", "Revisar y enviar"];
+const vacio = () => ({ titulo: "", gancho: "", categoria: "otro", evidencia: "", fuentes: [{ nombre: "", url: "" }], tipo: "azar", grupos: [{ nombre: "", pauta: "" }, { nombre: "Como siempre", pauta: "Sigue con tu rutina habitual." }], basal: 3, duracion: 14, plazas: 60, minutos: 2, edadMin: 18, edadMax: 75, medidas: [{ nombre: "Energía a media tarde", tipo: "escala", min: 1, max: 10, unidad: "", cuando: "diario", principal: true }], antes: [{ pregunta: "¿Estás embarazada o dando el pecho?", debe: false }, { pregunta: "¿Tienes alguna enfermedad diagnosticada o tomas medicación a diario?", debe: false }], durante: ["He seguido la pauta de mi grupo"], alFinal: [], parar: "", limites: "" });
+const nuevo = () => recuerda.get("lp-borrador") ?? { id: null, paso: 0, e: vacio() };
+let ed = nuevo();
+const guardaBorrador = () => { if (!ed.id) recuerda.set("lp-borrador", ed); };
+const pon = (ruta, v) => { const k = ruta.split("."), u = k.pop(); k.reduce((o, x) => o[x], ed.e)[u] = v; };
+const inp = (k, et, x = {}) => { const v = k.split(".").reduce((o, y) => o?.[y], ed.e), id = "e-" + k.replaceAll(".", "-"), ay = x.ayuda ? `<small id="${id}-a">${x.ayuda}</small>` : "", at = `id="${id}" data-k="${k}"${x.ayuda ? ` aria-describedby="${id}-a"` : ""}`;
+  return `<div class="campo ${x.c ?? ""}"><label for="${id}">${et}</label>${ay}${x.op ? `<select ${at}>${x.op.map(([a, b]) => `<option value="${a}"${String(v) === String(a) ? " selected" : ""}>${b}</option>`).join("")}</select>` : x.largo ? `<textarea ${at} maxlength="${x.max}" placeholder="${h(x.ej)}">${h(v)}</textarea>` : `<input ${at} ${x.num ? `type="number" min="${x.num[0]}" max="${x.num[1]}"${x.libre ? ' step="any"' : ""}` : `maxlength="${x.max ?? 120}"`} value="${h(v)}" placeholder="${h(x.ej)}">`}</div>`; };
+const quitar = (l, i, t) => `<button type="button" class="quitar" data-h="quitar" data-l="${l}" data-n="${i}" aria-label="Quitar ${h(t)}">Quitar</button>`;
+const SUGERIDAS = [["Ánimo al acostarte", "escala", 1, 10, ""], ["Calidad del sueño de anoche", "escala", 1, 10, ""], ["Estrés del día", "escala", 1, 10, ""], ["Hambre antes de acostarte", "escala", 1, 10, ""], ["Pasos de hoy", "numero", 0, 60000, "pasos"], ["Pulso en reposo", "numero", 30, 200, "lpm"], ["Peso", "numero", 30, 300, "kg"], ["¿Has tenido algún síntoma raro?", "texto", 0, 0, ""]];
+
+function pasoHtml() {
+  const e = ed.e;
+  return [
+    () => `${ed.id ? "" : `<div class="campo"><label for="plantilla">Empezar desde un ejemplo</label><small>Se rellenará todo y podrás cambiarlo. Sustituye lo que hayas escrito.</small><select id="plantilla" data-c="plantilla"><option value="">Empezar en blanco</option>${estudiosBase().map((x) => `<option value="${x.id}">${h(x.titulo)}</option>`).join("")}</select></div>`}${inp("titulo", "¿Qué quieres averiguar?", { max: 110, ej: "¿Cenar antes de las 20:00 ayuda a dormir mejor?" })}${inp("gancho", "¿Por qué le interesará a la gente?", { largo: 1, max: 260, ayuda: "Una o dos frases. Es lo primero que se lee." })}${inp("categoria", "Tema", { op: Object.entries(CATEGORIAS) })}${inp("evidencia", "¿Qué se sabe ya? (opcional)", { largo: 1, max: 600, ayuda: "Si hay estudios, cuenta qué encontraron y con cuánta gente." })}<div class="fila">${inp("fuentes.0.nombre", "Fuente", { max: 80, ej: "García y otros, 2023" })}${inp("fuentes.0.url", "Enlace", { max: 300, ej: "https://doi.org/…" })}</div>`,
+    () => `<fieldset><legend>¿Qué tipo de estudio es?</legend><div class="tipos">${[["azar", "Comparar dos grupos", "Un sorteo reparte a la gente. Es la forma de saber si algo funciona."], ["observacional", "Observar a quien ya lo hace", "Nadie cambia de costumbre. Sirve para temas con más riesgo."]].map(([v, t, d]) => `<label><input type="radio" name="tipo" id="tipo-${v}" value="${v}" data-c="tipo"${e.tipo === v ? " checked" : ""}><span><b>${t}</b>${d}</span></label>`).join("")}</div></fieldset>${e.grupos.map((g, i) => `<div class="sub g${i}"><h3>${e.tipo === "azar" ? "Grupo " + "AB"[i] : "Participantes"}</h3>${inp(`grupos.${i}.nombre`, "Nombre corto", { max: 60, ej: i ? "Como siempre" : "Cena temprana" })}${inp(`grupos.${i}.pauta`, "Qué tiene que hacer", { largo: 1, max: 300, ej: "Cena antes de las 20:00 todos los días." })}</div>`).join("")}<div class="fila">${inp("basal", "Días de punto de partida", { num: [0, 7], ayuda: "Sin cambiar nada." })}${inp("duracion", "Días siguiendo la pauta", { num: [3, 28], ayuda: "De 3 a 28." })}${inp("minutos", "Minutos al día", { num: [1, 60], ayuda: "Contando el registro." })}</div>
+<div class="sub"><h3>¿Cuánta gente necesitas?</h3>${inp("plazas", "Personas en total", { num: [10, 5000] })}<p>Para calcularlo, di qué diferencia te parecería importante.</p><div class="fila"><div class="campo"><label for="c-dif">Diferencia que importa</label><input id="c-dif" type="number" step="any" min="0.1" value="1" data-i="tam"></div><div class="campo"><label for="c-sd">Cuánto varía la gente</label><small>En escalas de 1 a 10 suele rondar 2.</small><input id="c-sd" type="number" step="any" min="0.1" value="2" data-i="tam"></div></div><p id="tam"></p><button type="button" class="btn hueco" data-h="usarTam">Usar ese número</button></div>`,
+    () => `<p>Elige pocos datos. Cuanto menos cueste anotar, más gente termina.</p>${e.medidas.map((m, i) => `<div class="sub"><div class="cab"><h3>${h(m.nombre || "Nueva medida")}</h3>${e.medidas.length > 1 ? quitar("medidas", i, m.nombre) : ""}</div>${inp(`medidas.${i}.nombre`, "Qué se anota", { max: 120, ej: "Minutos que tardaste en dormirte" })}<div class="fila">${inp(`medidas.${i}.tipo`, "Tipo de respuesta", { op: [["escala", "Escala"], ["numero", "Número"], ["sino", "Sí o no"], ["texto", "Texto libre"]] })}${inp(`medidas.${i}.cuando`, "Cuándo", { op: [["diario", "Cada día"], ["extremos", "Al empezar y al terminar"], ["final", "Solo al terminar"]] })}</div>${["escala", "numero"].includes(m.tipo) ? `<div class="fila">${inp(`medidas.${i}.min`, "Mínimo", { num: [-1e5, 1e5], libre: 1 })}${inp(`medidas.${i}.max`, "Máximo", { num: [-1e5, 1e5], libre: 1 })}${inp(`medidas.${i}.unidad`, "Unidad", { max: 20, ej: "min" })}</div>` : ""}${m.tipo === "texto" ? "" : `<label class="si"><input type="radio" name="principal" id="pr-${i}" data-c="principal" data-n="${i}"${m.principal ? " checked" : ""}><span>Es la medida principal: la que decide el resultado</span></label>`}</div>`).join("")}${e.medidas.length < 8 ? `<p><b>Añadir otra medida</b></p><div class="chips">${SUGERIDAS.map((s, i) => (e.medidas.some((m) => m.nombre === s[0]) ? "" : `<button type="button" data-h="medida" data-n="${i}">${s[0]}</button>`)).join("")}<button type="button" data-h="medida" data-n="-1">Otra distinta</button></div>` : ""}`,
+    () => `<div class="sub"><h3>Para poder participar</h3><p>Preguntas de sí o no. Quien no dé la respuesta que marques no podrá entrar.</p><div class="fila">${inp("edadMin", "Edad mínima", { num: [18, 99] })}${inp("edadMax", "Edad máxima", { num: [18, 99] })}</div>${e.antes.map((r, i) => `<div class="cond">${inp(`antes.${i}.pregunta`, "Pregunta", { max: 200, ej: "¿Cenas casi siempre después de las 21:00?" })}${inp(`antes.${i}.debe`, "Debe responder", { op: [[true, "Sí"], [false, "No"]] })}${quitar("antes", i, r.pregunta)}</div>`).join("")}<button type="button" class="btn hueco" data-h="anadir" data-l="antes">Añadir pregunta</button></div>
+<div class="sub"><h3>Mientras participa</h3><p>Cada día marcará si lo ha cumplido. Escríbelo en primera persona.</p>${e.durante.map((_, i) => `<div class="cond">${inp(`durante.${i}`, "Condición", { max: 200, ej: "No he comido nada después de cenar" })}${quitar("durante", i, "condición")}</div>`).join("")}<button type="button" class="btn hueco" data-h="anadir" data-l="durante">Añadir condición</button></div>
+<div class="sub"><h3>Al terminar</h3><p>Lo que le pides el último día, además de las medidas finales.</p>${e.alFinal.map((_, i) => `<div class="cond">${inp(`alFinal.${i}`, "Tarea", { max: 200, ej: "Decir si vas a seguir haciéndolo" })}${quitar("alFinal", i, "tarea")}</div>`).join("")}<button type="button" class="btn hueco" data-h="anadir" data-l="alFinal">Añadir tarea</button></div>
+${inp("parar", "¿Cuándo debe parar?", { largo: 1, max: 400, ayuda: "Síntomas o situaciones en las que tiene que dejarlo.", ej: "Deja el estudio si te mareas o duermes peor varias noches seguidas." })}${inp("limites", "¿Qué no podrá decir el resultado? (opcional)", { largo: 1, max: 400 })}`,
+    () => { const l = limpiar(e), f = faltas(l), a = avisos(l); return `${ed.nota ? `<div class="ojo"><b>Lo que pidió cambiar la revisión</b><p>${h(ed.nota)}</p></div>` : ""}${f.length ? `<div class="ojo"><b>Falta esto para enviarlo</b><ul>${f.map(([p, m]) => `<li><button type="button" class="enlace" data-h="paso" data-n="${p}">${m}</button></li>`).join("")}</ul></div>` : "<p>Está completo. Repasa la vista previa antes de enviarlo.</p>"}${a.length ? `<div class="ojo"><b>El equipo médico mirará esto con cuidado</b>${li(a)}</div>` : ""}${f.length ? "" : `<label class="si"><input type="checkbox" id="d1" required><span>No pido a nadie que tome, deje o cambie una medicación ni que haga algo peligroso.</span></label><label class="si"><input type="checkbox" id="d2" required><span>Publicaré el resultado salga lo que salga, y no intentaré averiguar quién participa.</span></label>`}<p class="mini">Un médico lo revisará antes de abrirlo. Una vez abierto, no se puede cambiar: así nadie ajusta las reglas a mitad.</p>`; },
+  ][ed.paso]();
+}
+const previa = () => { const e = limpiar(ed.e); return `${dibujo(e)}<div><p class="dato">${CATEGORIAS[e.categoria]} · ${totalDias(e)} días · ${e.minutos} min al día</p><h3>${h(e.titulo) || "Tu pregunta aparecerá aquí"}</h3><p>${h(e.gancho)}</p>${e.grupos.some((g) => g.nombre) ? grupos(e) : ""}<p><b>Se mide:</b> ${e.medidas.map((m) => h(m.nombre)).filter(Boolean).join(", ") || "nada todavía"}</p><p><b>Busca:</b> ${nf(e.plazas)} personas de ${e.edadMin} a ${e.edadMax} años</p></div>`; };
+const editor = () => banda("", `<h1>${ed.id ? "Editar estudio" : "Crea tu estudio"}</h1><nav class="pasos" aria-label="Pasos">${PASOS.map((p, i) => `<button data-h="paso" data-n="${i}"${i === ed.paso ? ' aria-current="step"' : ""}>${p}</button>`).join("")}</nav><div class="taller"><form data-f="crear"><h2>${PASOS[ed.paso]}</h2>${pasoHtml()}<div class="error" role="alert"></div><p class="botones">${ed.paso ? '<button type="button" class="btn hueco" data-h="paso" data-n="' + (ed.paso - 1) + '">Atrás</button>' : ""}${ed.paso < 4 ? '<button class="btn">Seguir</button>' : `<button class="btn"${faltas(limpiar(ed.e)).length ? " disabled" : ""}>Enviar a revisión</button>`}<button type="button" class="btn hueco" data-h="borrador">Guardar borrador</button></p></form><aside aria-label="Vista previa"><p class="dato">Así se verá</p><div class="est previa">${previa()}</div></aside></div>`);
+const pintaEditor = (sube) => { guardaBorrador(); main.innerHTML = editor(); calculaTam(); if (sube) { scrollTo(0, 0); main.querySelector("h2")?.focus?.(); } };
+const calculaTam = () => { const t = document.getElementById("tam"); if (!t) return; const d = +document.getElementById("c-dif").value, s = +document.getElementById("c-sd").value; const n = d > 0 && s > 0 ? Math.min(5000, muestra(d, s) * 2) : 0; t.dataset.n = n; t.innerHTML = n ? `Necesitas unas <b>${nf(n)} personas</b> que terminen. Suma alguna más, porque siempre hay quien lo deja.` : "Escribe dos números mayores que cero."; };
+
+// ---------- Botones y formularios ----------
+const copiar = async (t, ok) => { try { await navigator.clipboard.writeText(t); decir(ok); } catch { decir("Tu navegador no ha dejado copiar. Prueba desde otra ventana."); } };
+const botones = {
+  categoria: async (b) => { filtro.cat = b.dataset.cat; for (const x of b.parentNode.children) x.setAttribute("aria-pressed", x === b); repinta(); },
+  votar: async (b) => { if (!quien) return ir("entrar"); await llamar("votar", { id: b.dataset.id }); await pintar(true); },
+  predecir: async (b) => { if (!quien) return ir("entrar"); await llamar("predecir", { id: b.dataset.id, opcion: +b.dataset.op }); await pintar(true); },
+  compartir: (b) => copiar(location.href.split("#")[0] + "#estudio-" + b.dataset.id, "Enlace copiado. Pásaselo a quien quieras."),
+  salir: async (b) => { await llamar("salir", { id: b.dataset.id }); decir("Te has retirado y hemos borrado tus registros."); await pintar(true); },
+  cerrar: async (b) => { await llamar("cerrar", { id: b.dataset.id }); decir("Estudio cerrado. El resultado ya es público."); await pintar(); },
+  borrarEstudio: async (b) => { await llamar("borrarEstudio", { id: b.dataset.id }); await pintar(true); },
+  borrarCuenta: async () => { await llamar("borrarCuenta"); quien = null; decir("Hemos borrado tu cuenta y tus datos."); ir("inicio"); },
+  fuera: async () => { await llamar("fuera"); quien = null; ir("inicio"); },
+  semilla: async () => { decir(`Estudios cargados: ${await llamar("semilla")}.`); await pintar(true); },
+  avanzar: async (b) => { adelanto += +b.dataset.n; recuerda.set("lp-adelanto", adelanto); await pintar(true); },
+  reiniciar: async () => { db.reiniciar(); adelanto = 0; recuerda.set("lp-adelanto", null); recuerda.set("lp-borrador", null); ed = nuevo(); await sembrarDemo(db, "tu", Date.now()); decir("Demostración reiniciada."); await pintar(); },
+  otroCorreo: async () => { correoPedido = ""; await pintar(); },
+  csv: async (b) => {
+    const { estudio: e, personas: ps } = await llamar("datosEstudio", { id: b.dataset.id });
+    // Un texto que empieza por = + - @ se ejecutaría como fórmula en una hoja de cálculo.
+    const c = (v) => { const s = typeof v === "string" && /^[=+\-@\t]/.test(v) ? "'" + v : String(v ?? ""); return `"${s.replaceAll('"', '""')}"`; };
+    const filas = [["persona", "grupo", "momento", ...e.medidas.map((m) => m.nombre), ...e.durante], ...ps.flatMap((p) => p.registros.map((r) => [p.codigo, e.grupos[p.grupo].nombre, typeof r.dia === "number" ? r.dia + 1 : r.dia, ...e.medidas.map((m) => r.valores[m.id]), ...e.durante.map((_, i) => (r.dia === "final" || r.cumple[i] === undefined ? "" : r.cumple[i] ? 1 : 0))]))];
+    await copiar(filas.map((f) => f.map(c).join(",")).join("\n"), `Copiadas ${filas.length - 1} filas. Pégalas en una hoja de cálculo.`);
+  },
+  paso: (b) => { ed.paso = +b.dataset.n; pintaEditor(true); },
+  anadir: (b) => { const l = b.dataset.l; if (ed.e[l].length < (l === "antes" ? 15 : 10)) ed.e[l].push(l === "antes" ? { pregunta: "", debe: true } : ""); pintaEditor(); document.getElementById(`e-${l}-${ed.e[l].length - 1}${l === "antes" ? "-pregunta" : ""}`)?.focus(); },
+  quitar: (b) => { const l = ed.e[b.dataset.l], [x] = l.splice(+b.dataset.n, 1); if (x.principal) (l.find((m) => m.tipo !== "texto") ?? {}).principal = true; pintaEditor(); },
+  medida: (b) => { const [nombre, tipo, min, max, unidad] = SUGERIDAS[+b.dataset.n] ?? ["", "escala", 1, 10, ""]; ed.e.medidas.push({ nombre, tipo, min, max, unidad, cuando: "diario", principal: false }); pintaEditor(); document.getElementById(`e-medidas-${ed.e.medidas.length - 1}-nombre`)?.focus(); },
+  usarTam: () => { const n = +document.getElementById("tam").dataset.n; if (n) { ed.e.plazas = Math.max(10, n); pintaEditor(); } },
+  borrador: async () => { await llamar("guardarEstudio", { id: ed.id, estudio: ed.e }); recuerda.set("lp-borrador", null); ed = nuevo(); decir("Borrador guardado en tu panel."); ir("mi-panel"); },
+};
+const cambios = {
+  ordenar: (x) => { filtro.orden = x.value; repinta(); },
+  plantilla: (x) => { const p = estudiosBase().find((e) => e.id === x.value); ed.e = p ? { ...vacio(), ...p, fuentes: p.fuentes.length ? p.fuentes : vacio().fuentes } : vacio(); delete ed.e.id; delete ed.e.dibujo; pintaEditor(); },
+  tipo: (x) => { ed.e.tipo = x.value; if (x.value === "azar" && ed.e.grupos.length < 2) ed.e.grupos.push(vacio().grupos[1]); if (x.value !== "azar") ed.e.grupos.length = 1; pintaEditor(); },
+  principal: (x) => { ed.e.medidas.forEach((m, i) => (m.principal = i === +x.dataset.n)); guardaBorrador(); },
+};
+const envios = {
+  proponer: async (f, d) => { if (!quien) return ir("entrar"); await llamar("proponer", { texto: d.get("texto") }); decir("Propuesta añadida, con tu voto."); await pintar(true); },
+  apuntarse: async (f, d) => {
+    const e = await llamar("estudio", { id: f.dataset.id }), respuestas = e.antes.map((_, i) => d.get("r" + i) === "si"), no = motivos(e, d.get("edad"), respuestas);
+    if (no.length) { f.querySelector(".error").innerHTML = `<p><b>Este estudio no es para ti ahora mismo.</b> No cumples esto:</p>${li(no)}<p>Es por tu seguridad o para que los datos se puedan comparar. <a href="#estudios">Mira otros estudios</a>.</p>`; return; }
+    await llamar("apuntarse", { id: e.id, edad: +d.get("edad"), respuestas, consiento: d.get("consiento") === "on", zona: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    decir("Ya estás dentro. Anota tu primer día."); ir("mi-panel");
+  },
+  registrar: async (f, d) => {
+    const dia = isNaN(f.dataset.dia) ? f.dataset.dia : +f.dataset.dia, valores = {}, cumple = [...f.querySelectorAll("input[type=checkbox]")].map((c) => c.checked);
+    for (const [k, v] of d) if (/^m\d+$/.test(k)) valores[k] = v;
+    await llamar("registrar", { id: f.dataset.id, dia, valores, cumple }); decir("Guardado. Gracias."); await pintar(true);
+  },
+  codigo: async (f, d) => { await llamar("codigo", { email: d.get("email") }); correoPedido = d.get("email"); await pintar(); document.getElementById("codigo")?.focus(); },
+  entrar: async (f, d) => { await llamar("entrar", { email: correoPedido, codigo: d.get("codigo"), mayor: d.get("mayor") === "on" }); correoPedido = ""; quien = await llamar("yo"); location.hash === "#entrar" ? ir("mi-panel") : await pintar(); },
+  revisar: async (f, d, b) => { await llamar("revisar", { id: f.dataset.id, aprobar: b.value === "si", nota: d.get("nota") }); decir(b.value === "si" ? "Aprobado. Ya busca participantes." : "Devuelto con tu nota."); await pintar(true); },
+  crear: async () => {
+    if (ed.paso < 4) { ed.paso++; return pintaEditor(true); }
+    await llamar("guardarEstudio", { id: ed.id, estudio: ed.e, enviar: true, declaro: true });
+    recuerda.set("lp-borrador", null); ed = nuevo(); decir("Enviado. Un médico lo revisará antes de abrirlo."); ir("mi-panel");
+  },
+};
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-h]");
+  if (!b) return;
+  if (b.dataset.seguro && !b.dataset.listo) { b.dataset.listo = 1; const t = b.textContent; b.textContent = b.dataset.seguro; setTimeout(() => { delete b.dataset.listo; b.textContent = t; }, 4000); return; }
+  try { await botones[b.dataset.h](b); } catch (e) { decir(mensaje(e)); }
+});
+document.addEventListener("submit", async (ev) => {
+  const f = ev.target.closest("[data-f]");
+  if (!f) return;
+  ev.preventDefault();
+  const b = ev.submitter ?? f.querySelector(".btn"), er = f.querySelector(".error"), bs = [...f.querySelectorAll("button")].filter((x) => !x.disabled), d = new FormData(f);
+  if (er) er.textContent = "";
+  for (const x of bs) x.disabled = true;
+  try { await envios[f.dataset.f](f, d, b); } catch (e) { er ? (er.textContent = mensaje(e)) : decir(mensaje(e)); }
+  for (const x of bs) x.disabled = false;
+});
+document.addEventListener("input", (ev) => {
+  const x = ev.target;
+  if (x.dataset.i === "buscar") { filtro.q = x.value; repinta(); }
+  if (x.dataset.i === "tam") calculaTam();
+  if (!x.dataset.k) return;
+  pon(x.dataset.k, x.dataset.k.endsWith(".debe") ? x.value === "true" : x.value);
+  guardaBorrador();
+  const p = main.querySelector(".previa"); if (p) p.innerHTML = previa();
+});
+document.addEventListener("change", (ev) => {
+  const x = ev.target;
+  if (x.dataset.c) cambios[x.dataset.c](x);
+  if (/^medidas\.\d+\.tipo$/.test(x.dataset.k ?? "")) { const m = ed.e.medidas[+x.dataset.k.split(".")[1]]; if (m.tipo === "escala") Object.assign(m, { min: 1, max: 10 }); if (m.tipo === "numero") Object.assign(m, { min: 0, max: 1000 }); pintaEditor(); }
+});
+async function repinta() { const es = (await llamar("estudios")).filter((e) => e.estado === "abierto"), l = document.getElementById("lista"); if (l) l.innerHTML = listado(es); }
+
+// ---------- Rutas ----------
+const TITULOS = { inicio: "", estudios: "Estudios", resultados: "Resultados", crear: "Crear estudio", "mi-panel": "Mi panel", seguridad: "Seguridad", privacidad: "Tus datos", entrar: "Entrar", revision: "Revisión" };
+const NOMBRE = document.title;
+const ir = (r) => { if (location.hash === "#" + r) return pintar(); location.hash = r; };
+let turno = 0;
+async function pintar(quieto) {
+  const mio = ++turno, r = decodeURIComponent(location.hash.slice(1)) || "inicio";
+  const [, base, id] = /^(estudio|participar|gestion|crear)-(.+)$/.exec(r) ?? [, r === "ideas" ? "inicio" : r];
+  let x;
+  try { x = base === "entrar" ? (quien ? (location.hash = "mi-panel", "") : entrada()) : Object.hasOwn(vistas, base) ? await vistas[base](id) : null; if (x === null) throw new Fallo("no-existe"); }
+  catch (e) { x = banda("", `<h1>No se puede mostrar</h1><p>${h(mensaje(e))}</p><p><a class="btn" href="#estudios">Ver los estudios</a></p>`); }
+  if (mio !== turno) return;
+  main.innerHTML = x;
+  if (base === "crear") calculaTam();
+  document.title = TITULOS[base] ? `${TITULOS[base]} · ${NOMBRE}` : NOMBRE;
+  for (const a of document.querySelectorAll(".top nav a")) a.toggleAttribute("aria-current", a.hash === "#" + r);
+  if (!quieto) { r === "ideas" ? document.getElementById("ideas")?.scrollIntoView() : scrollTo(0, 0); }
+}
+addEventListener("hashchange", () => pintar());
+(async () => {
+  if (DEMO) { if (db.vacio()) await sembrarDemo(db, "tu", Date.now()); }
+  else quien = await llamar("yo").catch(() => null);
+  await pintar();
+})();
