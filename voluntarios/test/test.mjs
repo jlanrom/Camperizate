@@ -5,7 +5,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { calcular, muestra, faltas, avisos } from "../public/app/servicio.js";
+import { calcular, conclusion, limpiar, muestra, riguroso, faltas, avisos } from "../public/app/servicio.js";
 import { estudiosBase, sembrarDemo } from "../public/app/semilla.js";
 
 const raiz = fileURLToPath(new URL("..", import.meta.url));
@@ -54,7 +54,7 @@ assert.equal((await pide("lista-espera", { email: "a@b.es", pais: "ES", idioma: 
 // Semilla: entra en revisión, nada público hasta que se aprueba
 const medico = await entra("medico@x.test"), autora = await entra("autora@x.test"), otro = await entra("otro@x.test");
 assert.equal((await pide("semilla", {}, autora)).error, "sin-permiso");
-assert.equal((await pide("semilla", {}, medico)).ok, 10);
+assert.equal((await pide("semilla", {}, medico)).ok, 18);
 assert.equal((await pide("semilla", {}, medico)).ok, 0);
 assert.deepEqual((await pide("estudios")).ok, []);
 assert.ok(!JSON.stringify((await pide("cola", {}, medico)).ok).includes("ejemplo"));
@@ -144,7 +144,17 @@ assert.equal(calcular(eT, pers.slice(0, 8)).suficiente, false);
 assert.equal(muestra(1, 2), 64);
 assert.ok(avisos({ ...e0, titulo: "Tomar melatonina" }).some((a) => a.includes("suplementos")));
 
+// Conclusiones: la regla se aplica igual si lo bueno es subir o bajar
+const eH = { tipo: "azar", hipotesis: "x", minima: 4, mejor: "menos" }, ver = (dif, m, e = eH) => conclusion(e, { suficiente: true, dif, bajo: dif - m, alto: dif + m });
+assert.deepEqual([ver(-6, 3), ver(-4, 5), ver(-1, 2), ver(-3, 2), ver(5, 3), ver(-9, 8)], ["ayuda", "duda", "poco", "ayuda-poco", "peor", "ayuda"]);
+assert.equal(ver(6, 3, { ...eH, mejor: "mas" }), "ayuda");
+assert.equal(ver(6, 3, { ...eH, hipotesis: "" }), null);
+const serios = estudiosBase().filter(riguroso);
+assert.equal(serios.length, 8);
+for (const e of serios) assert.ok(e.utilidad && e.fuentes.length && e.plazas >= 2 * muestra(e.minima, e.desviacion), e.id);
+assert.ok(faltas(limpiar({ ...serios[0], plazas: 20 })).some(([p]) => p === 1));
+
 // Los estudios de la demostración declaran su resultado como simulado
-const docs = {}; await sembrarDemo({ put: async (t, i, d) => { (docs[t] ??= {})[i] = d; } }, "yo", reloj);
+const docs = {}; await sembrarDemo({ get: async () => null, put: async (t, i, d) => { (docs[t] ??= {})[i] = d; } }, "yo", reloj);
 assert.ok(docs.estudio["cafe-90"].resultado.simulado && docs.estudio["cafe-90"].resultado.suficiente);
 console.log("Todo correcto · resultado simulado del café:", JSON.stringify(docs.estudio["cafe-90"].resultado));

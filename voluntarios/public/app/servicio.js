@@ -3,7 +3,7 @@
 
 export const MIN_GRUPO = 5; // Con menos personas por grupo no se publica ninguna media: podría identificar a alguien.
 export const VERSION_CONSENTIMIENTO = "2026-12-26";
-export const CATEGORIAS = { frio: "Frío", comida: "Comida", sueno: "Sueño", deporte: "Deporte", mente: "Mente", luz: "Luz y sol", otro: "Otros" };
+export const CATEGORIAS = { frio: "Frío", comida: "Comida", sueno: "Sueño", deporte: "Deporte", mente: "Mente", luz: "Luz y sol", corazon: "Corazón y azúcar", dolor: "Dolor", otro: "Otros" };
 
 export class Fallo extends Error {
   constructor(codigo, detalle) { super(codigo); this.codigo = codigo; this.detalle = detalle; }
@@ -29,15 +29,19 @@ const enlace = (u) => (/^https:\/\/[^\s"'<>]+$/.test(String(u ?? "").trim()) ? S
 export function limpiar(e = {}) {
   const azar = e.tipo !== "observacional";
   const medidas = lista(e.medidas, 8).map((m, i) => {
-    const tipo = ["numero", "escala", "sino", "texto"].includes(m.tipo) ? m.tipo : "escala";
+    const tipo = ["numero", "escala", "sino", "texto", "reaccion"].includes(m.tipo) ? m.tipo : "escala";
+    const ayuda = txt(m.ayuda, 240);
+    if (tipo === "reaccion") return { id: "m" + i, nombre: txt(m.nombre, 120), ayuda, tipo, min: 100, max: 2000, unidad: "ms", cuando: ["diario", "extremos", "final"].includes(m.cuando) ? m.cuando : "diario", principal: !!m.principal };
     const min = tipo === "sino" ? 0 : num(m.min, -1e5, 1e5, tipo === "escala" ? 1 : 0);
-    return { id: "m" + i, nombre: txt(m.nombre, 120), tipo, min, max: tipo === "sino" ? 1 : num(m.max, -1e5, 1e5, tipo === "escala" ? 10 : 1000),
+    return { id: "m" + i, nombre: txt(m.nombre, 120), ayuda, tipo, min, max: tipo === "sino" ? 1 : num(m.max, -1e5, 1e5, tipo === "escala" ? 10 : 1000),
       unidad: txt(m.unidad, 20), cuando: ["diario", "extremos", "final"].includes(m.cuando) ? m.cuando : "diario", principal: !!m.principal };
   });
   return {
     titulo: txt(e.titulo, 110), gancho: txt(e.gancho, 260), categoria: CATEGORIAS[e.categoria] ? e.categoria : "otro",
     evidencia: txt(e.evidencia, 600), fuentes: lista(e.fuentes, 4).map((f) => ({ nombre: txt(f.nombre, 80), url: enlace(f.url) })).filter((f) => f.url),
     tipo: azar ? "azar" : "observacional",
+    hipotesis: azar ? txt(e.hipotesis, 300) : "", utilidad: txt(e.utilidad, 400),
+    minima: num(e.minima, 0, 1e5, 0), desviacion: num(e.desviacion, 0, 1e5, 0), mejor: e.mejor === "menos" ? "menos" : "mas",
     grupos: lista(e.grupos, azar ? 2 : 1).map((g) => ({ nombre: txt(g.nombre, 60), pauta: txt(g.pauta, 300) })),
     basal: ent(e.basal, 0, 7, 3), duracion: ent(e.duracion, 3, 28, 14), plazas: ent(e.plazas, 10, 5000, 60), minutos: ent(e.minutos, 1, 60, 2),
     edadMin: ent(e.edadMin, 18, 99, 18), edadMax: ent(e.edadMax, 18, 99, 75),
@@ -61,6 +65,11 @@ export function faltas(e) {
   n(p.length === 1 && p[0].tipo !== "texto", 2, "Marca una sola medida principal. No puede ser un texto libre.");
   n(e.antes.length, 3, "Pon al menos una condición para participar.");
   n(e.parar.length >= 10, 3, "Explica cuándo debe parar una persona.");
+  if (e.hipotesis) {
+    const ok = e.minima > 0 && e.desviacion > 0;
+    n(ok, 1, "Una hipótesis necesita la mejora mínima que importa y cuánto varía la gente.");
+    n(!ok || e.plazas >= 2 * muestra(e.minima, e.desviacion), 1, "Con tan poca gente no se puede comprobar la hipótesis. Usa el número calculado.");
+  }
   n(e.edadMax >= e.edadMin, 3, "La edad máxima no puede ser menor que la mínima.");
   return f;
 }
@@ -78,7 +87,7 @@ const SENALES = [
 export function avisos(e) {
   const t = [e.titulo, ...e.grupos.flatMap((g) => [g.nombre, g.pauta]), ...e.durante].join(" · ");
   const a = SENALES.filter(([r]) => r.test(t)).map(([, m]) => m);
-  if (!e.antes.some((r) => /embaraz/i.test(r.pregunta))) a.push("No preguntas por el embarazo antes de participar.");
+  if (e.edadMin < 55 && !e.antes.some((r) => /embaraz/i.test(r.pregunta))) a.push("No preguntas por el embarazo antes de participar.");
   if (!e.antes.some((r) => /enfermedad|diagn[oó]stic|m[eé]dic/i.test(r.pregunta))) a.push("No preguntas por enfermedades antes de participar.");
   return a;
 }
@@ -93,6 +102,17 @@ export function motivos(e, edad, respuestas = []) {
 
 /** Personas por grupo para detectar una diferencia (80 % de potencia, 5 % de error). */
 export const muestra = (diferencia, desviacion) => Math.ceil(15.7 * (desviacion / diferencia) ** 2 + 1);
+
+/** Plazas para que terminen suficientes, contando con que un 20 % lo deja. */
+export const plazasPara = (diferencia, desviacion) => Math.ceil((2 * muestra(diferencia, desviacion)) / 0.8);
+export const riguroso = (e) => e.tipo === "azar" && !!e.hipotesis && e.minima > 0;
+
+/** Veredicto de un estudio con hipótesis, según la regla fijada antes de empezar. Grupo A frente a grupo B. */
+export function conclusion(e, r) {
+  if (!riguroso(e) || !r.suficiente) return null;
+  const s = e.mejor === "menos" ? -1 : 1, mejora = s * r.dif, [bajo, alto] = [s * r.bajo, s * r.alto].sort((a, b) => a - b);
+  return alto < 0 ? "peor" : bajo > 0 && mejora >= e.minima ? "ayuda" : alto < e.minima ? "poco" : bajo > 0 ? "ayuda-poco" : "duda";
+}
 
 // ---------- Resultados ----------
 const media = (v) => v.reduce((a, b) => a + b, 0) / v.length;

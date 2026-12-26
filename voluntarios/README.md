@@ -16,7 +16,7 @@ Catálogo de estudios, inscripción con requisitos, registro diario, creador de 
 | Archivo | Qué hace |
 | --- | --- |
 | `public/app/servicio.js` | Reglas: validación, sorteo, permisos, estadística. Lo usan el navegador (demostración) y el Worker (servicio real) |
-| `public/app/semilla.js` | Los diez estudios de partida, con sus fuentes, y los datos de la demostración |
+| `public/app/semilla.js` | Los 18 estudios de partida (ocho con hipótesis y regla de conclusión), con sus fuentes, y los datos de la demostración |
 | `public/app/app.js`, `dibujos.js`, `app.css` | Pantallas e ilustraciones |
 | `src/index.js`, `src/almacen-d1.js` | API, acceso por código de correo y base de datos D1 |
 

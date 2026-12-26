@@ -7,7 +7,6 @@ export function almacenLocal() {
   const guardar = () => { clearTimeout(espera); espera = setTimeout(() => { try { localStorage.setItem(CLAVE, JSON.stringify(t)); } catch { /* idem */ } }, 0); };
   const copia = (x) => (x === undefined ? null : structuredClone(x));
   return {
-    vacio: () => !t.estudio,
     reiniciar: () => { t = {}; guardar(); },
     async get(tipo, id) { return copia(t[tipo]?.[id]?.d); },
     async list(tipo, { padre, usuario } = {}) { return Object.values(t[tipo] ?? {}).filter((f) => (padre === undefined || f.p === padre) && (usuario === undefined || f.u === usuario)).map((f) => copia(f.d)); },
