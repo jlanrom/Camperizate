@@ -5,8 +5,9 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { calcular, conclusion, limpiar, muestra, riguroso, faltas, avisos } from "../public/app/servicio.js";
+import { calcular, conclusion, limpiar, muestra, riguroso, faltas, avisos, terminan, totalDias, etapaDe, ordenes, tocaEn } from "../public/app/servicio.js";
 import { estudiosBase, sembrarDemo } from "../public/app/semilla.js";
+import { BANCO } from "../public/app/banco.js";
 
 const raiz = fileURLToPath(new URL("..", import.meta.url));
 async function carga(abierto) {
@@ -51,14 +52,15 @@ assert.equal((await pide("constructor")).s, 404);
 assert.equal((await pide("panel")).s, 401);
 assert.equal((await pide("lista-espera", { email: "a@b.es", pais: "ES", idioma: "en", mayor: true, consiente: true })).s, 200);
 
-// Semilla: entra en revisión, nada público hasta que se aprueba
+// Semilla: entra en revisión. Hasta que se aprueba no hay nada abierto: solo se ven los que están en preparación y el descartado
 const medico = await entra("medico@x.test"), autora = await entra("autora@x.test"), otro = await entra("otro@x.test");
 assert.equal((await pide("semilla", {}, autora)).error, "sin-permiso");
-assert.equal((await pide("semilla", {}, medico)).ok, 18);
+assert.equal((await pide("semilla", {}, medico)).ok, 63);
+assert.equal((await pide("cola", {}, medico)).ok.length, 39);
 assert.equal((await pide("semilla", {}, medico)).ok, 0);
-assert.deepEqual((await pide("estudios")).ok, []);
-assert.ok(!JSON.stringify((await pide("cola", {}, medico)).ok).includes("ejemplo"));
-for (const e of estudiosBase()) assert.deepEqual(faltas(e), [], e.id);
+assert.deepEqual([...new Set((await pide("estudios")).ok.map((e) => e.estado))].sort(), ["descartado", "preparacion"]);
+assert.ok(!JSON.stringify((await pide("cola", {}, medico)).ok).includes('"ejemplo"'));
+for (const e of estudiosBase()) if (e.estado !== "descartado") assert.deepEqual(faltas(e), [], e.id);
 
 // Crear, enviar, rechazar, corregir y aprobar
 const e0 = { ...estudiosBase().find((e) => e.id === "sin-redes"), plazas: 14, alFinal: ["Cuestionario"], medidas: [{ nombre: "Ánimo", tipo: "escala", min: 1, max: 10, cuando: "diario", principal: true }, { nombre: "Peso", tipo: "numero", min: 30, max: 200, cuando: "extremos" }], ejemplo: 999, estado: "abierto", autor: "x" };
@@ -71,7 +73,7 @@ assert.equal((await pide("revisar", { id, aprobar: false, nota: "Falta concretar
 assert.equal((await pide("guardarEstudio", { id, estudio: e0, enviar: true, declaro: true }, otro)).error, "no-existe");
 assert.equal((await pide("guardarEstudio", { id, estudio: e0, enviar: true, declaro: true }, autora)).s, 200);
 assert.equal((await pide("revisar", { id, aprobar: true }, medico)).s, 200);
-const lista = (await pide("estudios")).ok;
+const lista = (await pide("estudios")).ok.filter((e) => e.estado === "abierto");
 assert.deepEqual([lista.length, lista[0].inscritos, "autor" in lista[0]], [1, 0, false]); // sin participantes inventados
 assert.equal((await pide("guardarEstudio", { id, estudio: e0 }, autora)).error, "no-editable");
 
@@ -144,17 +146,44 @@ assert.equal(calcular(eT, pers.slice(0, 8)).suficiente, false);
 assert.equal(muestra(1, 2), 64);
 assert.ok(avisos({ ...e0, titulo: "Tomar melatonina" }).some((a) => a.includes("suplementos")));
 
+// En preparación: se apoya, no admite gente, y solo el equipo médico lo pasa a revisión
+const gaf = (await pide("estudios")).ok.find((x) => x.titulo.startsWith("¿Las gafas")).id;
+await pide("interesa", { id: gaf }, otro);
+assert.equal((await pide("estudio", { id: gaf }, otro)).ok.interesados, 1);
+assert.ok((await pide("participar", { id: gaf, edad: 30, respuestas: [], consiento: true }, otro)).error);
+assert.ok((await pide("preparado", { id: gaf }, otro)).error);
+assert.ok(!(await pide("preparado", { id: gaf }, medico)).error);
+assert.ok((await pide("cola", {}, medico)).ok.some((x) => x.id === gaf));
+
 // Conclusiones: la regla se aplica igual si lo bueno es subir o bajar
 const eH = { tipo: "azar", hipotesis: "x", minima: 4, mejor: "menos" }, ver = (dif, m, e = eH) => conclusion(e, { suficiente: true, dif, bajo: dif - m, alto: dif + m });
 assert.deepEqual([ver(-6, 3), ver(-4, 5), ver(-1, 2), ver(-3, 2), ver(5, 3), ver(-9, 8)], ["ayuda", "duda", "poco", "ayuda-poco", "peor", "ayuda"]);
 assert.equal(ver(6, 3, { ...eH, mejor: "mas" }), "ayuda");
 assert.equal(ver(6, 3, { ...eH, hipotesis: "" }), null);
 const serios = estudiosBase().filter(riguroso);
-assert.equal(serios.length, 8);
-for (const e of serios) assert.ok(e.utilidad && e.fuentes.length && e.plazas >= 2 * muestra(e.minima, e.desviacion), e.id);
+assert.equal(serios.length, 56);
+for (const e of serios) assert.ok(e.utilidad && e.fuentes.length && e.plazas >= terminan(e) && !faltas(e).length, e.id);
+
+// El banco: sus 50 códigos, sin repetir, y quien no está listo dice qué le falta
+assert.deepEqual(BANCO.map((e) => e.ref).sort((a, b) => a - b), Array.from({ length: 50 }, (_, i) => i + 1));
+assert.equal(new Set(estudiosBase().map((e) => e.id)).size, 63);
+assert.equal(BANCO.filter((e) => e.estado === "preparacion" && e.necesita).length, 23);
+
+// Estudios cruzados: cada persona pasa por todas las opciones, los órdenes están equilibrados y en los descansos no se anota
+for (const e of estudiosBase().filter((x) => x.cruzado)) for (const [s] of ordenes(e).entries()) {
+  const dias = Array.from({ length: totalDias(e) }, (_, d) => etapaDe(e, s, d));
+  e.grupos.forEach((_, i) => assert.equal(dias.filter((d) => d.opcion === i).length, e.duracion * e.ciclos, e.id));
+}
+for (const n of [2, 3, 4]) { const o = ordenes({ cruzado: true, grupos: Array(n) }); for (let c = 0; c < n; c++) for (let i = 0; i < n; i++) assert.equal(o.filter((x) => x[c] === i).length, o.length / n); }
+const eC = limpiar({ ...estudiosBase().find((e) => e.id === "diario-de-gratitud") });
+assert.equal(tocaEn(eC, 0, 22).medidas.length + tocaEn(eC, 0, 22).reglas.length, 0);
+// Diferencias emparejadas calculadas a mano: -2, -1, -3, -2, -2 → media -2
+const eP = { cruzado: true, ciclos: 1, descanso: 0, basal: 0, duracion: 1, grupos: [{}, {}], medidas: [{ id: "m0", principal: true, cuando: "diario", nombre: "x" }] };
+const kP = calcular(eP, [[1, 3], [2, 3], [1, 4], [5, 7], [3, 5]].map((v) => ({ grupo: 0, regs: v.map((x, dia) => ({ dia, valores: { m0: x } })) })));
+assert.ok(kP.suficiente && Math.abs(kP.dif + 2) < 1e-9 && kP.bajo > -3 && kP.alto < -1, JSON.stringify(kP));
 assert.ok(faltas(limpiar({ ...serios[0], plazas: 20 })).some(([p]) => p === 1));
 
 // Los estudios de la demostración declaran su resultado como simulado
 const docs = {}; await sembrarDemo({ get: async () => null, put: async (t, i, d) => { (docs[t] ??= {})[i] = d; } }, "yo", reloj);
-assert.ok(docs.estudio["cafe-90"].resultado.simulado && docs.estudio["cafe-90"].resultado.suficiente);
-console.log("Todo correcto · resultado simulado del café:", JSON.stringify(docs.estudio["cafe-90"].resultado));
+assert.ok(docs.estudio["sin-ultraprocesados"].resultado.simulado && docs.estudio["sin-ultraprocesados"].resultado.suficiente);
+console.log("Todo correcto · resultado simulado:", JSON.stringify(docs.estudio["sin-ultraprocesados"].resultado));

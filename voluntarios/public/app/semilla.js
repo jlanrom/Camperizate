@@ -1,5 +1,6 @@
 // Estudios de partida. Son propuestas: en el servicio real entran en «revisión» y un médico decide si se abren.
 import { calcular, limpiar, plazasPara } from "./servicio.js";
+import { BANCO } from "./banco.js";
 
 const DOI = "https://doi.org/";
 const f = (nombre, doi) => ({ nombre, url: DOI + doi });
@@ -40,16 +41,6 @@ const BASE = [
     antes: [{ pregunta: "¿Sueles comer a lo largo de 12 horas o más?", debe: true }, { pregunta: "¿Tienes o has tenido un trastorno de la conducta alimentaria?", debe: false }, { pregunta: "¿Tienes diabetes, bajo peso o tomas medicación que va con comida?", debe: false }, NO_EMBARAZO, NO_ENFERMEDAD],
     durante: ["He seguido el horario de mi grupo", "No me he saltado comidas para adelgazar"], alFinal: ["Decir qué horario mantendrías"],
     parar: "Come si te mareas, tiemblas o te notas débil. Deja el estudio si la comida empieza a preocuparte.", limites: "No medimos el peso ni la salud a largo plazo." },
-  { id: "luz-manana", dibujo: "sol", categoria: "luz", plazas: 70, ejemplo: 29, votosEjemplo: [33, 3, 12], minutos: 2,
-    titulo: "¿Quince minutos de luz natural al levantarte te hacen dormir mejor?",
-    gancho: "Es el consejo estrella de los podcasts de salud. Es gratis y casi nadie lo ha probado en serio.",
-    evidencia: "Un estudio observacional vio que quienes toman más sol por la mañana se duermen antes y dicen dormir mejor. No demuestra que la luz sea la causa.",
-    fuentes: [f("Menezes-Júnior y otros, 2025", "10.1186/s12889-025-24618-8")],
-    grupos: [{ nombre: "Luz al levantarte", pauta: "Sal a la calle 15 minutos durante la primera hora despierto. Vale con nubes. No mires al sol." }, { nombre: "Mañana de siempre", pauta: "Sigue con tu rutina habitual." }],
-    medidas: [esc("Calidad del sueño de anoche", P), n("Minutos al aire libre antes de las 10:00", 240, "min"), n("Hora a la que te acostaste", 24, "h")],
-    antes: [{ pregunta: "¿Pasas menos de 15 minutos al aire libre antes de las 10:00?", debe: true }, { pregunta: "¿Trabajas de noche o por turnos?", debe: false }, { pregunta: "¿Tienes sensibilidad al sol, por la piel o por una medicación?", debe: false }, NO_EMBARAZO, NO_ENFERMEDAD],
-    durante: ["He seguido la pauta de mi grupo", "Me he protegido si el sol quemaba"], alFinal: ["Contar qué te costó más"],
-    parar: "Ponte a la sombra si notas que la piel te quema. Deja el estudio si te salen manchas o ronchas.", limites: "Los días nublados y la estación cambian la luz que recibe cada persona." },
   { id: "pesas-o-cardio", dibujo: "pesa", categoria: "deporte", plazas: 90, ejemplo: 48, votosEjemplo: [29, 27, 14], basal: 3, duracion: 28, minutos: 2,
     titulo: "¿Pesas o cardio? Cuál te deja de mejor humor",
     gancho: "Veinte minutos, tres días por semana, durante cuatro semanas. Que gane el mejor.",
@@ -80,36 +71,6 @@ const BASE = [
     antes: [{ pregunta: "¿Comes ultraprocesados casi todos los días?", debe: true }, { pregunta: "¿Tienes o has tenido un trastorno de la conducta alimentaria?", debe: false }, NO_EMBARAZO, NO_ENFERMEDAD],
     durante: ["He seguido la pauta de mi grupo", "He comido hasta quedar satisfecho"], alFinal: ["Contar qué alimento echaste más de menos"],
     parar: "Deja el estudio si te mareas o si la comida empieza a preocuparte.", limites: "Cocinar más cambia también horarios y gasto, no solo la comida." },
-  { id: "movil-fuera", dibujo: "noche", categoria: "sueno", plazas: 60, ejemplo: 51, votosEjemplo: [46, 2, 9], minutos: 1,
-    titulo: "¿Dejar el móvil 30 minutos antes de acostarte te ayuda a dormir?",
-    gancho: "Todos sabemos que deberíamos. Pocos lo han comprobado.",
-    evidencia: "Un ensayo piloto de cuatro semanas dice que sí, pero solo participaron 38 personas.",
-    fuentes: [f("He y otros, 2020", "10.1371/journal.pone.0228756")],
-    grupos: [{ nombre: "Sin móvil", pauta: "Deja el móvil fuera de tu alcance desde 30 minutos antes de acostarte." }, { nombre: "Rutina de siempre", pauta: "Usa el móvil como sueles." }],
-    medidas: [n("Minutos que tardaste en dormirte", 240, "min", P), esc("Calidad del sueño de anoche")],
-    antes: [{ pregunta: "¿Usas el móvil en la cama casi todas las noches?", debe: true }, { pregunta: "¿Necesitas tenerlo a mano por trabajo o para cuidar de alguien?", debe: false }, NO_EMBARAZO, NO_ENFERMEDAD],
-    durante: ["He seguido la pauta de mi grupo"], alFinal: ["Decir si vas a seguir haciéndolo"],
-    parar: "Deja el estudio si duermes peor varias noches seguidas.", limites: "El tiempo que tardas en dormirte es una estimación tuya." },
-  { id: "lista-tareas", dibujo: "lista", categoria: "sueno", plazas: 60, ejemplo: 18, votosEjemplo: [21, 6, 15], minutos: 6,
-    titulo: "¿Escribir lo que tienes pendiente te ayuda a dormirte antes?",
-    gancho: "Vaciar la cabeza en un papel suena bien. ¿O te desvela más?",
-    evidencia: "En un laboratorio, 57 jóvenes durmieron una noche. Quienes escribieron sus tareas pendientes se durmieron antes que quienes escribieron las terminadas.",
-    fuentes: [f("Scullin y otros, 2018", "10.1037/xge0000374")],
-    grupos: [{ nombre: "Lo pendiente", pauta: "Antes de acostarte, escribe 5 minutos lo que tienes que hacer." }, { nombre: "Lo hecho", pauta: "Antes de acostarte, escribe 5 minutos lo que ya has hecho." }],
-    medidas: [n("Minutos que tardaste en dormirte", 240, "min", P), esc("Calidad del sueño de anoche")],
-    antes: [{ pregunta: "¿Repasar tus pendientes por la noche te genera mucha ansiedad?", debe: false }, { pregunta: "¿Puedes escribir 5 minutos cada noche?", debe: true }, NO_EMBARAZO, NO_ENFERMEDAD],
-    durante: ["He escrito mi lista antes de acostarme"], alFinal: ["Decir si vas a seguir escribiendo"],
-    parar: "Deja de escribir si te pone nervioso.", limites: "Los dos grupos escriben: no sabremos si es mejor que no escribir nada." },
-  { id: "cafe-90", dibujo: "cafe", categoria: "comida", plazas: 60, ejemplo: 60, minutos: 1,
-    titulo: "¿Esperar 90 minutos para el café evita el bajón de la tarde?",
-    gancho: "Uno de los consejos más repetidos en redes sobre el café.",
-    evidencia: "Una revisión de 2024 no encontró pruebas de que retrasar el café evite el bajón. Varios de sus autores declaran vínculos con el sector de los suplementos.",
-    fuentes: [f("Antonio y otros, 2024", "10.1080/15502783.2024.2323919")],
-    grupos: [{ nombre: "Esperar 90 minutos", pauta: "Primer café 90 minutos después de levantarte." }, { nombre: "Café al levantarte", pauta: "Primer café en los primeros 30 minutos." }],
-    medidas: [{ nombre: "Somnolencia a las 16:00", tipo: "escala", min: 1, max: 9, cuando: "diario", ...P }, n("Cafés que has tomado hoy", 12, "")],
-    antes: [{ pregunta: "¿Tomas café a diario por la mañana?", debe: true }, NO_EMBARAZO, NO_ENFERMEDAD],
-    durante: ["He tomado el primer café a la hora de mi grupo"], alFinal: ["Decir a qué hora lo tomarás ahora"],
-    parar: "Si te duele la cabeza por esperar, toma el café y deja el estudio.", limites: "Todos saben en qué grupo están, y eso influye en la somnolencia que anotan." },
   // ---------- Con hipótesis: regla de conclusión y tamaño fijados de antemano ----------
   { id: "respirar-tension", dibujo: "tension", categoria: "corazon", ejemplo: 73, votosEjemplo: [34, 5, 21], basal: 7, duracion: 28, minutos: 15, minima: 4, desviacion: 8, mejor: "menos",
     titulo: "¿Respirar despacio 10 minutos al día baja la tensión?",
@@ -195,23 +156,11 @@ const BASE = [
     antes: [{ pregunta: "¿Tu móvil o reloj cuenta los pasos y lo llevas casi todo el día?", debe: true }, { pregunta: "¿Andas menos de 8.000 pasos la mayoría de los días?", debe: true }, { pregunta: "¿Tienes una lesión o enfermedad que te impida andar 30 minutos?", debe: false }, NO_EMBARAZO],
     durante: ["He escrito la frase de mi grupo", "He llevado encima el contador"], alFinal: ["Decir si seguirás escribiendo el plan"],
     parar: "Deja de andar si te duele el pecho, te mareas o cojeas. Llama al 112 si el dolor de pecho no se pasa.", limites: "Saber que alguien cuenta tus pasos ya anima a andar. Eso afecta a los dos grupos por igual." },
-  { id: "paseo-cena", dibujo: "glucosa", categoria: "corazon", ejemplo: 26, votosEjemplo: [27, 4, 6], basal: 3, duracion: 14, minutos: 18, minima: 10, desviacion: 20, mejor: "menos",
-    titulo: "¿Pasear después de cenar baja más el azúcar que pasear antes?",
-    gancho: "Mismo paseo, distinta hora. Para quienes ya llevan un sensor de glucosa.",
-    hipotesis: "En adultos sin diabetes, caminar 15 minutos justo después de cenar reduce el pico de glucosa más que caminar los mismos 15 minutos antes.",
-    utilidad: "Si solo cambia la hora y mejora el resultado, es un consejo fácil de dar a cualquiera que ya pasea.",
-    evidencia: "Una revisión de ocho ensayos vio menos subida de glucosa al caminar después de comer que antes. Sumaban 116 personas, casi la mitad con diabetes, medían el efecto inmediato y tenían alto riesgo de sesgo. Falta probarlo en casa y durante días.",
-    fuentes: [f("Engeroff y otros, 2023", "10.1007/s40279-022-01808-7")],
-    grupos: [{ nombre: "Paseo después", pauta: "Camina 15 minutos a paso normal. Empieza antes de que pase media hora desde que acabas de cenar." }, { nombre: "Paseo antes", pauta: "Camina 15 minutos a paso normal en la hora antes de cenar." }],
-    medidas: [n("Glucosa más alta en las 2 horas tras cenar", 400, "mg/dL", { min: 40, ...P, ayuda: "Mira la gráfica del sensor desde el primer bocado hasta dos horas después y anota el punto más alto." }), n("Glucosa justo antes de cenar", 400, "mg/dL", { min: 40 }), { nombre: "¿Has cenado algo parecido a lo de siempre?", tipo: "sino", cuando: "diario" }],
-    antes: [{ pregunta: "¿Llevas ya un sensor de glucosa y te quedan al menos 17 días de uso?", debe: true }, { pregunta: "¿Tienes diabetes o tomas medicación para el azúcar?", debe: false }, { pregunta: "¿Puedes caminar 15 minutos seguidos sin molestias?", debe: true }, { pregunta: "¿Tienes alguna otra enfermedad del corazón o del metabolismo?", debe: false }, NO_EMBARAZO],
-    durante: ["He dado el paseo a la hora de mi grupo", "No he cambiado lo que ceno por el estudio"], alFinal: ["Anotar la marca del sensor", "Decir a qué hora pasearás ahora"],
-    parar: "Siéntate y come algo si tiemblas, sudas o te mareas. Pide cita médica si tu glucosa supera 200 varias veces.", limites: "Los sensores tienen error, y cada persona cena algo distinto." },
 ];
 
 export const IDEAS = [["¿Dormir la siesta te quita sueño por la noche?", 64], ["¿Ducharse por la noche ayuda a dormir más que hacerlo por la mañana?", 38], ["¿Andar 10.000 pasos se nota más que andar 7.000?", 87], ["¿Escuchar música te hace rendir más al estudiar?", 45], ["¿Meditar 10 minutos al día baja el estrés en dos semanas?", 72]];
 
-export const estudiosBase = () => BASE.map(({ id, dibujo, ejemplo, votosEjemplo, mio, ...e }) => ({ ...limpiar({ tipo: "azar", basal: 3, duracion: 14, plazas: e.minima && plazasPara(e.minima, e.desviacion), ...e }), id, dibujo }));
+export const estudiosBase = () => [...BASE, ...BANCO].map(({ id, dibujo, ejemplo, votosEjemplo, mio, estado, ref, ...e }) => ({ ...limpiar({ tipo: "azar", basal: 3, duracion: 14, plazas: e.minima && plazasPara(e), ...e }), id, dibujo, ...(estado && { estado }) }));
 
 // ---------- Demostración ----------
 function azar(semilla) { // Generador fijo: la demostración sale igual en cada navegador.
@@ -236,11 +185,11 @@ function simular(e, cuantos, semilla, avance) {
 
 /** Añade los estudios que falten y sus datos inventados, sin tocar lo que ya haya. Solo se usa en la demostración. */
 export async function sembrarDemo(db, yo, ahora) {
-  const extra = Object.fromEntries(BASE.map((b) => [b.id, b]));
+  const extra = Object.fromEntries([...BASE, ...BANCO].map((b) => [b.id, b]));
   for (const e of estudiosBase()) {
     if (await db.get("estudio", e.id)) continue;
-    const x = extra[e.id], d = { ...e, estado: "abierto", creado: ahora, autor: x.mio ? yo : null, ejemplo: x.ejemplo, votosEjemplo: x.votosEjemplo };
-    if (e.id === "cafe-90") Object.assign(d, { estado: "cerrado", resultado: { ...calcular(e, simular(e, 60, 7, false)), simulado: true } });
+    const x = extra[e.id], d = { ...e, estado: e.estado ?? "abierto", creado: ahora, autor: x.mio ? yo : null, ejemplo: x.ejemplo, votosEjemplo: x.votosEjemplo };
+    if (e.id === "sin-ultraprocesados") Object.assign(d, { estado: "cerrado", resultado: { ...calcular(e, simular(e, 60, 7, false)), simulado: true } });
     await db.put("estudio", e.id, d, { usuario: d.autor });
     if (!x.mio) continue;
     const gente = simular(e, 43, 21, true);

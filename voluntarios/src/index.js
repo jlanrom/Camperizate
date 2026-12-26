@@ -52,10 +52,10 @@ async function api(ruta, d, req, env) {
     return json(200, { ok: true }, galleta("", 0));
   }
   const ctx = { db: almacenD1(env.DB), yo: s?.id ?? null, admin, ahora };
-  if (ruta === "semilla") { // Carga los estudios de partida para que el equipo médico los revise uno a uno.
+  if (ruta === "semilla") { // Carga los estudios de partida: los listos entran en revisión médica; los que están en preparación se ven, pero no admiten gente.
     if (!admin) throw new Fallo("sin-permiso");
     let n = 0;
-    for (const e of estudiosBase()) if (await ctx.db.put("estudio", e.id, { ...e, estado: "revision", autor: s.id, creado: ahora }, { usuario: s.id, nuevo: true })) n++;
+    for (const e of estudiosBase()) if (await ctx.db.put("estudio", e.id, { ...e, estado: e.estado ?? "revision", autor: s.id, creado: ahora }, { usuario: s.id, nuevo: true })) n++;
     return json(200, { ok: n });
   }
   if (!Object.hasOwn(acciones, ruta)) return json(404, { error: "no-existe" });

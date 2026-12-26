@@ -1,5 +1,5 @@
 // Almacén de la demostración: todo queda en este navegador.
-const CLAVE = "lp-demo-1";
+const CLAVE = "lp-demo-2";
 export function almacenLocal() {
   let t = {};
   try { t = JSON.parse(localStorage.getItem(CLAVE)) ?? {}; } catch { /* sin almacenamiento: vive en memoria */ }
