@@ -44,7 +44,7 @@ esc = html.escape
 
 LLMS_TXT = """# Lifes Campers — camperización de furgonetas en Málaga
 
-> Taller de camperización integral de furgonetas grandes en Málaga (Carril de la Serrería, 7, 29004). Camperizaciones completas y homologadas desde 24.900 €, con entrega en unos 3 meses y garantía; también reparación de campers.
+> Taller de camperización integral de furgonetas grandes en Málaga (Carril de la Serrería, 7, 29004). Camperizaciones completas y homologadas desde 24.900 €, con un plazo de entrega actual de unos 5 meses (se confirma al consultar) y garantía; también reparación de campers.
 
 - [Camperización integral](https://camperizacionmalaga.com/camperizacion-integral/): qué incluye, área por área
 - [Furgonetas](https://camperizacionmalaga.com/furgonetas/): Fiat Ducato, Peugeot Boxer, Citroën Jumper, Mercedes Sprinter, VW Crafter, Renault Master, Iveco Daily, Ford Transit
@@ -442,12 +442,12 @@ def page_home():
     <p class="kicker">Lifes Campers · Camperización integral a medida</p>
     <h1>Camperización de furgonetas en Málaga</h1>
     <p class="lead"><strong>Tu casa sobre ruedas, hecha a mano de principio a fin.</strong></p>
-    <p class="lead">Lifes Campers es un taller de camperización integral en Málaga (Carril de la Serrería, 7). Transformamos furgonetas grandes —Fiat Ducato, Peugeot Boxer, Citroën Jumper, Mercedes Sprinter, VW Crafter, Renault Master, Iveco Daily y Ford Transit— en campers completas y homologadas, desde 24.900 € y con entrega en unos 3 meses. Todo se hace en nuestro taller: aislamiento, mobiliario, energía solar con baterías de litio, agua, cocina, baño y descanso, con garantía.</p>
+    <p class="lead">Lifes Campers es un taller de camperización integral en Málaga (Carril de la Serrería, 7). Transformamos furgonetas grandes —Fiat Ducato, Peugeot Boxer, Citroën Jumper, Mercedes Sprinter, VW Crafter, Renault Master, Iveco Daily y Ford Transit— en campers completas y homologadas, desde 24.900 €. El plazo de entrega actual es de unos 5 meses; te lo confirmamos en el momento de la consulta. Todo se hace en nuestro taller: aislamiento, mobiliario, energía solar con baterías de litio, agua, cocina, baño y descanso, con garantía.</p>
     <div class="actions">
       <a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{WA_SVG}Escríbenos por WhatsApp</a>
       <a class="btn btn-line" href="/trabajos/">Ver trabajos</a>
     </div>
-    <ul class="trust"><li>Homologación incluida</li><li>Plazas legales</li><li>Garantía</li><li>Entrega en 3 meses</li></ul>
+    <ul class="trust"><li>Homologación incluida</li><li>Plazas legales</li><li>Garantía</li><li>Entrega en unos 5 meses</li></ul>
   </div>
   <div class="hero-img">{pic("interior-camper-cama-cocina-azulejo-verde", eager=True)}</div>
 </div></section>
@@ -472,7 +472,7 @@ def page_home():
     <div>
       <p class="label">Camperización integral · desde</p>
       <p class="amount">{PRICE}</p>
-      <p class="note">Homologación y garantía incluidas · Entrega en 3 meses</p>
+      <p class="note">Homologación y garantía incluidas · Entrega actual: unos 5 meses</p>
       <p class="muted" style="font-size:.95rem">{PRICE_NOTE}</p>
       <p>Camperización integral sobre tu furgoneta tipo Ducato, Boxer, Jumper, Sprinter, Crafter o Transit. ¿Aún no la tienes? Te ayudamos a encontrarla.</p>
       <div class="actions"><a class="btn btn-dark" href="/camperizacion-integral/">Ver todo lo que incluye</a></div>
@@ -522,7 +522,7 @@ def page_integral():
         ("¿El precio incluye la furgoneta?", "No. El precio (desde 24.900 €) es el de la camperización integral completa sobre tu furgoneta. Si todavía no la tienes, te ayudamos a encontrar la base adecuada."),
         ("¿Por qué varía el precio?", "La configuración básica cuesta 24.900 € en L2H2 y L3H2, y 26.000 € en L4H2. Con un equipamiento más avanzado llega hasta 26.300 €. La homologación está incluida siempre."),
         ("¿En qué furgonetas trabajáis?", "Nos centramos en furgonetas grandes desde L2H2: Fiat Ducato, Peugeot Boxer, Citroën Jumper, Opel Movano, Renault Master, Volkswagen Crafter, Mercedes Sprinter, Ford Transit e Iveco Daily."),
-        ("¿Cuánto se tarda?", "Unos 3 meses desde la reserva hasta la entrega de tu camper, lista y homologada."),
+        ("¿Cuánto se tarda?", "Ahora mismo, unos 5 meses desde la reserva hasta la entrega de tu camper, lista y homologada. El plazo varía según la carga del taller: te lo confirmamos en el momento de la consulta."),
         ("¿Está incluida la homologación?", "Sí. Preparamos y gestionamos el proyecto de homologación completo, incluidas las plazas traseras homologadas para viajar en regla."),
         ("¿Se puede personalizar el equipamiento?", "Sí. El equipamiento es orientativo y se adapta a tu furgoneta y a cómo viajas. El precio final depende de la configuración que acordemos."),
         ("¿Cómo se paga?", "Una reserva de 1.000 € para bloquear tu hueco de producción, un 40 % al comenzar, un 40 % con el grueso del trabajo avanzado y el 20 % restante a la entrega."),
@@ -540,9 +540,9 @@ def page_integral():
     {cr}
     <p class="kicker">Qué incluye la camperización</p>
     <h1>Camperización integral de furgonetas</h1>
-    <p class="lead"><strong>Una camperización integral en Lifes Campers cuesta desde 24.900 €, está homologada y se entrega en unos 3 meses.</strong> Incluye aislamiento, mobiliario, energía solar con baterías de litio, agua, cocina y baño, hechos en nuestro taller de Málaga.</p>
+    <p class="lead"><strong>Una camperización integral en Lifes Campers cuesta desde 24.900 €, está homologada y, ahora mismo, se entrega en unos 5 meses.</strong> El plazo te lo confirmamos al consultar. Incluye aislamiento, mobiliario, energía solar con baterías de litio, agua, cocina y baño, hechos en nuestro taller de Málaga.</p>
     <p class="lead">Todo lo que necesitas para viajar con autonomía y comodidad, montado y homologado en nuestro taller de Málaga. Este es nuestro equipamiento de serie, área por área.</p>
-    <ul class="trust"><li>Homologación incluida</li><li>Plazas legales</li><li>Garantía</li><li>Entrega en 3 meses</li></ul>
+    <ul class="trust"><li>Homologación incluida</li><li>Plazas legales</li><li>Garantía</li><li>Entrega en unos 5 meses</li></ul>
   </div>
   <div class="hero-img">{pic("interior-camper-cocina-madera-dinette", eager=True)}</div>
 </div></section>
@@ -559,7 +559,7 @@ def page_integral():
       <p class="amount">{PRICE}</p>
       <p class="muted" style="font-size:.95rem">{PRICE_NOTE}</p>
       <p>Camperización integral con todo el equipamiento de esta página, sobre tu furgoneta o te ayudamos a encontrarla.</p>
-      <p class="note">3 meses de plazo, de la reserva a la entrega de tu camper.</p>
+      <p class="note">Plazo actual: unos 5 meses de la reserva a la entrega. Consúltalo, porque varía según la carga del taller.</p>
     </div>
     <div>{pic("cama-camper-transversal")}</div>
   </div>
@@ -648,7 +648,7 @@ def page_van(v):
     <div>
       <p class="label">Camperización integral sobre {esc(v["name"])} · desde</p>
       <p class="amount">{PRICE}</p>
-      <p class="note">Homologación y garantía incluidas · Entrega en 3 meses</p>
+      <p class="note">Homologación y garantía incluidas · Entrega actual: unos 5 meses</p>
       <p class="muted" style="font-size:.95rem">{PRICE_NOTE}</p>
       <p>Aislamiento, mobiliario en HPL marino, 200 Ah de litio con solar de 400 W, agua con 200 l, cocina, baño, calefacción y homologación. Precio de la camperización, sin la furgoneta.</p>
       <div class="actions"><a class="btn btn-dark" href="/camperizacion-integral/">Ver el equipamiento completo</a></div>

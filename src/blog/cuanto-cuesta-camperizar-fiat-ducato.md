@@ -74,7 +74,7 @@ Sí. Una camperización integral es una reforma del vehículo y tiene que pasar 
 
 ### ¿Cuánto tarda una camperización integral?
 
-Unos tres meses desde la reserva hasta la entrega. En cada reserva te confirmamos el plazo estimado.
+Ahora mismo, unos cinco meses desde la reserva hasta la entrega. El plazo varía según la carga del taller: te lo confirmamos en el momento de la consulta.
 
 ---
 

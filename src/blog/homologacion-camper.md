@@ -15,7 +15,7 @@ Al camperizar una furgoneta se le añaden muebles fijos, una cama, cocina, agua,
 
 ### 1. Camperizamos la furgoneta
 
-Primero se hace la camperización completa en el taller. Desde la reserva hasta tener la camper terminada son unos tres meses.
+Primero se hace la camperización completa en el taller. Desde la reserva hasta tener la camper terminada son, ahora mismo, unos cinco meses (te lo confirmamos al consultar).
 
 ### 2. Proyecto técnico
 

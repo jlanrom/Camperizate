@@ -56,7 +56,7 @@ Algunas opciones van aparte, como la [cama eléctrica elevable](/cama-elevable-c
 
 ## Plazos y forma de pago
 
-Unos tres meses desde la reserva hasta la entrega. Se paga así: 1.000 € de reserva para bloquear tu hueco, un 40 % al empezar, otro 40 % con el trabajo avanzado y el 20 % restante a la entrega.
+Ahora mismo, unos cinco meses desde la reserva hasta la entrega; te confirmamos el plazo en el momento de la consulta. Se paga así: 1.000 € de reserva para bloquear tu hueco, un 40 % al empezar, otro 40 % con el trabajo avanzado y el 20 % restante a la entrega.
 
 ## Preguntas frecuentes
 
