@@ -41,6 +41,19 @@ LEGAL_UPDATED = "2026-10-09"  # cambia esta fecha cuando modifiques los textos l
 esc = html.escape
 
 
+
+LLMS_TXT = """# Lifes Campers — camperización de furgonetas en Málaga
+
+> Taller de camperización integral de furgonetas grandes en Málaga (Carril de la Serrería, 7, 29004). Camperizaciones completas y homologadas desde 24.900 €, con entrega en unos 3 meses y garantía; también reparación de campers.
+
+- [Camperización integral](https://camperizacionmalaga.com/camperizacion-integral/): qué incluye, área por área
+- [Furgonetas](https://camperizacionmalaga.com/furgonetas/): Fiat Ducato, Peugeot Boxer, Citroën Jumper, Mercedes Sprinter, VW Crafter, Renault Master, Iveco Daily, Ford Transit
+- [Precio de camperizar una Fiat Ducato](https://camperizacionmalaga.com/cuanto-cuesta-camperizar-fiat-ducato/)
+- [Trabajos](https://camperizacionmalaga.com/trabajos/): camperizaciones entregadas
+- [Reparación de campers](https://camperizacionmalaga.com/reparacion-camper-andalucia/)
+- [Contacto](https://camperizacionmalaga.com/contacto/)
+"""
+
 def wa(text=None, num=None):
     from urllib.parse import quote
     return f"https://wa.me/{num or WA_NUM}?text={quote(text or UI[LANG]['wa_msg'])}"
@@ -426,9 +439,10 @@ def page_home():
     body = f"""
 <section class="hero"><div class="wrap">
   <div>
-    <p class="kicker">Camperización integral a medida en Málaga</p>
-    <h1>Tu casa sobre ruedas, hecha a mano de principio a fin.</h1>
-    <p class="lead">Camperizamos furgonetas grandes —Ducato, Boxer, Jumper, Movano, Crafter, Sprinter y similares— con todo incluido: aislamiento, mobiliario, energía solar, agua, cocina, baño y descanso. Con homologación y garantía, para que invertir sea una alegría y no un riesgo.</p>
+    <p class="kicker">Lifes Campers · Camperización integral a medida</p>
+    <h1>Camperización de furgonetas en Málaga</h1>
+    <p class="lead"><strong>Tu casa sobre ruedas, hecha a mano de principio a fin.</strong></p>
+    <p class="lead">Lifes Campers es un taller de camperización integral en Málaga (Carril de la Serrería, 7). Transformamos furgonetas grandes —Fiat Ducato, Peugeot Boxer, Citroën Jumper, Mercedes Sprinter, VW Crafter, Renault Master, Iveco Daily y Ford Transit— en campers completas y homologadas, desde 24.900 € y con entrega en unos 3 meses. Todo se hace en nuestro taller: aislamiento, mobiliario, energía solar con baterías de litio, agua, cocina, baño y descanso, con garantía.</p>
     <div class="actions">
       <a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{WA_SVG}Escríbenos por WhatsApp</a>
       <a class="btn btn-line" href="/trabajos/">Ver trabajos</a>
@@ -526,6 +540,7 @@ def page_integral():
     {cr}
     <p class="kicker">Qué incluye la camperización</p>
     <h1>Camperización integral de furgonetas</h1>
+    <p class="lead"><strong>Una camperización integral en Lifes Campers cuesta desde 24.900 €, está homologada y se entrega en unos 3 meses.</strong> Incluye aislamiento, mobiliario, energía solar con baterías de litio, agua, cocina y baño, hechos en nuestro taller de Málaga.</p>
     <p class="lead">Todo lo que necesitas para viajar con autonomía y comodidad, montado y homologado en nuestro taller de Málaga. Este es nuestro equipamiento de serie, área por área.</p>
     <ul class="trust"><li>Homologación incluida</li><li>Plazas legales</li><li>Garantía</li><li>Entrega en 3 meses</li></ul>
   </div>
@@ -1096,7 +1111,8 @@ def main():
                    f"<priority>{prio.get(p, '0.6' if ('furgonetas' in p or '/en/vans/' in p or p in lastmod) else '0.3')}</priority></url>"
                    for p in pages)
     write("/sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    write("/robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    write("/robots.txt", f"User-agent: *\nAllow: /\n\n# Resumen para asistentes de IA: {SITE}/llms.txt\nSitemap: {SITE}/sitemap.xml\n")
+    write("/llms.txt", LLMS_TXT.format(site=SITE))
     # URLs de la web antigua (WordPress) que redirigen a su equivalente nuevo
     write("/_redirects", "\n".join([
         f"/resena/ {REVIEW_URL} 302",
