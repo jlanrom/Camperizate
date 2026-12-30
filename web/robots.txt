@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# Resumen para asistentes de IA: https://camperizacionmalaga.com/llms.txt
 Sitemap: https://camperizacionmalaga.com/sitemap.xml
