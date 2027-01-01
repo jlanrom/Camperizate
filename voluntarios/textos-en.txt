@@ -1,0 +1,495 @@
+# Textos de pantalla en inglés: «español ⇒ inglés», uno por línea. build.py los aplica a app.js y servicio.js,
+# y se detiene si una línea ya no existe en el código o si queda algo en español.
+
+# --- servicio.js ---
+{ frio: "Frío", comida: "Comida", sueno: "Sueño", deporte: "Deporte", mente: "Mente", luz: "Luz y sol", corazon: "Corazón y azúcar", dolor: "Dolor", resfriado: "Resfriados", boca: "Dientes y boca", habitos: "Hábitos", concentracion: "Concentración", otro: "Otros" } ⇒ { sueno: "Sleep", comida: "Food", concentracion: "Focus", mente: "Mind", corazon: "Heart & glucose", deporte: "Exercise", frio: "Cold", habitos: "Habits", resfriado: "Colds", boca: "Teeth & mouth", dolor: "Pain", luz: "Light & sun", otro: "Other" }
+"Necesitas reloj de sueño o actividad" ⇒ "Needs a sleep or activity tracker"
+"Necesitas sensor de glucosa" ⇒ "Needs a glucose sensor"
+"Necesitas un aparato de medida" ⇒ "Needs a measuring device"
+unidad: "cifras" ⇒ unidad: "digits"
+Escribe la pregunta con al menos 12 letras. ⇒ Write your question with at least 12 characters.
+Explica en una o dos frases por qué interesa. ⇒ Say why it matters in one or two sentences.
+Di qué hace cada grupo. ⇒ Say what each group does.
+Los días que no cuentan tienen que ser menos que los de la pauta. ⇒ The days that do not count must be fewer than the study days.
+Añade al menos una medida y ponles nombre a todas. ⇒ Add at least one measure and name them all.
+En cada medida, el máximo tiene que ser mayor que el mínimo. ⇒ In each measure, the maximum must be higher than the minimum.
+Marca una sola medida principal. No puede ser un texto libre. ⇒ Choose a single main measure. It cannot be free text.
+Si cada persona prueba todas las opciones, la medida principal se anota cada día o al acabar cada etapa. ⇒ If everyone tries every option, the main measure must be logged every day or at the end of each stage.
+Pon al menos una condición para participar. ⇒ Add at least one requirement to take part.
+Explica cuándo debe parar una persona. ⇒ Explain when a person should stop.
+Una hipótesis necesita la mejora mínima que importa y cuánto varía la gente. ⇒ A hypothesis needs the smallest improvement that matters and how much people vary.
+Con tan poca gente no se puede comprobar la hipótesis. Usa el número calculado. ⇒ That is too few people to test the hypothesis. Use the calculated number.
+La edad máxima no puede ser menor que la mínima. ⇒ The maximum age cannot be lower than the minimum.
+Menciona medicación. La plataforma no prueba medicamentos ni cambios de tratamiento. ⇒ It mentions medication. We do not test medicines or changes in treatment.
+Menciona suplementos o sustancias. No se prueban dosis. ⇒ It mentions supplements or substances. We do not test doses.
+El frío intenso y aguantar la respiración pueden causar desmayos o arritmias. Solo se admite observar a quien ya lo practica. ⇒ Intense cold and breath-holding can cause fainting or heart rhythm problems. We only accept observing people who already do it.
+Los ayunos prolongados no se admiten. Excluye los trastornos de la conducta alimentaria y la diabetes. ⇒ Long fasts are not accepted. Exclude people with eating disorders or diabetes.
+Incluye protección frente a quemaduras y golpes de calor. ⇒ Include protection against burns and heatstroke.
+El ejercicio extremo no se admite. ⇒ Extreme exercise is not accepted.
+No se admite quitar horas de sueño. ⇒ Cutting sleep is not accepted.
+No preguntas por el embarazo antes de participar. ⇒ You do not ask about pregnancy before people join.
+No preguntas por enfermedades antes de participar. ⇒ You do not ask about health conditions before people join.
+Este estudio es para personas de ${e.edadMin} a ${e.edadMax} años. ⇒ This study is for people aged ${e.edadMin} to ${e.edadMax}.
+
+# --- app.js: avisos ---
+No hay conexión con el servidor. Revisa tu internet y vuelve a intentarlo. ⇒ We cannot reach the server. Check your connection and try again.
+Algo ha fallado por nuestra parte. Inténtalo de nuevo en unos minutos. ⇒ Something went wrong on our side. Try again in a few minutes.
+Este estudio acaba de llenarse. Hay otros que buscan gente. ⇒ This study just filled up. Others still need people.
+Ya participas en este estudio. Lo tienes en tu panel. ⇒ You are already in this study. Find it under My studies.
+Este estudio ya no admite cambios. ⇒ This study can no longer be changed.
+No puedes participar en un estudio que has creado tú. ⇒ You cannot join a study you created.
+Ese día ya no se puede anotar. Solo valen hoy y ayer. ⇒ You can no longer log that day. Only today and yesterday count.
+Marca la casilla de consentimiento para seguir. ⇒ Tick the consent box to continue.
+Ese día es de descanso: no hay nada que anotar. ⇒ That is a rest day: there is nothing to log.
+Escribe la pregunta con al menos 10 letras. ⇒ Write your question with at least 10 characters.
+Ya has propuesto 20 preguntas. Gracias, con esas tenemos para un rato. ⇒ You have already suggested 20 questions. Thank you, that will keep us busy for a while.
+El código no es correcto o ha caducado. Pide otro si hace falta. ⇒ That code is wrong or has expired. Ask for another one if you need it.
+Acabamos de enviarte un código. Espera un minuto para pedir otro. ⇒ We just sent you a code. Wait a minute before asking for another.
+Revisa el correo: parece que falta algo. ⇒ Check your email address: something seems to be missing.
+No hemos podido enviar el correo. Inténtalo más tarde. ⇒ We could not send the email. Try again later.
+Explica el motivo en al menos 10 letras. ⇒ Explain why in at least 10 characters.
+Marca las dos casillas para enviarlo. ⇒ Tick both boxes to submit it.
+No encontramos lo que buscas. Puede que se haya retirado. ⇒ We cannot find what you are looking for. It may have been removed.
+Este estudio ya no se puede cambiar. ⇒ This study can no longer be edited.
+Revisa este dato: ${e.detalle}. ⇒ Check this value: ${e.detalle}.
+
+# --- piezas ---
+`Faltan ${nf(falta(e))}` : "Completo" ⇒ `${nf(falta(e))} ${falta(e) === 1 ? "spot" : "spots"} left` : "Full"
+${nf(e.inscritos)} de ${nf(e.plazas)} personas${DEMO && e.inscritos ? " (ejemplo)" ⇒ ${nf(e.inscritos)} of ${nf(e.plazas)} people${DEMO && e.inscritos ? " (example)"
+"persona lo espera" : "personas lo esperan"}${DEMO && e.interesados ? " (ejemplo)" ⇒ "person is waiting for it" : "people are waiting for it"}${DEMO && e.interesados ? " (example)"
+ min al día${riguroso(e) ? "<br><b>Con hipótesis científica</b>" ⇒  min a day${riguroso(e) ? "<br><b>Testing a hypothesis</b>"
+"<br>En inglés" ⇒ "<br>In Spanish"
+Ya participas</p> ⇒ You are in</p>
+"Opción" : "Grupo" ⇒ "Option" : "Group"
+<p>Fuentes: ⇒ <p>Sources:
+borrador: "Borrador" ⇒ borrador: "Draft"
+revision: "En revisión médica" ⇒ revision: "In medical review"
+"Abierto, busca gente" ⇒ "Open, looking for people"
+cerrado: "Terminado" ⇒ cerrado: "Finished"
+"Devuelto con cambios" ⇒ "Sent back with changes"
+preparacion: "En preparación" ⇒ preparacion: "Coming soon"
+descartado: "No lo vamos a probar" ⇒ descartado: "We will not test this"
+"día" : "días"}`; ⇒ "day" : "days"}`;
+diario: "cada día", etapa: "al acabar cada etapa", extremos: "al empezar y al terminar", final: "al terminar" ⇒ diario: "every day", etapa: "at the end of each stage", extremos: "at the start and at the end", final: "at the end"
+<b>(medida principal)</b> ⇒ <b>(main measure)</b>
+Un orden de ejemplo. El tuyo sale del sorteo. ⇒ One possible order. Yours is assigned at random.
+(e.minima === 1 ? " punto" : " puntos") ⇒ (e.minima === 1 ? " point" : " points")
+${p.unidad ? " " + p.unidad : ⇒ ${p.unidad ? (p.unidad === "%" ? "%" : " " + p.unidad) :
+u = r.unidad ? " " + r.unidad : "" ⇒ u = r.unidad ? (r.unidad === "%" ? "%" : " " + r.unidad) : ""
+ puntos porcentuales` ⇒  percentage points`
+<h2>La hipótesis</h2> ⇒ <h2>The hypothesis</h2>
+<h3>Para qué servirá</h3> ⇒ <h3>Why it matters</h3>
+<h3>Cuánta gente hace falta</h3><p>Tienen que terminar unas ${nf(n)} personas. Buscamos ${nf(e.plazas)} porque siempre hay quien lo deja. ⇒ <h3>How many people we need</h3><p>About ${nf(n)} people have to finish. We are looking for ${nf(e.plazas)} because some always drop out.
+Bastan menos personas porque cada una se compara consigo misma.  ⇒ Fewer people are enough because each one is compared with themselves. 
+El cálculo supone que ${e.cruzado ? "la diferencia entre opciones" : "el resultado"} varía ${nf(e.desviacion, 2)} de una persona a otra (desviación típica). ⇒ The calculation assumes that ${e.cruzado ? "the difference between options" : "the result"} varies by ${nf(e.desviacion, 2)} from person to person (standard deviation).
+<h3>Qué se compara</h3><p>La conclusión sale de «${h(e.grupos[0].nombre)}» frente a «${h(e.grupos[1].nombre)}». Lo demás se publica como información añadida.</p> ⇒ <h3>What we compare</h3><p>The conclusion comes from “${h(e.grupos[0].nombre)}” versus “${h(e.grupos[1].nombre)}”. We publish the rest as extra information.</p>
+<h3>Qué concluiremos</h3> ⇒ <h3>What we will conclude</h3>
+<dt>Funciona</dt><dd>Si la mejora media es de ${h(min)} o más y el margen de error descarta que sea cero.</dd> ⇒ <dt>It works</dt><dd>If the average improvement is ${h(min)} or more and the margin of error rules out zero.</dd>
+<dt>No merece la pena</dt><dd>Si el margen de error descarta una mejora de ${h(min)}.</dd> ⇒ <dt>Not worth it</dt><dd>If the margin of error rules out an improvement of ${h(min)}.</dd>
+<dt>No está claro</dt><dd>En los demás casos: puede ayudar menos de lo útil o hacer falta más gente.</dd> ⇒ <dt>Not clear</dt><dd>In all other cases: it may help too little to be useful, or we may need more people.</dd>
+Datos simulados: este resultado es inventado para enseñar cómo será la ficha. ⇒ Simulated data: this result is made up to show what the page will look like.
+No hay datos suficientes ⇒ Not enough data
+<p>Empezaron ${r.empezaron} personas y pudimos analizar ${r.validos.join(", ")}. Hacen falta al menos ${MIN_GRUPO}${r.cruzado ? "" : " por grupo"} para publicar una media.</p> ⇒ <p>${r.empezaron} people started and we could analyze ${r.validos.join(", ")}. We need at least ${MIN_GRUPO}${r.cruzado ? "" : " per group"} to publish an average.</p>
+`Funciona: «${a}» va mejor` ⇒ `It works: “${a}” does better`
+"Ayuda, pero quizá menos de lo útil" ⇒ "It helps, but maybe too little to matter"
+poco: "No merece la pena" ⇒ poco: "Not worth it"
+`«${b}» va mejor` ⇒ `“${b}” does better`
+"Todavía no está claro" ⇒ "Still not clear"
+"No vemos una diferencia clara" : "No vemos un cambio claro" ⇒ "We see no clear difference" : "We see no clear change"
+`${r.dif > 0 ? "Más" : "Menos"} ${med} en «${a}»` ⇒ `${r.dif > 0 ? "Higher" : "Lower"} ${med} in “${a}”`
+`${r.dif > 0 ? "Sube" : "Baja"}: ${med}` : `Media: ${nf(r.dif)}${u}` ⇒ `${r.dif > 0 ? "Goes up" : "Goes down"}: ${med}` : `Average: ${nf(r.dif)}${u}`
+aria-label="Diferencia de ${nf(r.dif)}${u}, con un margen de ${nf(r.bajo)} a ${nf(r.alto)}" ⇒ aria-label="Difference of ${nf(r.dif)}${u}, with a margin from ${nf(r.bajo)} to ${nf(r.alto)}"
+`Más en «${h(b)}»` : "Baja"}</span><span>Sin diferencia</span><span>${dos ? `Más en «${h(a)}»` : "Sube"} ⇒ `Higher in “${h(b)}”` : "Goes down"}</span><span>No difference</span><span>${dos ? `Higher in “${h(a)}”` : "Goes up"}
+`La mejora media llega a ${minimo}, lo mínimo que fijamos como útil antes de empezar.` ⇒ `The average improvement reaches ${minimo}, the smallest useful effect we set before starting.`
+`Hay mejora, pero la media no llega a ${minimo}, lo mínimo que fijamos como útil.` ⇒ `There is an improvement, but the average does not reach ${minimo}, the smallest effect we set as useful.`
+`Si hay alguna mejora, es menor de ${minimo}, lo mínimo que fijamos como útil.` ⇒ `If there is any improvement, it is smaller than ${minimo}, the smallest effect we set as useful.`
+La hipótesis no se cumple: el resultado va en sentido contrario. ⇒ The hypothesis does not hold: the result goes the other way.
+`Puede que haya una mejora útil, de ${minimo} o más, o que no haya ninguna. Hace falta más gente.` ⇒ `There may be a useful improvement, of ${minimo} or more, or none at all. We need more people.`
+(r.cruzado ? "Diferencia media en cada persona" : "Diferencia entre grupos") : r.cambio ? "Cambio medio" : "Media"} en «${h(r.medida)}»: ⇒ (r.cruzado ? "Average difference within each person" : "Difference between groups") : r.cambio ? "Average change" : "Average"} in “${h(r.medida)}”:
+El valor real estaría, con un 95 % de confianza, entre ${nf(r.bajo, 2)} y ${nf(r.alto, 2)}.</p><p>Empezaron ${r.empezaron} personas. Analizamos ${r.validos.join(r.validos.length > 2 ? ", " : " y ")}, las que anotaron al menos la mitad de los días. ⇒ The true value would be, with 95% confidence, between ${nf(r.bajo, 2)} and ${nf(r.alto, 2)}.</p><p>${r.empezaron} people started. We analyzed ${r.validos.join(r.validos.length > 2 ? ", " : " and ")}: those who logged at least half of the days.
+<p>Medias: ⇒ <p>Averages:
+`«${h(x.nombre)}», ${nf(r.medias[i], 2)}${h(u)}` ⇒ `“${h(x.nombre)}”, ${nf(r.medias[i], 2)}${h(u)}`
+<b>Qué no dice:</b> ⇒ <b>What it does not say:</b>
+<b>Para qué sirve:</b> ⇒ <b>Why it matters:</b>
+No equivale a un ensayo clínico. ⇒ This is not equivalent to a clinical trial.
+
+# --- portada ---
+Duchas frías, ayuno, pesas o cardio. Pruébalo y sal de dudas ⇒ Is that wellness hack real? Help find out
+Únete a un estudio desde casa, anota un par de datos al día y descubre el resultado con todos los demás. ⇒ Coffee timing, cold showers, post-meal walks. Join a study from home, log a couple of numbers a day and see the result along with everyone else.
+Elegir un estudio</a> ⇒ Find a study</a>
+Crear el mío ⇒ Create my own
+</b> plazas libres en ${libres.length} estudios${DEMO ? " <small>Cifra de ejemplo</small>" ⇒ </b> open spots in ${libres.length} studies${DEMO ? " <small>Example figure</small>"
+"Buscan gente ahora" : "Los primeros estudios están en revisión médica" ⇒ "Looking for people now" : "The first studies are in medical review"
+Ver los ${ab.length} estudios</a> ⇒ See all ${ab.length} studies</a>
+Se abrirán en cuanto un médico los apruebe. Mientras tanto, vota qué quieres que probemos. ⇒ They will open as soon as a doctor approves them. In the meantime, vote for what you want us to test.
+<h2>Respuestas que la ciencia necesita</h2><p>Estas preguntas siguen abiertas en las revisiones científicas. Antes de empezar fijamos qué se mide, cuánta gente hace falta y qué concluiremos.</p> ⇒ <h2>Answers science still needs</h2><p>Scientific reviews leave these questions open. Before we start, we set what we measure, how many people we need and what we will conclude.</p>
+</b>Faltan ${nf(falta(e))} de ${nf(e.plazas)} personas${DEMO ? " (ejemplo)" ⇒ </b>${nf(falta(e))} of ${nf(e.plazas)} spots left${DEMO ? " (example)"
+Ver los ${rig.length} estudios con hipótesis ⇒ See all ${rig.length} hypothesis studies
+Participar es así de sencillo ⇒ Taking part is this simple
+<h3>Comprueba si encajas</h3><p>Unas preguntas rápidas. Si un estudio no es seguro para ti, te lo decimos.</p> ⇒ <h3>Check if you fit</h3><p>A few quick questions. If a study is not safe for you, we tell you.</p>
+<h3>Un sorteo te da grupo</h3><p>Primero anotas unos días normales. Después sabes qué te toca hacer.</p> ⇒ <h3>Get a random group</h3><p>First you log a few normal days. Then you find out what to do.</p>
+<h3>Anota un par de datos al día</h3><p>Desde el móvil, en uno o dos minutos. Puedes dejarlo cuando quieras.</p> ⇒ <h3>Log a couple of numbers a day</h3><p>On your phone, in a minute or two. You can stop whenever you like.</p>
+<h3>Mira qué ha salido</h3><p>Publicamos todos los resultados, también cuando no hay diferencia.</p> ⇒ <h3>See what came out</h3><p>We publish every result, even when there is no difference.</p>
+<h2>Vienen después</h2><p>A estos les falta un socio, un material o el visto bueno de un comité. Di cuáles te interesan y los moveremos antes.</p> ⇒ <h2>Coming next</h2><p>These still need a partner, materials or ethics board approval. Tell us which ones you want and we will push those first.</p>
+Ver los ${prep.length} en preparación ⇒ See all ${prep.length} coming soon
+Así contamos un resultado ⇒ How we report a result
+Ver todos los resultados ⇒ See all results
+<h2>¿Qué probamos ahora?</h2><p>Vota la pregunta que te quite el sueño o propón otra. Las más votadas se convierten en estudio.${DEMO ? " Los votos iniciales son de ejemplo." ⇒ <h2>What should we test next?</h2><p>Vote for the question that keeps you up at night, or suggest another. The most voted become studies.${DEMO ? " The starting votes are examples."
+>Tu pregunta</label> ⇒ >Your question</label>
+¿Dormir la siesta…? ⇒ Does napping…?
+>Proponer</button> ⇒ >Suggest</button>
+aria-label="Votar: ⇒ aria-label="Vote:
+"votada" : "votar" ⇒ "voted" : "vote"
+<h2>¿Tienes una duda que nadie ha resuelto?</h2><p>Crea tu propio estudio. Tú decides qué se compara, qué datos se recogen y quién puede participar. Nosotros te ayudamos con el tamaño, el sorteo y el análisis.</p> ⇒ <h2>Got a question nobody has answered?</h2><p>Create your own study. You decide what to compare, what to log and who can join. We help with the size, the randomization and the analysis.</p>
+href="#crear">Crear un estudio</a> ⇒ href="#crear">Create a study</a>
+<h2>Nadie participa a ciegas</h2><p>Un médico revisa cada estudio antes de abrirlo. Quien lo crea ve los datos sin tu nombre ni tu correo. Si te retiras, borramos lo que anotaste.</p> ⇒ <h2>You always know what you are joining</h2><p>A doctor reviews every study before it opens. Its creator sees the data without your name or email. If you leave, we delete what you logged.</p>
+Cómo te protegemos ⇒ How we protect you
+
+# --- catálogo ---
+<h1>Estudios</h1><p>Elige uno, mira si encajas y empieza hoy mismo.</p> ⇒ <h1>Studies</h1><p>Pick one, check if you fit and start today.</p>
+<label for="q">Buscar</label> ⇒ <label for="q">Search</label>
+Ayuno, sueño, frío… ⇒ Fasting, sleep, coffee…
+>Ordenar por</label> ⇒ >Sort by</label>
+"A punto de completarse" ⇒ "Almost full"
+"Más cortos primero" ⇒ "Shortest first"
+"Menos tiempo al día" ⇒ "Least time per day"
+>Tipo de estudio</label> ⇒ >Type of study</label>
+["", "Todos"], ["serio", "Con hipótesis científica"], ["curioso", "Por curiosidad"], ["prep", "En preparación"] ⇒ ["", "All"], ["serio", "Testing a hypothesis"], ["curioso", "Out of curiosity"], ["prep", "Coming soon"]
+>Qué aparatos tienes</label> ⇒ >Devices you have</label>
+["", "Da igual"], ["nada", "Solo el móvil"], ["reloj", "Reloj que mide el sueño"], ["glucosa", "Sensor de glucosa"] ⇒ ["", "Any"], ["nada", "Just a phone"], ["reloj", "Sleep-tracking watch"], ["glucosa", "Glucose sensor"]
+aria-label="Tema" ⇒ aria-label="Topic"
+?? "Todos" ⇒ ?? "All"
+Esto no lo vamos a probar ⇒ What we will not test
+>Ver ${Math.min(12, v.length - filtro.n)} más de ${v.length}< ⇒ >Show ${Math.min(12, v.length - filtro.n)} more of ${v.length}<
+<p>No hay estudios sobre eso. Todavía.</p> ⇒ <p>No studies on that. Yet.</p>
+Crear el primero ⇒ Create the first one
+
+# --- ficha ---
+<a href="#estudios">Estudios</a> ⇒ <a href="#estudios">Studies</a>
+<h2>Qué se sabe</h2> ⇒ <h2>What we know</h2>
+Por qué no lo probamos ⇒ Why we are not testing it
+"Ya no me interesa" : "Quiero que se haga" ⇒ "I am no longer interested" : "I want this to happen"
+Ir a mi panel ⇒ Go to My studies
+Gestionar mi estudio ⇒ Manage my study
+Quiero participar</a> ⇒ Join this study</a>
+Está completo. <a href="#estudios">Mira otros estudios</a> ⇒ It is full. <a href="#estudios">See other studies</a>
+`Más con «${g.nombre}»`), "No habrá diferencia" ⇒ `Higher with “${g.nombre}”`), "There will be no difference"
+>Copiar enlace</button> ⇒ >Copy link</button>
+<h2>Resultado</h2> ⇒ <h2>Result</h2>
+<h2>Todavía no puedes apuntarte</h2><p><b>Falta:</b> ${h(e.necesita)}</p><p>¿Puedes ayudar a conseguirlo? Comparte esta ficha con quien pueda hacerlo.</p> ⇒ <h2>You cannot sign up yet</h2><p><b>What we still need:</b> ${h(e.necesita)}</p><p>Can you help us get it? Share this page with someone who can.</p>
+`Pruebas ${e.grupos.length === 2 ? "las dos opciones" : `las ${["tres", "cuatro"][e.grupos.length - 3]} opciones`}, en orden sorteado` ⇒ `You try ${e.grupos.length === 2 ? "both options" : `all ${["three", "four"][e.grupos.length - 3]} options`}, in random order`
+"Un sorteo decide qué te toca" : "Qué harás" ⇒ "Chance decides what you do" : "What you will do"
+"Un solo día." : `${totalDias(e)} días en total.` ⇒ "Just one day." : `${totalDias(e)} days in total.`
+${dias(e.basal)} de punto de partida, sin cambiar nada.  ⇒ ${dias(e.basal)} as a starting point, changing nothing. 
+${dias(e.duracion)} con cada opción${e.ciclos > 1 ? `, y se repite ${e.ciclos} veces` : ""}${e.descanso ? `. Entre una y otra, ${dias(e.descanso)} de descanso` ⇒ ${dias(e.duracion)} on each option${e.ciclos > 1 ? `, repeated ${e.ciclos} times` : ""}${e.descanso ? `. In between, ${dias(e.descanso)} of rest`
+${dias(e.duracion)} siguiendo la pauta. ⇒ ${dias(e.duracion)} following the instructions.
+ Para el resultado cuentan los días a partir del ${e.basal + e.desde + 1}. ⇒  For the result, days count from day ${e.basal + e.desde + 1}.
+ Unos ${e.minutos} min ${totalDias(e) === 1 ? "en total" : "al día"}. ⇒  About ${e.minutos} min ${totalDias(e) === 1 ? "in total" : "a day"}.
+<h2>¿Qué crees que saldrá?</h2><p>Sobre «${h(e.medidas.find((m) => m.principal)?.nombre)}». ${e.votos ? `Esto dice la gente${DEMO ? ", con votos de ejemplo" : ""}.` : "Verás lo que dicen los demás después de votar."} ⇒ <h2>What do you think will happen?</h2><p>To “${h(e.medidas.find((m) => m.principal)?.nombre)}”. ${e.votos ? `This is what people say${DEMO ? ", with example votes" : ""}.` : "You will see what others think after you vote."}
+/ total)} %</b> ⇒ / total)}%</b>
+<h2>Quién puede participar</h2><p>Personas de ${e.edadMin} a ${e.edadMax} años.</p> ⇒ <h2>Who can take part</h2><p>People aged ${e.edadMin} to ${e.edadMax}.</p>
+${r.debe ? "Sí" : "No"} ⇒ ${r.debe ? "Yes" : "No"}
+Qué anotarás ⇒ What you will log
+Durante el estudio ⇒ During the study
+No hay condiciones especiales. ⇒ There are no special conditions.
+<h2>Al terminar</h2> ⇒ <h2>At the end</h2>
+Nada más. Con tu último registro has acabado. ⇒ Nothing else. You are done with your last entry.
+Qué se sabe ya</h2> ⇒ What we already know</h2>
+Quien creó el estudio no ha añadido estudios previos. ⇒ The creator of this study has not added earlier studies.
+<h2>Cuándo parar</h2> ⇒ <h2>When to stop</h2>
+Límites del resultado ⇒ Limits of the result
+
+# --- participar ---
+Volver al estudio ⇒ Back to the study
+¿Encajas en este estudio? ⇒ Are you a good fit for this study?
+Usamos las respuestas solo para comprobarlo. No las guardamos. ⇒ We only use your answers to check. We do not store them.
+>Tu edad</label> ⇒ >Your age</label>
+[["si", "Sí"], ["no", "No"]] ⇒ [["si", "Yes"], ["no", "No"]]
+Antes de aceptar ⇒ Before you agree
+`Dura ${dias(totalDias(e))}, unos ${e.minutos} min al día. ${e.cruzado ? "Probarás todas las opciones en el orden que salga del sorteo." : e.grupos.length > 1 ? "Un sorteo decidirá tu grupo y no podrás cambiarlo." : "Seguirás con tu costumbre."}` ⇒ `It lasts ${dias(totalDias(e))}, about ${e.minutos} min a day. ${e.cruzado ? "You will try every option in a random order." : e.grupos.length > 1 ? "Your group is assigned at random and you cannot change it." : "You will keep your usual habit."}`
+Quien creó el estudio verá lo que anotes con un código, sin tu nombre ni tu correo. ⇒ The study's creator will see what you log under a code, without your name or email.
+Puedes retirarte cuando quieras. Borraremos tus registros. ⇒ You can leave whenever you like. We will delete your entries.
+No recibirás dinero ni consejo médico. ⇒ You will not receive money or medical advice.
+Para si pasa esto: ⇒ Stop if this happens:
+Lo he entendido. Quiero participar y acepto que se traten los datos de salud que anote para este estudio. ⇒ I understand. I want to take part, and I agree to the use of the health data I log for this study.
+Qué hacemos con tus datos ⇒ What we do with your data
+Empezar el estudio ⇒ Start the study
+
+# --- panel ---
+<h1>Mi panel</h1> ⇒ <h1>My studies</h1>
+<b>Solo en la demostración:</b> pasa los días para ver un estudio completo. ${adelanto ? `Has avanzado ${adelanto} ${adelanto === 1 ? "día" : "días"}.` ⇒ <b>Demo only:</b> skip ahead to see a full study. ${adelanto ? `You have skipped ${adelanto} ${adelanto === 1 ? "day" : "days"}.`
+Avanzar un día ⇒ Skip a day
+Avanzar una semana ⇒ Skip a week
+Empezar de cero ⇒ Start over
+<h2>Participo en</h2> ⇒ <h2>Studies I am in</h2>
+Todavía no estás en ningún estudio. Hay varios que buscan gente como tú. ⇒ You are not in any study yet. Several are looking for people like you.
+<h2 class="aire">He creado</h2> ⇒ <h2 class="aire">Studies I created</h2>
+"Sin título" ⇒ "Untitled"
+` · ${nf(e.inscritos)} de ${nf(e.plazas)} personas` ⇒ ` · ${nf(e.inscritos)} of ${nf(e.plazas)} people`
+Qué cambiar: ⇒ What to change:
+>Ver datos</a> ⇒ >View data</a>
+>Ver ficha</a> ⇒ >View page</a>
+>Editar</a> ⇒ >Edit</a>
+Pulsa otra vez para borrarlo ⇒ Press again to delete it
+>Borrar</button> ⇒ >Delete</button>
+Aún no has creado ningún estudio. ⇒ You have not created any studies yet.
+<h2 class="aire">Revisión médica</h2> ⇒ <h2 class="aire">Medical review</h2>
+En la demostración también puedes hacer de médico y aprobar los estudios enviados. ⇒ In the demo you can also play the doctor and approve submitted studies.
+Tienes permiso para aprobar estudios. ⇒ You can approve studies.
+Revisar estudios ⇒ Review studies
+<h2 class="aire">Mi cuenta</h2><p>Has entrado como ⇒ <h2 class="aire">My account</h2><p>Signed in as
+data-h="fuera">Salir< ⇒ data-h="fuera">Sign out<
+Pulsa otra vez: se borra todo ⇒ Press again: this deletes everything
+Borrar mi cuenta y mis datos ⇒ Delete my account and my data
+
+# --- gestión ---
+<a href="#mi-panel">Mi panel</a> ⇒ <a href="#mi-panel">My studies</a>
+Participantes y datos de ejemplo. ⇒ Example participants and data.
+<dt>Participan</dt><dd>${ps.length}<small> de ${e.plazas}</small></dd> ⇒ <dt>Taking part</dt><dd>${ps.length}<small> of ${e.plazas}</small></dd>
+Anotan casi todos los días ⇒ Log almost every day
+/ ps.length) + " %" ⇒ / ps.length) + "%"
+Han terminado ⇒ Finished
+Copiar enlace para invitar ⇒ Copy invite link
+Copiar los datos (CSV) ⇒ Copy the data (CSV)
+<h2>Cerrar y publicar</h2><p>Calcularemos el resultado de «${h(medidasTxt)}» y lo publicaremos, salga lo que salga. No se puede deshacer.${listos < ps.length ? ` Aún hay ${ps.length - listos} personas a medias.` ⇒ <h2>Close and publish</h2><p>We will calculate the result for “${h(medidasTxt)}” and publish it, whatever it says. You cannot undo this.${listos < ps.length ? ` ${ps.length - listos} people have not finished yet.`
+Pulsa otra vez para cerrarlo ⇒ Press again to close it
+>Cerrar el estudio</button> ⇒ >Close the study</button>
+No enseñamos la diferencia entre grupos antes de cerrar. Mirarla a medias invita a parar justo cuando el resultado gusta. ⇒ We do not show the difference between groups before closing. Peeking halfway tempts people to stop just when they like the result.
+<h2 class="aire">Resultado</h2> ⇒ <h2 class="aire">Result</h2>
+<h2 class="aire">Personas</h2> ⇒ <h2 class="aire">People</h2>
+<th>Código</th><th>${e.cruzado ? "Orden" : "Grupo"}</th><th>Día</th><th>Registros</th><th>Cumple la pauta</th> ⇒ <th>Code</th><th>${e.cruzado ? "Order" : "Group"}</th><th>Day</th><th>Entries</th><th>Follows instructions</th>
+${Math.min(p.dia + 1, totalDias(e))} de ${totalDias(e)}</td><td>${diarios(p)} de ${pasados(p)} ⇒ ${Math.min(p.dia + 1, totalDias(e))} of ${totalDias(e)}</td><td>${diarios(p)} of ${pasados(p)}
+regla(p) + " %" ⇒ regla(p) + "%"
+Todavía no se ha apuntado nadie. Copia el enlace y compártelo. ⇒ Nobody has joined yet. Copy the link and share it.
+["persona", e.cruzado ? "opción" : "grupo", "momento", ⇒ ["person", e.cruzado ? "option" : "group", "moment",
+typeof r.dia === "number" ? r.dia + 1 : r.dia, ⇒ typeof r.dia === "number" ? r.dia + 1 : { inicio: "start", final: "end" }[r.dia],
+`Copiadas ${filas.length - 1} filas. Pégalas en una hoja de cálculo.` ⇒ `Copied ${filas.length - 1} rows. Paste them into a spreadsheet.`
+
+# --- resultados ---
+<h1>Resultados</h1><p>Aquí está todo lo que hemos terminado, también lo que no ha dado ninguna diferencia.</p> ⇒ <h1>Results</h1><p>Everything we have finished is here, including studies that found no difference.</p>
+Todavía no ha terminado ningún estudio. Puedes ayudar a que el primero llegue antes. ⇒ No study has finished yet. You can help the first one get there sooner.
+El próximo resultado puede llevar tus datos ⇒ The next result could include your data
+Buscar un estudio ⇒ Find a study
+
+# --- revisión ---
+<h1>Revisión médica</h1><p>Aprueba un estudio solo si el riesgo es bajo, las exclusiones son suficientes y se entiende cuándo parar.</p> ⇒ <h1>Medical review</h1><p>Approve a study only if the risk is low, the exclusions are sufficient and it is clear when to stop.</p>
+Cargar los estudios de partida ⇒ Load the starter studies
+Antes de abrirlo</b> ⇒ Before opening it</b>
+Revisa con cuidado ⇒ Check carefully
+<h3>Para participar</h3><p>De ${e.edadMin} a ${e.edadMax} años.</p> ⇒ <h3>To take part</h3><p>Aged ${e.edadMin} to ${e.edadMax}.</p>
+<h3>Qué se mide</h3> ⇒ <h3>What is measured</h3>
+<h3>Duración y tamaño</h3><p>${totalDias(e)} días, ${nf(e.plazas)} personas.</p> ⇒ <h3>Length and size</h3><p>${totalDias(e)} days, ${nf(e.plazas)} people.</p>
+<h3>Durante</h3> ⇒ <h3>During</h3>
+<h3>Al final</h3> ⇒ <h3>At the end</h3>
+<h3>Cuándo parar</h3> ⇒ <h3>When to stop</h3>
+Evidencia previa ⇒ Earlier evidence
+"No la indica." ⇒ "None given."
+Nota para quien lo creó (obligatoria si lo devuelves) ⇒ Note for the creator (required if you send it back)
+Aprobar y abrir ⇒ Approve and open
+Devolver con cambios ⇒ Send back with changes
+No hay estudios pendientes. ⇒ There are no studies waiting.
+<h2 class="aire">En preparación</h2><p>Pásalos a revisión cuando tengan lo que les falta.</p> ⇒ <h2 class="aire">Coming soon</h2><p>Move them to review once they have what they need.</p>
+Pulsa otra vez para confirmarlo ⇒ Press again to confirm
+>Pasar a revisión< ⇒ >Move to review<
+
+# --- seguridad y datos ---
+Tu seguridad va antes que cualquier resultado ⇒ Your safety comes before any result
+<h2>Qué sí probamos</h2><p>Hábitos cotidianos que puedes dejar cuando quieras. En temas con más riesgo, como los baños de hielo, solo observamos a quien ya los practica.</p> ⇒ <h2>What we test</h2><p>Everyday habits you can stop at any time. For riskier topics, such as cold plunges, we only observe people who already do them.</p>
+<h2>Qué no probamos</h2> ⇒ <h2>What we do not test</h2>
+["Taparse la boca para dormir", "Medicamentos, hormonas o dosis de suplementos", "Ayunos prolongados o quitar horas de sueño", "Dejar un tratamiento", "Ejercicio extremo o aguantar la respiración"] ⇒ ["Mouth taping during sleep", "Medicines, hormones or supplement doses", "Long fasts or cutting back on sleep", "Stopping a treatment", "Extreme exercise or breath-holding"]
+<h2>Antes de abrir</h2><p>Un médico revisa cada estudio: riesgos, exclusiones y cuándo parar. Si duda, no se abre.</p> ⇒ <h2>Before opening</h2><p>A doctor reviews every study: risks, exclusions and when to stop. If in doubt, it does not open.</p>
+<h2>Al apuntarte</h2><p>Comprobamos los requisitos. Si no encajas, te lo decimos y no guardamos tus respuestas.</p> ⇒ <h2>When you sign up</h2><p>We check the requirements. If you are not a fit, we tell you and do not store your answers.</p>
+<h2>Mientras participas</h2><p>Ves en tu panel cuándo parar. Puedes retirarte con un botón, sin dar explicaciones.</p> ⇒ <h2>While you take part</h2><p>My studies always shows when to stop. You can leave with one button, no explanation needed.</p>
+<h2>Al publicar</h2><p>Solo mostramos medias de grupos de ${MIN_GRUPO} personas o más, con su margen de error.</p> ⇒ <h2>When we publish</h2><p>We only show averages for groups of ${MIN_GRUPO} or more people, with their margin of error.</p>
+<h2>Lo que un estudio así no puede decir</h2><p>Casi siempre sabrás qué te ha tocado, y eso influye en cómo dices sentirte. Tampoco comprobamos en persona lo que anotas. Los resultados orientan, pero no sustituyen a un ensayo clínico ni a tu médico.</p> ⇒ <h2>What a study like this cannot tell you</h2><p>You will almost always know which group you are in, and that influences how you say you feel. We also do not check in person what you log. The results are a guide, but they do not replace a clinical trial or your doctor.</p>
+<h1>Tus datos</h1> ⇒ <h1>Your data</h1>
+Esto es una demostración. Lo que escribes se queda en este navegador y no llega a nadie. Así funcionará el servicio real: ⇒ This is a demo. What you type stays in this browser and reaches nobody. This is how the real service will work:
+"Quién responde" ⇒ "Who is responsible"
+"Lo indicaremos aquí antes de abrir." ⇒ "We will state it here before we open."
+"Qué guardamos", "Tu correo, los estudios en los que participas y lo que anotas en ellos. Las respuestas para saber si encajas no se guardan." ⇒ "What we store", "Your email, the studies you join and what you log in them. We do not store the answers used to check if you fit."
+"Para qué", "Para hacer cada estudio y publicar su resultado en grupo. Te pedimos permiso en cada uno." ⇒ "What for", "To run each study and publish its group result. We ask for your permission in each one."
+"Quién lo ve", "Quien creó el estudio ve tus registros con un código, sin nombre ni correo. No vendemos datos." ⇒ "Who sees it", "The study's creator sees your entries under a code, without your name or email. We do not sell data."
+"Dónde", "En una base de datos de Cloudflare en la Unión Europea. Resend envía los correos con el código de acceso. Tu correo está en una tabla distinta de tus registros." ⇒ "Where", "In a Cloudflare database in the European Union, wherever you live. Resend sends the emails with your sign-in code. Your email is kept in a separate table from your entries."
+"Cuánto tiempo", "Hasta que te retires o borres tu cuenta. Los resultados ya publicados se quedan, porque son medias de grupo." ⇒ "How long", "Until you leave or delete your account. Published results stay, because they are group averages."
+"Tus derechos", "Puedes ver, corregir y borrar tus datos, y retirar tu permiso, desde tu panel. También puedes reclamar ante la Agencia Española de Protección de Datos." ⇒ "Your rights", "Wherever you live, you can see, correct and delete your data, and withdraw your permission, from My studies. You can also complain to the Spanish Data Protection Agency or to the authority where you live."
+"Solo una, para mantener tu sesión abierta." ⇒ "Just one, to keep you signed in."
+
+# --- registro diario ---
+`${nf(v, 0)} ms. Toca para repetir` : "Toca para empezar la prueba" ⇒ `${nf(v, 0)} ms. Tap to repeat` : "Tap to start the test"
+"Verás unas cifras, una a una. Escríbelas al revés." : `${v} cifras al revés` ⇒ "You will see some digits, one at a time. Type them backward." : `${v} digits backward`
+"Empezar la prueba" : "Repetir" ⇒ "Start the test" : "Repeat"
+[[1, "Sí"], [0, "No"]] ⇒ [[1, "Yes"], [0, "No"]]
+<span>Nada</span><span>Muchísimo</span> ⇒ <span>Not at all</span><span>Extremely</span>
+aria-label="Unidad" ⇒ aria-label="Unit"
+": anotado. Cambiar" ⇒ ": logged. Change"
+>Guardar</button> ⇒ >Save</button>
+"Antes de empezar") ⇒ "Before you start")
+diario(hoy, "Hoy") ⇒ diario(hoy, "Today")
+"Ayer, que se te pasó" ⇒ "Yesterday, which you missed"
+"Para terminar" ⇒ "To finish"
+<b>Hoy descansas.</b> No hay nada que anotar. ⇒ <b>Today is a rest day.</b> There is nothing to log.
+"El estudio ha terminado" ⇒ "The study has ended"
+"Has completado tus días. Gracias" ⇒ "You have completed your days. Thank you"
+`Día ${hoy + 1} de ${total}` ⇒ `Day ${hoy + 1} of ${total}`
+"Has probado todas las opciones." ⇒ "You have tried every option."
+`De momento, sigue como siempre. Sabrás ${e.cruzado ? "qué te toca primero" : "tu grupo"} en ${dias(e.basal - hoy)}.` ⇒ `For now, carry on as usual. You will find out ${e.cruzado ? "what comes first" : "your group"} in ${dias(e.basal - hoy)}.`
+"Día de descanso. Haz tu vida normal." ⇒ "Rest day. Live your normal life."
+<b>Mañana cambias a «${h(e.grupos[p.manana].nombre)}»:</b> ⇒ <b>Tomorrow you switch to “${h(e.grupos[p.manana].nombre)}”:</b>
+aria-label="${n} días anotados de ${total}" ⇒ aria-label="${n} days logged out of ${total}"
+<p class="mini">${n} de ${Array ⇒ <p class="mini">${n} of ${Array
+.length} días anotados. Cuentan los datos de quien anota al menos la mitad. ⇒ .length} days logged. Your data counts if you log at least half.
+Ver el resultado ⇒ See the result
+Cuándo parar y cómo retirarme ⇒ When to stop and how to leave
+Si te retiras, borramos todo lo que has anotado en este estudio. ⇒ If you leave, we delete everything you logged in this study.
+Pulsa otra vez para retirarte ⇒ Press again to leave
+Retirarme del estudio ⇒ Leave the study
+
+# --- entrada ---
+<h1>Entra con tu correo</h1><p>Sin contraseña. Te enviamos un código y, si es tu primera vez, creamos tu cuenta.</p> ⇒ <h1>Sign in with your email</h1><p>No password. We send you a code and, if it is your first time, we create your account.</p>
+Hemos enviado un código a ⇒ We sent a code to
+Código de 6 cifras ⇒ 6-digit code
+Tengo 18 años o más. ⇒ I am 18 or older.
+<button class="btn">Entrar</button> ⇒ <button class="btn">Sign in</button>
+Usar otro correo ⇒ Use another email
+Correo electrónico ⇒ Email address
+Enviarme el código ⇒ Send me the code
+
+# --- creador ---
+["La pregunta", "Los grupos", "Qué se mide", "Las condiciones", "Revisar y enviar"] ⇒ ["The question", "The groups", "What is measured", "The conditions", "Review and submit"]
+{ nombre: "Como siempre", pauta: "Sigue con tu rutina habitual." } ⇒ { nombre: "As usual", pauta: "Keep your usual routine." }
+"Energía a media tarde" ⇒ "Mid-afternoon energy"
+"¿Estás embarazada o dando el pecho?" ⇒ "Are you pregnant or breastfeeding?"
+"¿Tienes alguna enfermedad diagnosticada o tomas medicación a diario?" ⇒ "Do you have a diagnosed condition or take daily medication?"
+"He seguido la pauta de mi grupo" ⇒ "I followed my group's instructions"
+aria-label="Quitar ${h(t)}">Quitar< ⇒ aria-label="Remove ${h(t)}">Remove<
+[["Ánimo al acostarte", "escala", 1, 10, ""], ["Calidad del sueño de anoche", "escala", 1, 10, ""], ["Estrés del día", "escala", 1, 10, ""], ["Hambre antes de acostarte", "escala", 1, 10, ""], ["Pasos de hoy", "numero", 0, 60000, "pasos"], ["Pulso en reposo", "numero", 30, 200, "lpm"], ["Peso", "numero", 30, 300, "kg"], ["¿Has tenido algún síntoma raro?", "texto", 0, 0, ""]] ⇒ [["Mood at bedtime", "escala", 1, 10, ""], ["Last night's sleep quality", "escala", 1, 10, ""], ["Today's stress", "escala", 1, 10, ""], ["Hunger at bedtime", "escala", 1, 10, ""], ["Steps today", "numero", 0, 60000, "steps"], ["Resting pulse", "numero", 30, 200, "bpm"], ["Weight", "numero", 30, 300, "kg"], ["Did you have any unusual symptoms?", "texto", 0, 0, ""]]
+Empezar desde un ejemplo</label><small>Se rellenará todo y podrás cambiarlo. Sustituye lo que hayas escrito.</small> ⇒ Start from an example</label><small>It fills in everything and you can change it. It replaces what you have written.</small>
+Empezar en blanco ⇒ Start from scratch
+"¿Qué quieres averiguar?", { max: 110, ej: "¿Cenar antes de las 20:00 ayuda a dormir mejor?" } ⇒ "What do you want to find out?", { max: 110, ej: "Does eating dinner before 7 pm help you sleep better?" }
+"¿Por qué le interesará a la gente?" ⇒ "Why will people care?"
+"Una o dos frases. Es lo primero que se lee." ⇒ "One or two sentences. It is the first thing people read."
+inp("categoria", "Tema" ⇒ inp("categoria", "Topic"
+"¿Qué se sabe ya? (opcional)" ⇒ "What do we already know? (optional)"
+"Si hay estudios, cuenta qué encontraron y con cuánta gente." ⇒ "If there are studies, say what they found and with how many people."
+"Fuente", { max: 80, ej: "García y otros, 2023" } ⇒ "Source", { max: 80, ej: "Smith et al., 2023" }
+"Enlace", ⇒ "Link",
+<h3>Si quieres que sirva a la ciencia</h3><p>Escribe una hipótesis y tu estudio tendrá una regla de conclusión fijada desde el principio.</p> ⇒ <h3>If you want it to be useful to science</h3><p>Write a hypothesis and your study will have a conclusion rule set from the start.</p>
+"Hipótesis (opcional)" ⇒ "Hypothesis (optional)"
+"Quién, qué hace, comparado con qué y qué cambia." ⇒ "Who, what they do, compared with what, and what changes."
+"En adultos que cenan tarde, cenar antes de las 20:00 reduce el tiempo que tardan en dormirse." ⇒ "In adults who eat dinner late, eating before 7 pm shortens the time they take to fall asleep."
+"¿Qué cambiaría con el resultado? (opcional)" ⇒ "What would the result change? (optional)"
+"Quién lo usaría y para decidir qué." ⇒ "Who would use it, and to decide what."
+¿Qué tipo de estudio es? ⇒ What type of study is it?
+"Comparar grupos", "Un sorteo reparte a la gente y cada persona hace una sola cosa." ⇒ "Compare groups", "People are assigned at random and each one does a single thing."
+"Cada persona prueba todo", "Cada una se compara consigo misma, en orden sorteado. Hace falta menos gente." ⇒ "Everyone tries everything", "Each person is compared with themselves, in random order. It takes fewer people."
+"Observar a quien ya lo hace", "Nadie cambia de costumbre. Sirve para temas con más riesgo." ⇒ "Observe people who already do it", "Nobody changes their habits. Good for riskier topics."
+: "Participantes"}</h3> ⇒ : "Participants"}</h3>
+"Nombre corto", { max: 60, ej: i ? "Como siempre" : "Cena temprana" } ⇒ "Short name", { max: 60, ej: i ? "As usual" : "Early dinner" }
+"Qué tiene que hacer" ⇒ "What they have to do"
+"Cena antes de las 20:00 todos los días." ⇒ "Eat dinner before 7 pm every day."
+>Añadir ${e.cruzado ? "otra opción" : "otro grupo"}< ⇒ >Add ${e.cruzado ? "another option" : "another group"}<
+El resultado principal compara A y B. ⇒ The main result compares A and B.
+"Días de punto de partida", { num: [0, 7], ayuda: "Sin cambiar nada." } ⇒ "Starting-point days", { num: [0, 7], ayuda: "Changing nothing." }
+"Días con cada opción" : "Días siguiendo la pauta" ⇒ "Days on each option" : "Days following the instructions"
+"Mejor 4 semanas o menos en total." ⇒ "Ideally 4 weeks or less in total."
+"Minutos al día", ⇒ "Minutes a day",
+"Contando el registro." ⇒ "Including logging."
+"Veces que se repite" ⇒ "Number of repeats"
+"Con 2, cada opción se prueba dos veces." ⇒ "With 2, each option is tried twice."
+"Días de descanso entre opciones" ⇒ "Rest days between options"
+"Para que no se note la anterior." ⇒ "So the previous one wears off."
+"¿Hace falta algún aparato?" ⇒ "Is any device needed?"
+["nada", "No, solo el móvil"], ["reloj", "Reloj de sueño o actividad"], ["glucosa", "Sensor de glucosa"], ["otro", "Otro aparato de medida"] ⇒ ["nada", "No, just a phone"], ["reloj", "Sleep or activity tracker"], ["glucosa", "Glucose sensor"], ["otro", "Another measuring device"]
+¿Cuánta gente necesitas? ⇒ How many people do you need?
+"Personas en total" ⇒ "People in total"
+Para calcularlo, piensa en la medida principal. ⇒ To work it out, think about the main measure.
+"Mejora mínima que importa" ⇒ "Smallest improvement that matters"
+"Menos que eso no cambiaría nada." ⇒ "Anything less would change nothing."
+"Cuánto varía la gente" ⇒ "How much people vary"
+"En escalas de 1 a 10 suele rondar 2." ⇒ "On 1 to 10 scales it is usually around 2."
+Usar ese número ⇒ Use that number
+Elige pocos datos. Cuanto menos cueste anotar, más gente termina. ⇒ Choose just a few. The easier it is to log, the more people finish.
+"Nueva medida" ⇒ "New measure"
+"Qué se anota", { max: 120, ej: "Minutos que tardaste en dormirte" } ⇒ "What people log", { max: 120, ej: "Minutes you took to fall asleep" }
+"Tipo de respuesta" ⇒ "Type of answer"
+["escala", "Escala"], ["numero", "Número"], ["sino", "Sí o no"], ["reaccion", "Prueba de reflejos"], ["memoria", "Prueba de memoria"], ["texto", "Texto libre"] ⇒ ["escala", "Scale"], ["numero", "Number"], ["sino", "Yes or no"], ["reaccion", "Reaction test"], ["memoria", "Memory test"], ["texto", "Free text"]
+"Cuándo", ⇒ "When",
+["diario", "Cada día"], ...(e.cruzado ? [["etapa", "Al acabar cada etapa"]] : []), ["extremos", "Al empezar y al terminar"], ["final", "Solo al terminar"] ⇒ ["diario", "Every day"], ...(e.cruzado ? [["etapa", "At the end of each stage"]] : []), ["extremos", "At the start and at the end"], ["final", "Only at the end"]
+"Mínimo", ⇒ "Minimum",
+"Máximo", ⇒ "Maximum",
+"Unidad", { ⇒ "Unit", {
+"Cómo medirlo (opcional)", { max: 240, ej: "Sentado, a la misma hora y con el mismo aparato" } ⇒ "How to measure it (optional)", { max: 240, ej: "Sitting down, at the same time and with the same device" }
+Es la medida principal: la que decide el resultado ⇒ This is the main measure: the one that decides the result
+`¿Qué es mejor para ${e.cruzado ? "la opción" : "el grupo"} A?`, { op: [["mas", "Que suba"], ["menos", "Que baje"]] } ⇒ `What is better for ${e.cruzado ? "option" : "group"} A?`, { op: [["mas", "Going up"], ["menos", "Going down"]] }
+Añadir otra medida ⇒ Add another measure
+Otra distinta ⇒ Something else
+<h3>Para poder participar</h3><p>Preguntas de sí o no. Quien no dé la respuesta que marques no podrá entrar.</p> ⇒ <h3>To be able to take part</h3><p>Yes or no questions. Anyone who does not give the answer you mark will not get in.</p>
+"Edad mínima" ⇒ "Minimum age"
+"Edad máxima" ⇒ "Maximum age"
+"Pregunta", { max: 200, ej: "¿Cenas casi siempre después de las 21:00?" } ⇒ "Question", { max: 200, ej: "Do you usually eat dinner after 8 pm?" }
+"Debe responder", { op: [[true, "Sí"], [false, "No"]] } ⇒ "Must answer", { op: [[true, "Yes"], [false, "No"]] }
+Añadir pregunta ⇒ Add question
+<h3>Mientras participa</h3><p>Cada día marcará si lo ha cumplido. Escríbelo en primera persona.</p> ⇒ <h3>While they take part</h3><p>Each day they will tick whether they did it. Write it in the first person.</p>
+"Condición", { max: 200, ej: "No he comido nada después de cenar" } ⇒ "Condition", { max: 200, ej: "I ate nothing after dinner" }
+quitar("durante", i, "condición") ⇒ quitar("durante", i, "condition")
+Añadir condición ⇒ Add condition
+<h3>Al terminar</h3><p>Lo que le pides el último día, además de las medidas finales.</p> ⇒ <h3>At the end</h3><p>What you ask for on the last day, besides the final measures.</p>
+"Tarea", { max: 200, ej: "Decir si vas a seguir haciéndolo" } ⇒ "Task", { max: 200, ej: "Tell us if you will keep doing it" }
+quitar("alFinal", i, "tarea") ⇒ quitar("alFinal", i, "task")
+Añadir tarea ⇒ Add task
+"¿Cuándo debe parar?" ⇒ "When should they stop?"
+"Síntomas o situaciones en las que tiene que dejarlo.", ej: "Deja el estudio si te mareas o duermes peor varias noches seguidas." ⇒ "Symptoms or situations in which they must quit.", ej: "Leave the study if you feel dizzy or sleep worse several nights in a row."
+"¿Qué no podrá decir el resultado? (opcional)" ⇒ "What will the result not be able to say? (optional)"
+Lo que pidió cambiar la revisión ⇒ What the reviewer asked you to change
+Falta esto para enviarlo ⇒ Still needed before you submit
+Está completo. Repasa la vista previa antes de enviarlo. ⇒ It is complete. Check the preview before you submit it.
+El equipo médico mirará esto con cuidado ⇒ The medical team will look closely at this
+No pido a nadie que tome, deje o cambie una medicación ni que haga algo peligroso. ⇒ I am not asking anyone to take, stop or change medication, or to do anything dangerous.
+Publicaré el resultado salga lo que salga, y no intentaré averiguar quién participa. ⇒ I will publish the result whatever it says, and I will not try to find out who takes part.
+Un médico lo revisará antes de abrirlo. Una vez abierto, no se puede cambiar: así nadie ajusta las reglas a mitad. ⇒ A doctor will review it before it opens. Once open, it cannot be changed, so nobody can adjust the rules halfway.
+${e.minutos} min al día</p><h3>${h(e.titulo) || "Tu pregunta aparecerá aquí"} ⇒ ${e.minutos} min a day</p><h3>${h(e.titulo) || "Your question will appear here"}
+<b>Se mide:</b> ⇒ <b>Measures:</b>
+"nada todavía" ⇒ "nothing yet"
+<b>Busca:</b> ${nf(e.plazas)} personas de ${e.edadMin} a ${e.edadMax} años ⇒ <b>Looking for:</b> ${nf(e.plazas)} people aged ${e.edadMin} to ${e.edadMax}
+"Editar estudio" : "Crea tu estudio" ⇒ "Edit study" : "Create your study"
+aria-label="Pasos" ⇒ aria-label="Steps"
+">Atrás</button> ⇒ ">Back</button>
+>Seguir</button> ⇒ >Next</button>
+>Enviar a revisión</button> ⇒ >Submit for review</button>
+>Guardar borrador</button> ⇒ >Save draft</button>
+aria-label="Vista previa" ⇒ aria-label="Preview"
+Así se verá ⇒ How it will look
+`Tienen que terminar unas ${nf(terminan(x))} personas. Contando con quien lo deje, busca <b>${nf(n)}</b>.` : "Escribe dos números mayores que cero." ⇒ `About ${nf(terminan(x))} people have to finish. Allowing for dropouts, look for <b>${nf(n)}</b>.` : "Enter two numbers greater than zero."
+
+# --- pruebas y mensajes ---
+"Espera…" ⇒ "Wait…"
+"¡Toca!" ⇒ "Tap!"
+Tu navegador no ha dejado copiar. Prueba desde otra ventana. ⇒ Your browser blocked copying. Try from another window.
+Enlace copiado. Pásaselo a quien quieras. ⇒ Link copied. Send it to anyone you like.
+Toca en cuanto se ponga rojo. Son 6 veces ⇒ Tap as soon as it turns red. Six times in all
+Demasiado pronto. Esa no cuenta ⇒ Too soon. That one does not count
+No has tocado. Otra vez ⇒ You did not tap. Try again
+ ms · ${t.length} de 6` ⇒  ms · ${t.length} of 6`
+`${media} ms. Toca para repetir` ⇒ `${media} ms. Tap to repeat`
+`${largo} cifras. Atención…` ⇒ `${largo} digits. Get ready…`
+Escríbelas al revés<input ⇒ Type them backward<input
+>Listo</button> ⇒ >Done</button>
+"Bien" : "No era esa" ⇒ "Correct" : "Not quite"
+`Resultado: ${mejor} cifras al revés`; b.textContent = "Repetir" ⇒ `Result: ${mejor} digits backward`; b.textContent = "Repeat"
+Ya está en la cola de revisión. ⇒ It is now in the review queue.
+Te has retirado y hemos borrado tus registros. ⇒ You have left the study and we have deleted your entries.
+Estudio cerrado. El resultado ya es público. ⇒ Study closed. The result is now public.
+Hemos borrado tu cuenta y tus datos. ⇒ We have deleted your account and your data.
+`Estudios cargados: ${ ⇒ `Studies loaded: ${
+Demostración reiniciada. ⇒ Demo restarted.
+Borrador guardado en tu panel. ⇒ Draft saved under My studies.
+Propuesta añadida, con tu voto. ⇒ Suggestion added, with your vote.
+<b>Este estudio no es para ti ahora mismo.</b> No cumples esto: ⇒ <b>This study is not right for you at the moment.</b> You do not meet this:
+Es por tu seguridad o para que los datos se puedan comparar. <a href="#estudios">Mira otros estudios</a>. ⇒ It is for your safety, or so the data can be compared. <a href="#estudios">See other studies</a>.
+Ya estás dentro. Anota tu primer día. ⇒ You are in. Log your first day.
+Guardado. Gracias. ⇒ Saved. Thank you.
+"Aprobado. Ya busca participantes." : "Devuelto con tu nota." ⇒ "Approved. It is now looking for participants." : "Sent back with your note."
+Enviado. Un médico lo revisará antes de abrirlo. ⇒ Submitted. A doctor will review it before it opens.
+{ inicio: "", estudios: "Estudios", resultados: "Resultados", crear: "Crear estudio", "mi-panel": "Mi panel", seguridad: "Seguridad", privacidad: "Tus datos", entrar: "Entrar", revision: "Revisión" } ⇒ { inicio: "", estudios: "Studies", resultados: "Results", crear: "Create a study", "mi-panel": "My studies", seguridad: "Safety", privacidad: "Your data", entrar: "Sign in", revision: "Review" }
+No se puede mostrar ⇒ We cannot show this
+>Ver los estudios</a> ⇒ >See the studies</a>

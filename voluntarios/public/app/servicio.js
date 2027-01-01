@@ -61,7 +61,7 @@ export function limpiar(e = {}) {
   });
   const cruzado = azar && e.cruzado === true, grupos = lista(e.grupos, azar ? 4 : 1).map((g) => ({ nombre: txt(g.nombre, 60), pauta: txt(g.pauta, 300) }));
   return {
-    titulo: txt(e.titulo, 110), gancho: txt(e.gancho, 260), categoria: CATEGORIAS[e.categoria] ? e.categoria : "otro",
+    idioma: e.idioma === "en" ? "en" : "es", titulo: txt(e.titulo, 110), gancho: txt(e.gancho, 260), categoria: CATEGORIAS[e.categoria] ? e.categoria : "otro",
     evidencia: txt(e.evidencia, 600), fuentes: lista(e.fuentes, 4).map((f) => ({ nombre: txt(f.nombre, 80), url: enlace(f.url) })).filter((f) => f.url),
     tipo: azar ? "azar" : "observacional",
     hipotesis: azar ? txt(e.hipotesis, 300) : "", utilidad: txt(e.utilidad, 400),
@@ -102,20 +102,20 @@ export function faltas(e) {
 }
 
 const SENALES = [
-  [/medicament|medicaci|fármaco|farmaco|pastilla|antibi[oó]tic|insulina|ozempic|semaglutid|hormona|testosterona/i, "Menciona medicación. La plataforma no prueba medicamentos ni cambios de tratamiento."],
-  [/suplement|creatina|melatonina|vitamina|mg\/|dosis|cbd|cannabis|alcohol|nicotina/i, "Menciona suplementos o sustancias. No se prueban dosis."],
-  [/hielo|inmersi[oó]n|bañ\w+ fr|agua helada|apnea|hiperventil/i, "El frío intenso y aguantar la respiración pueden causar desmayos o arritmias. Solo se admite observar a quien ya lo practica."],
-  [/ayun|sin comer|detox|calor[ií]as/i, "Los ayunos prolongados no se admiten. Excluye los trastornos de la conducta alimentaria y la diabetes."],
-  [/sol\b|solar|broncea|uva\b|sauna/i, "Incluye protección frente a quemaduras y golpes de calor."],
-  [/marat|máxim|maxim|extrem|hasta el fallo/i, "El ejercicio extremo no se admite."],
-  [/dejar de dormir|privaci[oó]n de sueño|no dormir/i, "No se admite quitar horas de sueño."],
+  [/medicament|medicaci|fármaco|farmaco|pastilla|antibi[oó]tic|insulina|ozempic|semaglutid|hormon|testosteron|medication|medicine|\bdrugs?\b|\bpills?\b|insulin|\bssri|statin/i, "Menciona medicación. La plataforma no prueba medicamentos ni cambios de tratamiento."],
+  [/suplement|creatina|melatonina|vitamina|mg\/|dosis|cbd|cannabis|alcohol|nicotin|supplement|creatine|melatonin|vitamin|\bdos(e|age)|psilocybin|microdos|kratom/i, "Menciona suplementos o sustancias. No se prueban dosis."],
+  [/hielo|inmersi[oó]n|bañ\w+ fr|agua helada|apnea|hiperventil|\bice\b|cold plunge|cold water immersion|breath.?hold|hyperventilat/i, "El frío intenso y aguantar la respiración pueden causar desmayos o arritmias. Solo se admite observar a quien ya lo practica."],
+  [/ayun|sin comer|detox|calor[ií]as|\bfast(ing|s)?\b|calorie|skip\w* meal/i, "Los ayunos prolongados no se admiten. Excluye los trastornos de la conducta alimentaria y la diabetes."],
+  [/sol\b|solar|broncea|uva\b|sauna|\bsun\b|sunlight|sunbath|tanning/i, "Incluye protección frente a quemaduras y golpes de calor."],
+  [/marat|máxim|maxim|extrem|hasta el fallo|max(imal)? effort|to failure|ultramarathon/i, "El ejercicio extremo no se admite."],
+  [/dejar de dormir|privaci[oó]n de sueño|no dormir|sleep depriv|all.?nighter|stay\w* awake all/i, "No se admite quitar horas de sueño."],
 ];
 /** Avisos de seguridad para quien crea y para quien revisa. No sustituyen la revisión médica. */
 export function avisos(e) {
   const t = [e.titulo, ...e.grupos.flatMap((g) => [g.nombre, g.pauta]), ...e.durante].join(" · ");
   const a = SENALES.filter(([r]) => r.test(t)).map(([, m]) => m);
-  if (e.edadMin < 55 && !e.antes.some((r) => /embaraz/i.test(r.pregunta))) a.push("No preguntas por el embarazo antes de participar.");
-  if (!e.antes.some((r) => /enfermedad|diagn[oó]stic|m[eé]dic/i.test(r.pregunta))) a.push("No preguntas por enfermedades antes de participar.");
+  if (e.edadMin < 55 && !e.antes.some((r) => /embaraz|pregnan/i.test(r.pregunta))) a.push("No preguntas por el embarazo antes de participar.");
+  if (!e.antes.some((r) => /enfermedad|diagn[oó]s|m[eé]dic|disease|illness|condition/i.test(r.pregunta))) a.push("No preguntas por enfermedades antes de participar.");
   return a;
 }
 
@@ -276,7 +276,7 @@ export const acciones = {
     const n = ordenes(e).map((_, i) => ps.filter((p) => p.grupo === i).length), min = Math.min(...n);
     const libres = n.flatMap((x, i) => (x === min ? [i] : []));
     const p = { estudio: e.id, usuario: ctx.yo, persona: id(), codigo: "P-" + id().slice(0, 6).toUpperCase(), grupo: libres[crypto.getRandomValues(new Uint32Array(1))[0] % libres.length],
-      inicio: ctx.ahora, zona: txt(d.zona, 60) || "Europe/Madrid", consentimiento: { version: VERSION_CONSENTIMIENTO, fecha: new Date(ctx.ahora).toISOString() } };
+      inicio: ctx.ahora, zona: txt(d.zona, 60) || "Europe/Madrid", consentimiento: { version: VERSION_CONSENTIMIENTO, fecha: new Date(ctx.ahora).toISOString(), idioma: d.idioma === "en" ? "en" : "es" } };
     exige(await ctx.db.put("participacion", `${e.id}:${ctx.yo}`, p, { padre: e.id, usuario: ctx.yo, nuevo: true }), "ya-dentro");
   },
 
@@ -304,7 +304,7 @@ export const acciones = {
     for (const m of toca) {
       const v = d.valores?.[m.id];
       if (m.tipo === "texto") { valores[m.id] = txt(v, 300); continue; }
-      exige(v !== "" && v != null && Number.isFinite(Number(v)) && Number(v) >= m.min && Number(v) <= m.max, "valor", m.nombre);
+      exige(v !== "" && v != null && Number.isFinite(Number(v)) && Number(v) >= m.min && Number(v) <= m.max, "valor", m.id);
       valores[m.id] = Number(v);
     }
     const cumple = reglas.map((_, i) => d.cumple?.[i] === true);
@@ -397,7 +397,7 @@ export const acciones = {
     exige(texto.length >= 10, "corta");
     exige((await ctx.db.list("idea", { usuario: ctx.yo })).length < 20, "demasiadas");
     const i = id();
-    await ctx.db.put("idea", i, { id: i, texto }, { usuario: ctx.yo });
+    await ctx.db.put("idea", i, { id: i, texto, idioma: d.idioma === "en" ? "en" : "es" }, { usuario: ctx.yo });
     await acciones.votar(ctx, { id: i });
   },
 

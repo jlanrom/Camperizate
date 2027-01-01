@@ -186,4 +186,30 @@ assert.ok(faltas(limpiar({ ...serios[0], plazas: 20 })).some(([p]) => p === 1));
 // Los estudios de la demostración declaran su resultado como simulado
 const docs = {}; await sembrarDemo({ get: async () => null, put: async (t, i, d) => { (docs[t] ??= {})[i] = d; } }, "yo", reloj);
 assert.ok(docs.estudio["sin-ultraprocesados"].resultado.simulado && docs.estudio["sin-ultraprocesados"].resultado.suficiente);
+
+// Versión inglesa: mismos estudios, con todos sus textos
+const { EN } = await import("../public/app/en/estudios.js"), ing = await import("../public/app/en/idioma.js"), servEn = await import("../public/app/en/servicio.js"), todosEs = estudiosBase();
+assert.deepEqual(Object.keys(EN).sort(), todosEs.map((e) => e.id).sort());
+assert.equal(new Set(Object.values(EN).map((e) => e.slug)).size, todosEs.length);
+for (const e of todosEs) {
+  const t = EN[e.id], x = ing.traduce(e), c = limpiar(x);
+  for (const k of ["grupos", "medidas", "antes", "durante", "alFinal"]) assert.equal(t[k].length, e[k].length, `${e.id} ${k}`);
+  for (const k of ["titulo", "gancho", "evidencia", "hipotesis", "utilidad", "parar", "limites", "necesita"]) { assert.equal(!!x[k], !!e[k], `${e.id} ${k}`); assert.equal((x[k] ?? "").length, c[k].length, `${e.id} ${k} se corta`); }
+  assert.doesNotMatch(JSON.stringify({ ...x, id: "", fuentes: x.fuentes.map((f) => f.nombre.replace(/Gonçalves/, "")) }), /[áéíóúñ¿¡«»]/, e.id);
+  // Lo que decide el estudio no cambia con el idioma
+  const nucleo = (y) => [y.cruzado, y.duracion, y.minima, y.plazas, y.antes.map((r) => r.debe), y.medidas.map((m) => [m.id, m.tipo, m.min, m.max, m.cuando, m.principal])];
+  assert.deepEqual(nucleo(x), nucleo(e), e.id);
+  for (const r of ["estudio", "participar"]) assert.equal(ing.deRuta(ing.aRuta(`${r}-${e.id}`)), `${r}-${e.id}`);
+}
+for (const r of ["inicio", "estudios", "resultados", "crear", "mi-panel", "seguridad", "privacidad", "entrar", "revision", "ideas", "crear-abc", "gestion-abc"]) { assert.equal(ing.deRuta(ing.aRuta(r)), r); assert.equal(ing.deRuta(r), r); }
+assert.ok(servEn.avisos(limpiar({ titulo: "Do sleeping pills and magnesium supplements help?" })).length >= 2);
+
+// Unidades: se anota en °F o mmol/L y se guarda en la del estudio
+const uni = await import("../public/app/unidades.js");
+assert.equal(uni.aBase(68, "°C", "°F"), 20); assert.equal(uni.aElegida(20, "°C", "°F"), 68);
+assert.equal(uni.aBase(2, "mg/dL", "mmol/L"), 36.03); assert.equal(uni.aBase("", "°C", "°F"), ""); assert.equal(uni.aBase(7, "h", undefined), 7);
+
+// La raíz manda a cada uno a su idioma
+for (const [l, r] of [["es-MX,es;q=0.9,en;q=0.5", "/es/"], ["en-US,en;q=0.9,es;q=0.5", "/en/"], ["de-DE", "/en/"], [null, "/en/"]])
+  assert.equal((await w.fetch(new Request(web + "/", { headers: l ? { "accept-language": l } : {} }), env)).headers.get("location"), r);
 console.log("Todo correcto · resultado simulado:", JSON.stringify(docs.estudio["sin-ultraprocesados"].resultado));

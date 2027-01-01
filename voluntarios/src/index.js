@@ -13,8 +13,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/") {
-      // Primer idioma preferido del navegador: español o, para el resto, inglés.
-      const es = /^\s*(es|ca|gl|eu)\b/i.test(req.headers.get("accept-language") || "es");
+      // Español para quien lo tiene como primer idioma; inglés para el resto del mundo.
+      const es = /^\s*(es|ca|gl|eu)\b/i.test(req.headers.get("accept-language") ?? "");
       return new Response(null, { status: 302, headers: { location: es ? "/es/" : "/en/", vary: "accept-language" } });
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
@@ -68,11 +68,12 @@ async function pedirCodigo(d, env) {
   if (!env.RESEND_API_KEY || !env.REMITENTE) return json(503, { error: "correo" });
   const previo = await env.DB.prepare("SELECT enviado FROM codigos WHERE email = ?").bind(email).first();
   if (previo && ahora - previo.enviado < 60000) throw new Fallo("espera");
+  const en = d.idioma === "en";
   const codigo = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
   await env.DB.prepare("INSERT OR REPLACE INTO codigos (email, hash, caduca, enviado, intentos) VALUES (?, ?, ?, ?, 0)").bind(email, await hash(email + codigo), ahora + 6e5, ahora).run();
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: env.REMITENTE, to: [email], subject: `Tu código: ${codigo}`, text: `Tu código para entrar es ${codigo}. Caduca en 10 minutos.\n\nSi no lo has pedido tú, ignora este correo.` }),
+    body: JSON.stringify({ from: env.REMITENTE, to: [email], subject: en ? `Your code: ${codigo}` : `Tu código: ${codigo}`, text: en ? `Your sign-in code is ${codigo}. It expires in 10 minutes.\n\nIf you did not ask for it, ignore this email.` : `Tu código para entrar es ${codigo}. Caduca en 10 minutos.\n\nSi no lo has pedido tú, ignora este correo.` }),
   });
   return r.ok ? json(200, { ok: true }) : json(502, { error: "correo" });
 }
