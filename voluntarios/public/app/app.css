@@ -60,4 +60,4 @@ p.plazas{margin:0;font-size:15px}.serios+p{margin-top:24px}.g2{border-top:8px so
 @media(max-width:700px){.ab.n3,.ab.n4{grid-template-columns:minmax(0,1fr)}}
 .medido{display:flex;gap:8px;align-items:center}.medido .corto{margin:0}.medido select{width:auto;min-width:104px;margin:0}
 h1+.two{margin-top:24px}
-@media(max-width:380px){.top nav{gap:0 13px}}
+@media(max-width:400px){.top nav{gap:0 11px;font-size:15px}}

@@ -4,3 +4,5 @@ export const IDIOMA = "es", LOCALE = "es-ES";
 export const traduce = (e) => e;
 export const AYUDA = ""; // Teléfonos de urgencias: en español ya van dentro de cada estudio.
 export const aRuta = (r) => r, deRuta = (r) => r;
+/** Dónde se reta a otra persona después de votar: texto del botón y dirección que recibe el mensaje. */
+export const COMPARTIR = [["Retar por WhatsApp", "https://wa.me/?text="]];

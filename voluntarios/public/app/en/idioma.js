@@ -22,3 +22,4 @@ const RUTAS_ES = alReves(RUTAS), TIPOS_ES = alReves(TIPOS), IDS = Object.fromEnt
 const cambia = (r, rutas, tipos, id) => { if (Object.hasOwn(rutas, r)) return rutas[r]; const [, t, x] = /^([a-z]+)-(.+)$/.exec(r) ?? []; return Object.hasOwn(tipos, t ?? "") ? `${tipos[t]}-${id(x)}` : r; };
 export const aRuta = (r) => cambia(r, RUTAS, TIPOS, (x) => (Object.hasOwn(EN, x) ? EN[x].slug : x));
 export const deRuta = (r) => cambia(r, RUTAS_ES, TIPOS_ES, (x) => (Object.hasOwn(IDS, x) ? IDS[x] : x));
+export const COMPARTIR = [["Challenge people on X", "https://x.com/intent/post?text="], ["Challenge a friend on WhatsApp", "https://wa.me/?text="]];

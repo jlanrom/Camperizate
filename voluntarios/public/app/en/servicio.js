@@ -258,7 +258,7 @@ export const acciones = {
   async predecir(ctx, d) {
     yo(ctx);
     const e = await traer(ctx, d.id);
-    exige([0, 1, 2].includes(d.opcion) && e.tipo === "azar" && e.estado === "abierto", "datos");
+    exige([0, 1, 2].includes(d.opcion) && e.tipo === "azar" && ["abierto", "preparacion"].includes(e.estado), "datos");
     await ctx.db.put("prediccion", `${e.id}:${ctx.yo}`, { opcion: d.opcion }, { padre: e.id, usuario: ctx.yo });
   },
 

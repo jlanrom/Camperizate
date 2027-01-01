@@ -114,8 +114,8 @@ El valor real estaría, con un 95 % de confianza, entre ${nf(r.bajo, 2)} y ${nf(
 No equivale a un ensayo clínico. ⇒ This is not equivalent to a clinical trial.
 
 # --- portada ---
-Duchas frías, ayuno, pesas o cardio. Pruébalo y sal de dudas ⇒ Is that wellness hack real? Help find out
-Únete a un estudio desde casa, anota un par de datos al día y descubre el resultado con todos los demás. ⇒ Coffee timing, cold showers, post-meal walks. Join a study from home, log a couple of numbers a day and see the result along with everyone else.
+¿La ducha fría funciona o es puro cuento? Lo probamos juntos ⇒ Do cold showers work, or is it just hype? Let’s test it together
+Elige una duda, pruébala en casa y anota un par de datos al día. Al terminar, verás el resultado de todos. ⇒ Pick a question, try it at home and log a couple of numbers a day. When it ends, you will see everyone’s result.
 Elegir un estudio</a> ⇒ Find a study</a>
 Crear el mío ⇒ Create my own
 </b> plazas libres en ${libres.length} estudios${DEMO ? " <small>Cifra de ejemplo</small>" ⇒ </b> open spots in ${libres.length} studies${DEMO ? " <small>Example figure</small>"
@@ -130,7 +130,9 @@ Participar es así de sencillo ⇒ Taking part is this simple
 <h3>Un sorteo te da grupo</h3><p>Primero anotas unos días normales. Después sabes qué te toca hacer.</p> ⇒ <h3>Get a random group</h3><p>First you log a few normal days. Then you find out what to do.</p>
 <h3>Anota un par de datos al día</h3><p>Desde el móvil, en uno o dos minutos. Puedes dejarlo cuando quieras.</p> ⇒ <h3>Log a couple of numbers a day</h3><p>On your phone, in a minute or two. You can stop whenever you like.</p>
 <h3>Mira qué ha salido</h3><p>Publicamos todos los resultados, también cuando no hay diferencia.</p> ⇒ <h3>See what came out</h3><p>We publish every result, even when there is no difference.</p>
-<h2>Vienen después</h2><p>A estos les falta un socio, un material o el visto bueno de un comité. Di cuáles te interesan y los moveremos antes.</p> ⇒ <h2>Coming next</h2><p>These still need a partner, materials or ethics board approval. Tell us which ones you want and we will push those first.</p>
+"Vienen después" : "¿Qué crees que saldrá?" ⇒ "Coming next" : "What do you think will happen?"
+A estos les falta un socio, un material o el visto bueno de un comité. Di cuáles te interesan y los moveremos antes. ⇒ These still need a partner, materials or ethics board approval. Tell us which ones you want and we will push those first.
+Entra en uno, vota y mira qué opina el resto. ⇒ Open one, vote and see what everyone else thinks.
 Ver los ${prep.length} en preparación ⇒ See all ${prep.length} coming soon
 Así contamos un resultado ⇒ How we report a result
 Ver todos los resultados ⇒ See all results
@@ -173,7 +175,18 @@ Ir a mi panel ⇒ Go to My studies
 Gestionar mi estudio ⇒ Manage my study
 Quiero participar</a> ⇒ Join this study</a>
 Está completo. <a href="#estudios">Mira otros estudios</a> ⇒ It is full. <a href="#estudios">See other studies</a>
-`Más con «${g.nombre}»`), "No habrá diferencia" ⇒ `Higher with “${g.nombre}”`), "There will be no difference"
+`${riguroso(e) ? "Gana" : "Más con"} «${g.nombre}»`), "No habrá diferencia" ⇒ (riguroso(e) ? `“${g.nombre}” wins` : `Higher with “${g.nombre}”`)), "There will be no difference"
+"Vota qué crees que saldrá" ⇒ "Vote on what will happen"
+ Yo digo: ${ ⇒  I say: ${
+. ¿Y tú?` ⇒ . What about you?`
+"Yo digo:" ⇒ "I say:"
+"¿Y tú?" ⇒ "What about you?"
+>Compartir mi voto en imagen< ⇒ >Share my vote as an image<
+"mi-voto.png" ⇒ "my-vote.png"
+Imagen descargada. ⇒ Image downloaded.
+Voto guardado. ⇒ Vote saved.
+"Tu correo y contamos tu voto" : "Entra con tu correo" ⇒ "Add your email and we will count your vote" : "Sign in with your email"
+Demasiados intentos seguidos. Prueba dentro de una hora. ⇒ Too many tries in a row. Try again in an hour.
 >Copiar enlace</button> ⇒ >Copy link</button>
 <h2>Resultado</h2> ⇒ <h2>Result</h2>
 <h2>Todavía no puedes apuntarte</h2><p><b>Falta:</b> ${h(e.necesita)}</p><p>¿Puedes ayudar a conseguirlo? Comparte esta ficha con quien pueda hacerlo.</p> ⇒ <h2>You cannot sign up yet</h2><p><b>What we still need:</b> ${h(e.necesita)}</p><p>Can you help us get it? Share this page with someone who can.</p>
@@ -345,7 +358,7 @@ Pulsa otra vez para retirarte ⇒ Press again to leave
 Retirarme del estudio ⇒ Leave the study
 
 # --- entrada ---
-<h1>Entra con tu correo</h1><p>Sin contraseña. Te enviamos un código y, si es tu primera vez, creamos tu cuenta.</p> ⇒ <h1>Sign in with your email</h1><p>No password. We send you a code and, if it is your first time, we create your account.</p>
+Sin contraseña. Te enviamos un código y, si es tu primera vez, creamos tu cuenta. ⇒ No password. We send you a code and, if it is your first time, we create your account.
 Hemos enviado un código a ⇒ We sent a code to
 Código de 6 cifras ⇒ 6-digit code
 Tengo 18 años o más. ⇒ I am 18 or older.

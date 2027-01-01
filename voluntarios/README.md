@@ -1,4 +1,4 @@
-# Lo probamos: plataforma de estudios ciudadanos
+# Comprobao (Habit Trials en inglés): plataforma de estudios ciudadanos
 
 Catálogo de estudios, inscripción con requisitos, registro diario, creador de estudios, revisión médica y resultados. No depende de las webs de Camperízate.
 
