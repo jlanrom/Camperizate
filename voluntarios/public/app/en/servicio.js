@@ -3,7 +3,7 @@
 // Cada acción recibe (ctx, datos); ctx = { db, yo, admin, ahora }.
 
 export const MIN_GRUPO = 5; // Con menos personas por grupo no se publica ninguna media: podría identificar a alguien.
-export const VERSION_CONSENTIMIENTO = "2026-12-26";
+export const VERSION_CONSENTIMIENTO = "2027-01-02"; // Cambiar si cambia la casilla de consentimiento o «Tus datos».
 export const CATEGORIAS = { sueno: "Sleep", comida: "Food", concentracion: "Focus", mente: "Mind", corazon: "Heart & glucose", deporte: "Exercise", frio: "Cold", habitos: "Habits", resfriado: "Colds", boca: "Teeth & mouth", dolor: "Pain", luz: "Light & sun", otro: "Other" };
 export const EQUIPOS = { nada: "", reloj: "Needs a sleep or activity tracker", glucosa: "Needs a glucose sensor", otro: "Needs a measuring device" };
 
@@ -120,6 +120,21 @@ export function avisos(e) {
   return a;
 }
 
+// Temas que tocan el cuerpo o una enfermedad. Lo demás son rutinas: lo puede abrir el equipo.
+const CON_MEDICO = new Set(["frio", "comida", "deporte", "luz", "corazon", "dolor", "resfriado", "boca"]);
+const DELICADO = /presi[oó]n arterial|tensi[oó]n arterial|glucosa|az[uú]car en sangre|dolor|depresi|ansiedad|trauma|preocupaci|suicid|conducta alimentaria|embaraz|diabet|insomni|apnea|lesi[oó]n|operaci|blood pressure|glucose|blood sugar|\bpain|depress|anxi|eating disorder|pregnan|insomnia|injur|surgery/i;
+const RIESGO = /coraz|card[ií]ac|arritm|epilep|tensi[oó]n baja|heart|arrhythm|low blood pressure/i; // Si hay que dejar fuera a estas personas, hay un riesgo que valorar.
+/** Un médico tiene que aprobarlo si toca la salud. Ante la duda sale que sí, y el equipo puede pedirlo siempre; quitarlo, no. */
+export function necesitaMedico(e) {
+  const t = [e.titulo, e.hipotesis, ...e.grupos.flatMap((g) => [g.nombre, g.pauta]), ...e.medidas.map((m) => m.nombre)].join(" · ");
+  return e.pideMedico === true || CON_MEDICO.has(e.categoria) || ["glucosa", "otro"].includes(e.equipo) || DELICADO.test(t) || e.antes.some((r) => !r.debe && RIESGO.test(r.pregunta)) || SENALES.some(([r]) => r.test(t));
+}
+/** Huella de las reglas: si alguien las cambiara después de abrir, no coincidiría. */
+async function huella(e) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(limpiar(e))));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
+}
+
 /** Motivos por los que una persona no puede participar. Vacío si cumple todo. */
 export function motivos(e, edad, respuestas = []) {
   const m = [], a = Number(edad);
@@ -211,11 +226,11 @@ const slug = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,
 async function traer(ctx, eid, { mio = false } = {}) {
   const e = await ctx.db.get("estudio", String(eid ?? ""));
   const autor = !!ctx.yo && e?.autor === ctx.yo;
-  exige(e && (mio ? autor : PUBLICOS.includes(e.estado) || autor || ctx.admin), "no-existe");
+  exige(e && (mio ? autor || (mio === "equipo" && ctx.admin) : PUBLICOS.includes(e.estado) || autor || ctx.admin), "no-existe");
   return e;
 }
 // `ejemplo` solo existe en la demostración: son plazas ocupadas ficticias. En el servicio real cuenta la base de datos.
-const publico = (ctx, e, n = 0) => { const { autor, ejemplo = 0, ...r } = e; return { ...r, mio: !!ctx.yo && autor === ctx.yo, inscritos: n + ejemplo }; };
+const publico = (ctx, e, n = 0) => { const { autor, ejemplo = 0, pideMedico, depurado, ...r } = e; return { ...r, mio: !!ctx.yo && autor === ctx.yo, inscritos: n + ejemplo }; };
 const personasDe = async (ctx, eid) => {
   const [ps, rs] = await Promise.all([ctx.db.list("participacion", { padre: eid }), ctx.db.list("registro", { padre: eid })]);
   const por = {};
@@ -233,6 +248,7 @@ const miParte = (e, p, ahora) => {
 };
 const yo = (ctx) => exige(ctx.yo, "sin-sesion");
 const admin = (ctx) => exige(ctx.admin, "sin-permiso");
+const suyos = (ctx, p) => ctx.db.list("registro", { prefijo: p.persona + ":" });
 
 export const acciones = {
   async estudios(ctx) {
@@ -265,7 +281,7 @@ export const acciones = {
   async apuntarse(ctx, d) {
     yo(ctx);
     const e = await traer(ctx, d.id);
-    exige(e.estado === "abierto", "cerrado");
+    exige(e.estado === "abierto" && !e.pausado, "cerrado");
     exige(e.autor !== ctx.yo, "es-tuyo");
     // Las respuestas se comprueban y no se guardan: basta con saber que cumple.
     const no = motivos(e, d.edad, lista(d.respuestas, 15));
@@ -286,7 +302,7 @@ export const acciones = {
     const ps = await ctx.db.list("participacion", { usuario: ctx.yo });
     return Promise.all(ps.map(async (p) => {
       const e = await ctx.db.get("estudio", p.estudio);
-      const regs = (await ctx.db.list("registro", { padre: p.estudio })).filter((r) => r.persona === p.persona);
+      const regs = await suyos(ctx, p);
       return { estudio: publico(ctx, e), parte: miParte(e, p, ctx.ahora), registros: regs.map(({ persona, ...r }) => r) };
     }));
   },
@@ -309,14 +325,18 @@ export const acciones = {
       valores[m.id] = Number(v);
     }
     const cumple = reglas.map((_, i) => d.cumple?.[i] === true);
-    await ctx.db.put("registro", `${p.persona}:${d.dia}`, { persona: p.persona, dia: d.dia, valores, cumple }, { padre: e.id });
+    // La hora la pone el servidor. `tarde`: se anotó de memoria, al día siguiente. `cambios`: veces que se corrigió.
+    const k = `${p.persona}:${d.dia}`, viejo = await ctx.db.get("registro", k);
+    await ctx.db.put("registro", k, { persona: p.persona, dia: d.dia, valores, cumple, hora: viejo?.hora ?? ctx.ahora, tarde: viejo?.tarde ?? (typeof d.dia === "number" && d.dia < hoy), cambios: viejo ? (viejo.cambios ?? 0) + 1 : 0 }, { padre: e.id });
   },
 
   async salir(ctx, d) {
     yo(ctx);
     const clave = `${String(d.id)}:${ctx.yo}`, p = await ctx.db.get("participacion", clave);
     exige(p, "no-existe");
-    for (const r of await ctx.db.list("registro", { padre: p.estudio })) if (r.persona === p.persona) await ctx.db.del("registro", `${p.persona}:${r.dia}`);
+    for (const r of await suyos(ctx, p)) await ctx.db.del("registro", `${p.persona}:${r.dia}`);
+    // El aviso de un problema se queda, sin nada que lleve a la persona: puede proteger a las demás.
+    for (const i of await ctx.db.list("incidencia", { usuario: ctx.yo })) if (i.estudio === p.estudio) await ctx.db.put("incidencia", i.id, { ...i, codigo: null }, { padre: i.estudio });
     await ctx.db.del("participacion", clave);
   },
 
@@ -344,30 +364,90 @@ export const acciones = {
     await ctx.db.del("estudio", e.id);
   },
 
-  async datosEstudio(ctx, d) { // Para quien lo creó: datos sin nombre ni correo.
+  /** Para quien lo creó y el equipo. Con el estudio abierto solo se ve quién va al día; los valores, al cerrarlo y con gente suficiente. Nunca los textos libres, que pueden identificar. */
+  async datosEstudio(ctx, d) {
     yo(ctx);
-    const e = await traer(ctx, d.id, { mio: true }), ps = await personasDe(ctx, e.id);
-    return { estudio: publico(ctx, e, ps.length), personas: ps.map((p) => ({ codigo: p.codigo, grupo: p.grupo, dia: Math.min(diaDe(p, ctx.ahora), totalDias(e)),
-      registros: p.regs.map(({ persona, ...r }) => ({ ...r, opcion: e.cruzado ? (typeof r.dia === "number" ? etapaDe(e, p.grupo, r.dia).opcion : null) : p.grupo })) })) };
+    const e = await traer(ctx, d.id, { mio: "equipo" }), ps = await personasDe(ctx, e.id);
+    const fin = e.estado === "cerrado" && ps.length >= MIN_GRUPO * ordenes(e).length, ve = e.medidas.filter((m) => m.tipo !== "texto").map((m) => m.id);
+    const limpio = ({ dia, cumple, tarde = false, cambios = 0, valores }) => ({ dia, cumple, tarde, cambios, ...(fin && { valores: Object.fromEntries(ve.filter((k) => k in valores).map((k) => [k, valores[k]])) }) });
+    return { estudio: publico(ctx, e, ps.length), conValores: fin, personas: ps.map((p) => ({ codigo: p.codigo, grupo: p.grupo, dia: Math.min(diaDe(p, ctx.ahora), totalDias(e)),
+      registros: p.regs.map((r) => ({ ...limpio(r), opcion: e.cruzado ? (typeof r.dia === "number" ? etapaDe(e, p.grupo, r.dia).opcion : null) : p.grupo })) })) };
   },
 
   async cerrar(ctx, d) {
     yo(ctx);
-    const e = await traer(ctx, d.id, { mio: true });
+    const e = await traer(ctx, d.id, { mio: "equipo" });
     exige(e.estado === "abierto", "cerrado");
     // Se publica siempre, salga lo que salga.
-    await ctx.db.put("estudio", e.id, { ...e, estado: "cerrado", resultado: calcular(e, await personasDe(ctx, e.id)) }, { usuario: e.autor });
+    await ctx.db.put("estudio", e.id, { ...e, estado: "cerrado", fin: ctx.ahora, resultado: calcular(e, await personasDe(ctx, e.id)) }, { usuario: e.autor });
   },
 
-  async cola(ctx) { admin(ctx); return (await ctx.db.list("estudio")).filter((e) => e.estado === "revision").map((e) => ({ ...publico(ctx, e), avisos: avisos(e) })); },
+  async cola(ctx) { admin(ctx); return (await ctx.db.list("estudio")).filter((e) => e.estado === "revision").map((e) => ({ ...publico(ctx, e), avisos: avisos(e), medico: necesitaMedico(e) })); },
 
   async revisar(ctx, d) {
     admin(ctx);
     const e = await traer(ctx, d.id);
     exige(e.estado === "revision", "no-editable");
-    const nota = txt(d.nota, 600);
+    const nota = txt(d.nota, 600), medico = necesitaMedico(e);
     exige(d.aprobar === true || nota.length >= 10, "nota");
-    await ctx.db.put("estudio", e.id, { ...e, estado: d.aprobar ? "abierto" : "rechazado", nota }, { usuario: e.autor });
+    exige(d.aprobar !== true || !medico || ctx.medico, "falta-medico");
+    const abre = d.aprobar === true && { aprobado: { por: ctx.medico ? "medico" : "equipo", fecha: ctx.ahora, huella: await huella(e) } };
+    await ctx.db.put("estudio", e.id, { ...e, estado: abre ? "abierto" : "rechazado", nota, ...abre }, { usuario: e.autor });
+  },
+
+  /** El equipo duda: a partir de aquí solo lo puede abrir un médico. */
+  async pedirMedico(ctx, d) {
+    admin(ctx);
+    const e = await traer(ctx, d.id);
+    exige(e.estado === "revision", "no-editable");
+    await ctx.db.put("estudio", e.id, { ...e, pideMedico: true }, { usuario: e.autor });
+  },
+
+  /** Parar un estudio abierto: no entra nadie más y a quien está dentro se le pide que lo deje. */
+  async pausar(ctx, d) {
+    admin(ctx);
+    const e = await traer(ctx, d.id);
+    exige(e.estado === "abierto", "cerrado");
+    exige(!e.pausado || !necesitaMedico(e) || ctx.medico, "falta-medico"); // Parar puede cualquiera del equipo; reanudar, quien podría abrirlo.
+    await ctx.db.put("estudio", e.id, { ...e, pausado: !e.pausado }, { usuario: e.autor });
+  },
+
+  async incidencia(ctx, d) {
+    yo(ctx);
+    const p = await ctx.db.get("participacion", `${String(d.id)}:${ctx.yo}`), texto = txt(d.texto, 600);
+    exige(p, "no-existe"); exige(texto.length >= 5, "corto");
+    exige((await ctx.db.list("incidencia", { usuario: ctx.yo })).length < 30, "muchos");
+    const i = id();
+    await ctx.db.put("incidencia", i, { id: i, estudio: p.estudio, codigo: p.codigo, grave: d.grave === true, texto, fecha: ctx.ahora, atendida: false }, { padre: p.estudio, usuario: ctx.yo });
+  },
+
+  async opinar(ctx, d) { // Sin cuenta y sin guardar quién es.
+    const texto = txt(d.texto, 1000), i = id();
+    exige(texto.length >= 5, "corto");
+    await ctx.db.put("opinion", i, { id: i, texto, idioma: d.idioma === "en" ? "en" : "es", fecha: ctx.ahora });
+  },
+
+  /** Lo que el equipo mira cada día. */
+  async mesa(ctx) {
+    admin(ctx);
+    const [is, os, es, n] = await Promise.all([ctx.db.list("incidencia"), ctx.db.list("opinion"), ctx.db.list("estudio"), ctx.db.contar("participacion")]);
+    return { incidencias: is.sort((a, b) => a.atendida - b.atendida || b.grave - a.grave || b.fecha - a.fecha), opiniones: os.sort((a, b) => b.fecha - a.fecha).slice(0, 100), abiertos: es.filter((e) => e.estado === "abierto").map((e) => publico(ctx, e, n[e.id])) };
+  },
+  async atender(ctx, d) {
+    admin(ctx);
+    const i = await ctx.db.get("incidencia", String(d.id)); exige(i, "no-existe");
+    // Conserva el dueño, para que salga en la descarga de sus datos.
+    const duena = i.codigo && (await ctx.db.list("participacion", { padre: i.estudio })).find((p) => p.codigo === i.codigo);
+    await ctx.db.put("incidencia", i.id, { ...i, atendida: true }, { padre: i.estudio, usuario: duena ? duena.usuario : null });
+  },
+
+  /** Copia de todo lo que hay de una persona (derechos de acceso y portabilidad). */
+  async misDatos(ctx, d) {
+    yo(ctx);
+    const de = (t) => ctx.db.list(t, { usuario: ctx.yo }), [ps, es, is, vs, ap, pr, av] = await Promise.all(["participacion", "estudio", "idea", "voto", "interes", "prediccion", "incidencia"].map(de));
+    return { correo: d.email ?? "", fecha: new Date(ctx.ahora).toISOString(),
+      participaciones: await Promise.all(ps.map(async (p) => ({ ...miParte(await ctx.db.get("estudio", p.estudio), p, ctx.ahora), registros: (await suyos(ctx, p)).map(({ persona, ...r }) => r) }))),
+      avisos: av, estudiosCreados: es.map((e) => publico(ctx, e)), ideas: is, votos: vs, apoyos: ap, pronosticos: pr };
   },
 
   /** Un estudio en preparación pasa a revisión cuando ya tiene lo que le faltaba. */

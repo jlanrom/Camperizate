@@ -4,10 +4,15 @@
   "main": "src/index.js",
   "compatibility_date": "2025-09-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"] },
-  // Crear antes de desplegar, con los datos en la UE:
+  // Crear antes de desplegar, con los datos en la UE (la jurisdicción no se puede cambiar después):
   //   npx wrangler d1 create voluntarios --jurisdiction eu
   // y pegar aquí el database_id que devuelve.
   "d1_databases": [{ "binding": "DB", "database_name": "voluntarios", "database_id": "PENDIENTE", "migrations_dir": "migrations" }],
-  // RESEND_API_KEY va como secreto, no aquí.
-  "vars": { "REMITENTE": "", "ADMIN_EMAILS": "" }
+  // Al tener el dominio en Cloudflare, quitar las barras:
+  // "routes": [{ "pattern": "habittrials.com", "custom_domain": true }], "workers_dev": false,
+  // Borrado automático de datos caducados, cada madrugada.
+  "triggers": { "crons": ["17 3 * * *"] },
+  // RESEND_API_KEY y CLAVE_DATOS van como secretos, no aquí.
+  // ADMIN_EMAILS: el equipo. MEDICO_EMAILS: quien puede aprobar los estudios que necesitan médico.
+  "vars": { "REMITENTE": "", "ADMIN_EMAILS": "", "MEDICO_EMAILS": "" }
 }

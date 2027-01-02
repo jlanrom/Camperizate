@@ -24,17 +24,29 @@ Catálogo de estudios, inscripción con requisitos, registro diario, creador de 
 | `public/app/idioma.js`, `en/idioma.js` | Lo que cambia con el idioma: direcciones, teléfonos de ayuda y unidades |
 | `public/app/unidades.js` | °F, mmol/L y lb. Se guarda siempre en la unidad del estudio |
 | `src/index.js`, `src/almacen-d1.js` | API, acceso por código de correo y base de datos D1 |
+| `src/cofre.js`, `src/limpieza.js` | Cifrado de correos y datos de salud, y borrado automático por plazos |
 
 ## Cambiar textos
 
 Si cambias un texto de `app.js` o `servicio.js`, cambia su línea en `textos-en.txt`. Si cambias o añades un estudio, hazlo también en `en/estudios.js`. `build.py` y las pruebas avisan de lo que falte. Los estudios que crea la gente se ven en el idioma en que se escribieron.
 
+## Quién aprueba un estudio
+
+`necesitaMedico` (en `servicio.js`) decide si tiene que aprobarlo un médico: temas de cuerpo, comida, dolor o enfermedad, aparatos de medida, palabras de riesgo o exclusiones por corazón. De los 39 listos, 19 los puede abrir el equipo y 20 necesitan médico. El equipo puede pedir siempre un médico, pero no quitarlo.
+
+- `ADMIN_EMAILS`: el equipo. `MEDICO_EMAILS`: quien puede aprobar todos.
+- Cualquiera del equipo puede parar un estudio abierto. Los avisos de participantes llegan a Revisión y por correo.
+
 ## Abrir el servicio real
 
-1. El asesor médico revisa los estudios. El abogado revisa el consentimiento y «Tus datos» en los dos idiomas, la evaluación de impacto y si hace falta comité de ética. Para admitir gente de Estados Unidos hace falta también un abogado de allí (comité IRB y leyes estatales de datos de salud).
-2. Poner los nombres definitivos en `NOMBRE`, rellenar `RESPONSABLE` y ejecutar `python3 build.py`.
-3. `npx wrangler d1 create voluntarios --jurisdiction eu` y pegar el `database_id` en `wrangler.jsonc`.
+Antes, lo pendiente de `PROTECCION-DE-DATOS.md`.
+
+1. Comprar `habittrials.com` en Cloudflare (Domain Registration). Activar Email Routing y crear `privacy@habittrials.com`.
+2. Rellenar `RESPONSABLE` en `build.py` y ejecutar `python3 build.py`.
+3. `npx wrangler login` y `npx wrangler d1 create voluntarios --jurisdiction eu`. Pegar el `database_id` en `wrangler.jsonc`.
 4. `npx wrangler d1 migrations apply voluntarios --remote`
-5. Crear una cuenta en Resend, verificar el dominio y guardar la clave: `npx wrangler secret put RESEND_API_KEY`
-6. En `wrangler.jsonc`, `vars`: `REMITENTE` (correo que envía los códigos) y `ADMIN_EMAILS` (quién aprueba estudios, separados por comas).
-7. `npx wrangler deploy`. Entrar con un correo de `ADMIN_EMAILS`, ir a Revisión, cargar los estudios de partida y aprobarlos uno a uno.
+5. Clave de cifrado: `openssl rand -base64 32`. Guardarla en un gestor de contraseñas **antes** de seguir: si se pierde, los datos no se recuperan. Después, `npx wrangler secret put CLAVE_DATOS` y pegarla.
+6. Crear una cuenta en Resend, verificar el dominio y `npx wrangler secret put RESEND_API_KEY`.
+7. En `wrangler.jsonc`: `REMITENTE` (por ejemplo `Habit Trials <hello@habittrials.com>`), `ADMIN_EMAILS`, `MEDICO_EMAILS` y la línea `routes`.
+8. `npx wrangler deploy`. Entrar con un correo del equipo, ir a Revisión, cargar los estudios de partida y aprobarlos uno a uno.
+9. Probar con un correo que no sea del equipo: entrar, apuntarse, anotar, avisar de un problema, descargar los datos y borrar la cuenta.

@@ -16,7 +16,7 @@ export function traduce(e) {
 export const AYUDA = '<p class="mini"><b>Emergency:</b> 911 in the US and Canada, 999 in the UK, 112 in the EU, 000 in Australia. <b>Crisis line:</b> call or text 988 in the US and Canada, or find yours at <a href="https://findahelpline.com">findahelpline.com</a>.</p>';
 
 // Public addresses in English; inside the app the routes keep their Spanish names. Spanish links also open here.
-const RUTAS = { inicio: "home", estudios: "studies", resultados: "results", crear: "create", "mi-panel": "my-studies", seguridad: "safety", privacidad: "privacy", entrar: "sign-in", revision: "review" }, TIPOS = { estudio: "study", participar: "join", gestion: "manage", crear: "edit" };
+const RUTAS = { inicio: "home", estudios: "studies", resultados: "results", crear: "create", "mi-panel": "my-studies", seguridad: "safety", privacidad: "privacy", entrar: "sign-in", revision: "review", opina: "feedback" }, TIPOS = { estudio: "study", participar: "join", gestion: "manage", crear: "edit" };
 const alReves = (o) => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
 const RUTAS_ES = alReves(RUTAS), TIPOS_ES = alReves(TIPOS), IDS = Object.fromEntries(Object.entries(EN).map(([id, e]) => [e.slug, id]));
 const cambia = (r, rutas, tipos, id) => { if (Object.hasOwn(rutas, r)) return rutas[r]; const [, t, x] = /^([a-z]+)-(.+)$/.exec(r) ?? []; return Object.hasOwn(tipos, t ?? "") ? `${tipos[t]}-${id(x)}` : r; };

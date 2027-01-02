@@ -63,7 +63,7 @@ Ya participas</p> ⇒ You are in</p>
 "Opción" : "Grupo" ⇒ "Option" : "Group"
 <p>Fuentes: ⇒ <p>Sources:
 borrador: "Borrador" ⇒ borrador: "Draft"
-revision: "En revisión médica" ⇒ revision: "In medical review"
+revision: "En revisión" ⇒ revision: "In review"
 "Abierto, busca gente" ⇒ "Open, looking for people"
 cerrado: "Terminado" ⇒ cerrado: "Finished"
 "Devuelto con cambios" ⇒ "Sent back with changes"
@@ -119,9 +119,7 @@ Elige una duda, pruébala en casa y anota un par de datos al día. Al terminar, 
 Elegir un estudio</a> ⇒ Find a study</a>
 Crear el mío ⇒ Create my own
 </b> plazas libres en ${libres.length} estudios${DEMO ? " <small>Cifra de ejemplo</small>" ⇒ </b> open spots in ${libres.length} studies${DEMO ? " <small>Example figure</small>"
-"Buscan gente ahora" : "Los primeros estudios están en revisión médica" ⇒ "Looking for people now" : "The first studies are in medical review"
 Ver los ${ab.length} estudios</a> ⇒ See all ${ab.length} studies</a>
-Se abrirán en cuanto un médico los apruebe. Mientras tanto, vota qué quieres que probemos. ⇒ They will open as soon as a doctor approves them. In the meantime, vote for what you want us to test.
 <h2>Respuestas que la ciencia necesita</h2><p>Estas preguntas siguen abiertas en las revisiones científicas. Antes de empezar fijamos qué se mide, cuánta gente hace falta y qué concluiremos.</p> ⇒ <h2>Answers science still needs</h2><p>Scientific reviews leave these questions open. Before we start, we set what we measure, how many people we need and what we will conclude.</p>
 </b>Faltan ${nf(falta(e))} de ${nf(e.plazas)} personas${DEMO ? " (ejemplo)" ⇒ </b>${nf(falta(e))} of ${nf(e.plazas)} spots left${DEMO ? " (example)"
 Ver los ${rig.length} estudios con hipótesis ⇒ See all ${rig.length} hypothesis studies
@@ -144,7 +142,6 @@ aria-label="Votar: ⇒ aria-label="Vote:
 "votada" : "votar" ⇒ "voted" : "vote"
 <h2>¿Tienes una duda que nadie ha resuelto?</h2><p>Crea tu propio estudio. Tú decides qué se compara, qué datos se recogen y quién puede participar. Nosotros te ayudamos con el tamaño, el sorteo y el análisis.</p> ⇒ <h2>Got a question nobody has answered?</h2><p>Create your own study. You decide what to compare, what to log and who can join. We help with the size, the randomization and the analysis.</p>
 href="#crear">Crear un estudio</a> ⇒ href="#crear">Create a study</a>
-<h2>Nadie participa a ciegas</h2><p>Un médico revisa cada estudio antes de abrirlo. Quien lo crea ve los datos sin tu nombre ni tu correo. Si te retiras, borramos lo que anotaste.</p> ⇒ <h2>You always know what you are joining</h2><p>A doctor reviews every study before it opens. Its creator sees the data without your name or email. If you leave, we delete what you logged.</p>
 Cómo te protegemos ⇒ How we protect you
 
 # --- catálogo ---
@@ -220,8 +217,6 @@ Usamos las respuestas solo para comprobarlo. No las guardamos. ⇒ We only use y
 [["si", "Sí"], ["no", "No"]] ⇒ [["si", "Yes"], ["no", "No"]]
 Antes de aceptar ⇒ Before you agree
 `Dura ${dias(totalDias(e))}, unos ${e.minutos} min al día. ${e.cruzado ? "Probarás todas las opciones en el orden que salga del sorteo." : e.grupos.length > 1 ? "Un sorteo decidirá tu grupo y no podrás cambiarlo." : "Seguirás con tu costumbre."}` ⇒ `It lasts ${dias(totalDias(e))}, about ${e.minutos} min a day. ${e.cruzado ? "You will try every option in a random order." : e.grupos.length > 1 ? "Your group is assigned at random and you cannot change it." : "You will keep your usual habit."}`
-Quien creó el estudio verá lo que anotes con un código, sin tu nombre ni tu correo. ⇒ The study's creator will see what you log under a code, without your name or email.
-Puedes retirarte cuando quieras. Borraremos tus registros. ⇒ You can leave whenever you like. We will delete your entries.
 No recibirás dinero ni consejo médico. ⇒ You will not receive money or medical advice.
 Para si pasa esto: ⇒ Stop if this happens:
 Lo he entendido. Quiero participar y acepto que se traten los datos de salud que anote para este estudio. ⇒ I understand. I want to take part, and I agree to the use of the health data I log for this study.
@@ -246,9 +241,6 @@ Qué cambiar: ⇒ What to change:
 Pulsa otra vez para borrarlo ⇒ Press again to delete it
 >Borrar</button> ⇒ >Delete</button>
 Aún no has creado ningún estudio. ⇒ You have not created any studies yet.
-<h2 class="aire">Revisión médica</h2> ⇒ <h2 class="aire">Medical review</h2>
-En la demostración también puedes hacer de médico y aprobar los estudios enviados. ⇒ In the demo you can also play the doctor and approve submitted studies.
-Tienes permiso para aprobar estudios. ⇒ You can approve studies.
 Revisar estudios ⇒ Review studies
 <h2 class="aire">Mi cuenta</h2><p>Has entrado como ⇒ <h2 class="aire">My account</h2><p>Signed in as
 data-h="fuera">Salir< ⇒ data-h="fuera">Sign out<
@@ -267,14 +259,12 @@ Copiar los datos (CSV) ⇒ Copy the data (CSV)
 <h2>Cerrar y publicar</h2><p>Calcularemos el resultado de «${h(medidasTxt)}» y lo publicaremos, salga lo que salga. No se puede deshacer.${listos < ps.length ? ` Aún hay ${ps.length - listos} personas a medias.` ⇒ <h2>Close and publish</h2><p>We will calculate the result for “${h(medidasTxt)}” and publish it, whatever it says. You cannot undo this.${listos < ps.length ? ` ${ps.length - listos} people have not finished yet.`
 Pulsa otra vez para cerrarlo ⇒ Press again to close it
 >Cerrar el estudio</button> ⇒ >Close the study</button>
-No enseñamos la diferencia entre grupos antes de cerrar. Mirarla a medias invita a parar justo cuando el resultado gusta. ⇒ We do not show the difference between groups before closing. Peeking halfway tempts people to stop just when they like the result.
 <h2 class="aire">Resultado</h2> ⇒ <h2 class="aire">Result</h2>
 <h2 class="aire">Personas</h2> ⇒ <h2 class="aire">People</h2>
 <th>Código</th><th>${e.cruzado ? "Orden" : "Grupo"}</th><th>Día</th><th>Registros</th><th>Cumple la pauta</th> ⇒ <th>Code</th><th>${e.cruzado ? "Order" : "Group"}</th><th>Day</th><th>Entries</th><th>Follows instructions</th>
 ${Math.min(p.dia + 1, totalDias(e))} de ${totalDias(e)}</td><td>${diarios(p)} de ${pasados(p)} ⇒ ${Math.min(p.dia + 1, totalDias(e))} of ${totalDias(e)}</td><td>${diarios(p)} of ${pasados(p)}
 regla(p) + " %" ⇒ regla(p) + "%"
 Todavía no se ha apuntado nadie. Copia el enlace y compártelo. ⇒ Nobody has joined yet. Copy the link and share it.
-["persona", e.cruzado ? "opción" : "grupo", "momento", ⇒ ["person", e.cruzado ? "option" : "group", "moment",
 typeof r.dia === "number" ? r.dia + 1 : r.dia, ⇒ typeof r.dia === "number" ? r.dia + 1 : { inicio: "start", final: "end" }[r.dia],
 `Copiadas ${filas.length - 1} filas. Pégalas en una hoja de cálculo.` ⇒ `Copied ${filas.length - 1} rows. Paste them into a spreadsheet.`
 
@@ -285,7 +275,6 @@ El próximo resultado puede llevar tus datos ⇒ The next result could include y
 Buscar un estudio ⇒ Find a study
 
 # --- revisión ---
-<h1>Revisión médica</h1><p>Aprueba un estudio solo si el riesgo es bajo, las exclusiones son suficientes y se entiende cuándo parar.</p> ⇒ <h1>Medical review</h1><p>Approve a study only if the risk is low, the exclusions are sufficient and it is clear when to stop.</p>
 Cargar los estudios de partida ⇒ Load the starter studies
 Antes de abrirlo</b> ⇒ Before opening it</b>
 Revisa con cuidado ⇒ Check carefully
@@ -310,21 +299,13 @@ Tu seguridad va antes que cualquier resultado ⇒ Your safety comes before any r
 <h2>Qué sí probamos</h2><p>Hábitos cotidianos que puedes dejar cuando quieras. En temas con más riesgo, como los baños de hielo, solo observamos a quien ya los practica.</p> ⇒ <h2>What we test</h2><p>Everyday habits you can stop at any time. For riskier topics, such as cold plunges, we only observe people who already do them.</p>
 <h2>Qué no probamos</h2> ⇒ <h2>What we do not test</h2>
 ["Taparse la boca para dormir", "Medicamentos, hormonas o dosis de suplementos", "Ayunos prolongados o quitar horas de sueño", "Dejar un tratamiento", "Ejercicio extremo o aguantar la respiración"] ⇒ ["Mouth taping during sleep", "Medicines, hormones or supplement doses", "Long fasts or cutting back on sleep", "Stopping a treatment", "Extreme exercise or breath-holding"]
-<h2>Antes de abrir</h2><p>Un médico revisa cada estudio: riesgos, exclusiones y cuándo parar. Si duda, no se abre.</p> ⇒ <h2>Before opening</h2><p>A doctor reviews every study: risks, exclusions and when to stop. If in doubt, it does not open.</p>
 <h2>Al apuntarte</h2><p>Comprobamos los requisitos. Si no encajas, te lo decimos y no guardamos tus respuestas.</p> ⇒ <h2>When you sign up</h2><p>We check the requirements. If you are not a fit, we tell you and do not store your answers.</p>
-<h2>Mientras participas</h2><p>Ves en tu panel cuándo parar. Puedes retirarte con un botón, sin dar explicaciones.</p> ⇒ <h2>While you take part</h2><p>My studies always shows when to stop. You can leave with one button, no explanation needed.</p>
 <h2>Al publicar</h2><p>Solo mostramos medias de grupos de ${MIN_GRUPO} personas o más, con su margen de error.</p> ⇒ <h2>When we publish</h2><p>We only show averages for groups of ${MIN_GRUPO} or more people, with their margin of error.</p>
 <h2>Lo que un estudio así no puede decir</h2><p>Casi siempre sabrás qué te ha tocado, y eso influye en cómo dices sentirte. Tampoco comprobamos en persona lo que anotas. Los resultados orientan, pero no sustituyen a un ensayo clínico ni a tu médico.</p> ⇒ <h2>What a study like this cannot tell you</h2><p>You will almost always know which group you are in, and that influences how you say you feel. We also do not check in person what you log. The results are a guide, but they do not replace a clinical trial or your doctor.</p>
 <h1>Tus datos</h1> ⇒ <h1>Your data</h1>
 Esto es una demostración. Lo que escribes se queda en este navegador y no llega a nadie. Así funcionará el servicio real: ⇒ This is a demo. What you type stays in this browser and reaches nobody. This is how the real service will work:
 "Quién responde" ⇒ "Who is responsible"
 "Lo indicaremos aquí antes de abrir." ⇒ "We will state it here before we open."
-"Qué guardamos", "Tu correo, los estudios en los que participas y lo que anotas en ellos. Las respuestas para saber si encajas no se guardan." ⇒ "What we store", "Your email, the studies you join and what you log in them. We do not store the answers used to check if you fit."
-"Para qué", "Para hacer cada estudio y publicar su resultado en grupo. Te pedimos permiso en cada uno." ⇒ "What for", "To run each study and publish its group result. We ask for your permission in each one."
-"Quién lo ve", "Quien creó el estudio ve tus registros con un código, sin nombre ni correo. No vendemos datos." ⇒ "Who sees it", "The study's creator sees your entries under a code, without your name or email. We do not sell data."
-"Dónde", "En una base de datos de Cloudflare en la Unión Europea. Resend envía los correos con el código de acceso. Tu correo está en una tabla distinta de tus registros." ⇒ "Where", "In a Cloudflare database in the European Union, wherever you live. Resend sends the emails with your sign-in code. Your email is kept in a separate table from your entries."
-"Cuánto tiempo", "Hasta que te retires o borres tu cuenta. Los resultados ya publicados se quedan, porque son medias de grupo." ⇒ "How long", "Until you leave or delete your account. Published results stay, because they are group averages."
-"Tus derechos", "Puedes ver, corregir y borrar tus datos, y retirar tu permiso, desde tu panel. También puedes reclamar ante la Agencia Española de Protección de Datos." ⇒ "Your rights", "Wherever you live, you can see, correct and delete your data, and withdraw your permission, from My studies. You can also complain to the Spanish Data Protection Agency or to the authority where you live."
 "Solo una, para mantener tu sesión abierta." ⇒ "Just one, to keep you signed in."
 
 # --- registro diario ---
@@ -353,7 +334,6 @@ aria-label="${n} días anotados de ${total}" ⇒ aria-label="${n} days logged ou
 .length} días anotados. Cuentan los datos de quien anota al menos la mitad. ⇒ .length} days logged. Your data counts if you log at least half.
 Ver el resultado ⇒ See the result
 Cuándo parar y cómo retirarme ⇒ When to stop and how to leave
-Si te retiras, borramos todo lo que has anotado en este estudio. ⇒ If you leave, we delete everything you logged in this study.
 Pulsa otra vez para retirarte ⇒ Press again to leave
 Retirarme del estudio ⇒ Leave the study
 
@@ -456,10 +436,7 @@ Añadir tarea ⇒ Add task
 Lo que pidió cambiar la revisión ⇒ What the reviewer asked you to change
 Falta esto para enviarlo ⇒ Still needed before you submit
 Está completo. Repasa la vista previa antes de enviarlo. ⇒ It is complete. Check the preview before you submit it.
-El equipo médico mirará esto con cuidado ⇒ The medical team will look closely at this
 No pido a nadie que tome, deje o cambie una medicación ni que haga algo peligroso. ⇒ I am not asking anyone to take, stop or change medication, or to do anything dangerous.
-Publicaré el resultado salga lo que salga, y no intentaré averiguar quién participa. ⇒ I will publish the result whatever it says, and I will not try to find out who takes part.
-Un médico lo revisará antes de abrirlo. Una vez abierto, no se puede cambiar: así nadie ajusta las reglas a mitad. ⇒ A doctor will review it before it opens. Once open, it cannot be changed, so nobody can adjust the rules halfway.
 ${e.minutos} min al día</p><h3>${h(e.titulo) || "Tu pregunta aparecerá aquí"} ⇒ ${e.minutos} min a day</p><h3>${h(e.titulo) || "Your question will appear here"}
 <b>Se mide:</b> ⇒ <b>Measures:</b>
 "nada todavía" ⇒ "nothing yet"
@@ -502,7 +479,70 @@ Es por tu seguridad o para que los datos se puedan comparar. <a href="#estudios"
 Ya estás dentro. Anota tu primer día. ⇒ You are in. Log your first day.
 Guardado. Gracias. ⇒ Saved. Thank you.
 "Aprobado. Ya busca participantes." : "Devuelto con tu nota." ⇒ "Approved. It is now looking for participants." : "Sent back with your note."
-Enviado. Un médico lo revisará antes de abrirlo. ⇒ Submitted. A doctor will review it before it opens.
-{ inicio: "", estudios: "Estudios", resultados: "Resultados", crear: "Crear estudio", "mi-panel": "Mi panel", seguridad: "Seguridad", privacidad: "Tus datos", entrar: "Entrar", revision: "Revisión" } ⇒ { inicio: "", estudios: "Studies", resultados: "Results", crear: "Create a study", "mi-panel": "My studies", seguridad: "Safety", privacidad: "Your data", entrar: "Sign in", revision: "Review" }
+{ inicio: "", estudios: "Estudios", resultados: "Resultados", crear: "Crear estudio", "mi-panel": "Mi panel", seguridad: "Seguridad", privacidad: "Tus datos", entrar: "Entrar", revision: "Revisión", opina: "Danos tu opinión" } ⇒ { inicio: "", estudios: "Studies", resultados: "Results", crear: "Create a study", "mi-panel": "My studies", seguridad: "Safety", privacidad: "Your data", entrar: "Sign in", revision: "Review", opina: "Give feedback" }
 No se puede mostrar ⇒ We cannot show this
 >Ver los estudios</a> ⇒ >See the studies</a>
+
+# --- revisión con y sin médico, avisos y datos ---
+"Buscan gente ahora" : "Los primeros estudios están en revisión" ⇒ "Looking for people now" : "The first studies are in review"
+Se abrirán en cuanto los aprobemos. Mientras tanto, vota qué quieres que probemos. ⇒ They will open as soon as we approve them. In the meantime, vote for what you want us to test.
+<h2>Nadie participa a ciegas</h2><p>Revisamos cada estudio antes de abrirlo y, si toca la salud, lo aprueba un médico. Quien lo crea nunca ve tu nombre ni tu correo. Si te retiras, borramos lo que anotaste.</p> ⇒ <h2>You always know what you are joining</h2><p>We review every study before it opens and, if it involves health, a doctor approves it. Its creator never sees your name or email. If you leave, we delete what you logged.</p>
+<h2>Antes de abrir</h2><p>Nuestro equipo lee cada estudio. Si toca el cuerpo, la comida, el dolor o una enfermedad, lo tiene que aprobar un médico. En cada ficha pone quién lo aprobó.</p> ⇒ <h2>Before opening</h2><p>Our team reads every study. If it involves the body, food, pain or an illness, a doctor has to approve it. Each study page says who approved it.</p>
+<h2>Mientras participas</h2><p>Ves en tu panel cuándo parar y puedes avisarnos de un problema. Si hace falta, paramos el estudio. Te retiras con un botón, sin dar explicaciones.</p> ⇒ <h2>While you take part</h2><p>My studies shows when to stop, and you can report a problem there. If needed, we pause the study. You can leave with one button, no explanation needed.</p>
+Miraremos esto con cuidado ⇒ We will look closely at this
+"Como toca la salud, tendrá que aprobarlo un médico." : "Lo revisará nuestro equipo antes de abrirlo." ⇒ "Because it involves health, a doctor will have to approve it." : "Our team will review it before it opens."
+ Una vez abierto, no se puede cambiar: así nadie ajusta las reglas a mitad. ⇒  Once open, it cannot be changed, so nobody can adjust the rules halfway.
+Publicaré el resultado salga lo que salga. No intentaré averiguar quién participa ni compartiré los datos de cada persona. ⇒ I will publish the result whatever it says. I will not try to find out who takes part or share anyone’s individual data.
+Enviado. Lo revisaremos antes de abrirlo. ⇒ Submitted. We will review it before it opens.
+<h2 class="aire">Revisión</h2> ⇒ <h2 class="aire">Review</h2>
+"En la demostración también puedes revisar y aprobar los estudios enviados." : quien.medico ? "Puedes aprobar todos los estudios." : "Puedes aprobar los estudios que no necesitan médico." ⇒ "In the demo you can also review and approve submitted studies." : quien.medico ? "You can approve all studies." : "You can approve studies that do not need a doctor."
+Quien creó el estudio sabrá si vas al día. Al cerrarlo verá tus números con un código, sin tu nombre, tu correo ni tus textos. ⇒ The study’s creator will know if you are keeping up. Once it closes, they will see your numbers under a code, without your name, email or written answers.
+"Puedes retirarte cuando quieras. Borraremos tus registros." ⇒ "You can leave whenever you like. We will delete your entries."
+Un año después de cerrar el estudio borramos lo que anotaste. Queda solo el resultado del grupo. ⇒ One year after the study closes, we delete what you logged. Only the group result stays.
+¿Algo ha ido mal? Cuéntanoslo ⇒ Did something go wrong? Tell us
+He necesitado atención médica. ⇒ I needed medical care.
+Lo leerá nuestro equipo, no quien creó el estudio. No sirve para urgencias: si es grave, llama a emergencias. ⇒ Our team will read it, not the study’s creator. This is not for emergencies: if it is serious, call emergency services.
+>Avisar</button> ⇒ >Report it</button>
+Si te retiras, borramos todo lo que has anotado en este estudio. Tus avisos se quedan, sin nada que lleve a ti. ⇒ If you leave, we delete everything you logged in this study. Your problem reports stay, with nothing that leads to you.
+Hemos parado este estudio para revisarlo. ⇒ We have paused this study to review it.
+Vuelve a tu rutina de siempre hasta que te avisemos aquí. ⇒ Go back to your usual routine until you see an update here.
+No enseñamos lo que anota la gente antes de cerrar. Mirarlo a medias invita a parar justo cuando el resultado gusta. ⇒ We do not show what people log before closing. Peeking halfway tempts people to stop just when they like the result.
+["persona", e.cruzado ? "opción" : "grupo", "momento", ⇒ ["person", e.cruzado ? "option" : "group", "moment",
+"anotado al día siguiente", "veces corregido" ⇒ "logged the next day", "times corrected"
+>Descargar mis datos< ⇒ >Download my data<
+"mis-datos.json" ⇒ "my-data.json"
+"Descargado." ⇒ "Downloaded."
+Ahora solo puede abrirlo un médico. ⇒ Now only a doctor can open it.
+Gracias. Lo leeremos cuanto antes. ⇒ Thank you. We will read it as soon as we can.
+Gracias por tu opinión. ⇒ Thank you for your feedback.
+Escribe un poco más. ⇒ Write a little more.
+Este estudio toca la salud: lo tiene que aprobar un médico. ⇒ This study involves health: a doctor has to approve it.
+<h1>Revisión</h1> ⇒ <h1>Review</h1>
+<h2>Avisos de participantes</h2> ⇒ <h2>Reports from participants</h2>
+"Necesitó atención médica · " ⇒ "Needed medical care · "
+<span>Atendido</span> ⇒ <span>Handled</span>
+>Marcar como atendido< ⇒ >Mark as handled<
+<h2>Abiertos</h2> ⇒ <h2>Open</h2>
+"En pausa" : `${nf(e.inscritos)} de ${nf(e.plazas)} personas` ⇒ "Paused" : `${nf(e.inscritos)} of ${nf(e.plazas)} people`
+"Reanudar" : "Parar" ⇒ "Resume" : "Pause"
+<h2 class="aire">Por aprobar</h2><p>Aprueba un estudio solo si el riesgo es bajo, las exclusiones son suficientes y se entiende cuándo parar.</p> ⇒ <h2 class="aire">To approve</h2><p>Approve a study only if the risk is low, the exclusions are sufficient and it is clear when to stop.</p>
+"Necesita un médico" : "Lo puede aprobar el equipo" ⇒ "Needs a doctor" : "The team can approve it"
+>Que lo mire un médico< ⇒ >Ask a doctor to review it<
+<h2 class="aire">Opiniones</h2> ⇒ <h2 class="aire">Feedback</h2>
+En pausa mientras lo revisamos ⇒ Paused while we review it
+"Aprobado por un médico" : "Aprobado por nuestro equipo"} el ${ ⇒ "Approved by a doctor" : "Approved by our team"} on ${
+. Las reglas no han cambiado desde entonces (huella ${ ⇒ . The rules have not changed since then (fingerprint ${
+No pongas nombres ni nada que te identifique. ⇒ Do not include names or anything that identifies you.
+, NIF ${h(RESPONSABLE.nif)}. ⇒ , tax ID ${h(RESPONSABLE.nif)}.
+"Qué guardamos", "Tu correo, los estudios en los que participas, cuándo aceptaste y lo que anotas. También tus votos, tus propuestas y los avisos que nos envías. Las respuestas para saber si encajas no se guardan." ⇒ "What we store", "Your email, the studies you join, when you agreed and what you log. Also your votes, your suggestions and the reports you send us. We do not store the answers used to check if you fit."
+"Para qué", "Para hacer cada estudio y publicar su resultado en grupo. Solo lo hacemos con tu permiso, que te pedimos en cada uno. No usamos tus datos para publicidad ni para decidir nada sobre ti." ⇒ "What for", "To run each study and publish its group result. We only do it with your permission, which we ask for in each one. We do not use your data for advertising or to make decisions about you."
+"Quién lo ve", "Quien creó el estudio ve tus números con un código cuando se cierra, sin nombre, correo ni textos. Nuestro equipo puede verlos para revisar un problema, y cada acceso queda anotado. No vendemos datos." ⇒ "Who sees it", "Once a study closes, its creator sees your numbers under a code, without your name, email or written answers. Our team can see them to look into a problem, and every access is recorded. We do not sell data."
+"Dónde", "En una base de datos de Cloudflare en la Unión Europea. Resend envía el código de acceso desde Estados Unidos, así que recibe tu correo, pero no tus datos de salud. Lo guarda 30 días, con las garantías que exige la ley europea." ⇒ "Where", "In a Cloudflare database in the European Union, wherever you live. Resend sends your sign-in code from the United States, so it receives your email but not your health data. It keeps it for 30 days, under the safeguards European law requires."
+"Cómo los protegemos", "Ciframos tu correo y lo que anotas antes de guardarlos. Tu nombre no lo pedimos nunca. Tu correo y tus registros están separados y los une solo un código interno." ⇒ "How we protect it", "We encrypt your email and what you log before storing them. We never ask for your name. Your email and your entries are kept apart, linked only by an internal code."
+"Cuánto tiempo", "Lo que anotas, hasta un año después de cerrar el estudio o hasta que te retires. Tu cuenta, hasta que la borres o pases dos años sin entrar. Las copias de seguridad tardan hasta 30 días más en borrarse. Los resultados publicados se quedan, porque son medias de grupo." ⇒ "How long", "What you log, until one year after the study closes or until you leave. Your account, until you delete it or go two years without signing in. Backups take up to 30 more days to be erased. Published results stay, because they are group averages."
+"Tus derechos", "Desde tu panel puedes descargar tus datos, borrarlos y retirar tu permiso. Para corregir algo de hace más de un día, o si no puedes entrar, escríbenos. También puedes reclamar ante la Agencia Española de Protección de Datos." ⇒ "Your rights", "Wherever you live, you can download your data, delete it and withdraw your permission from My studies. To correct something more than a day old, or if you cannot sign in, write to us. You can also complain to the Spanish Data Protection Agency or to the authority where you live."
+<h1>Danos tu opinión</h1><p>¿Qué no se entiende? ¿Qué te haría participar? Lo leemos todo.</p> ⇒ <h1>Give feedback</h1><p>What is not clear? What would make you take part? We read everything.</p>
+En la demostración no nos llega: se queda en tu navegador. ⇒ In the demo it does not reach us: it stays in your browser.
+>Tu opinión</label> ⇒ >Your feedback</label>
+No guardamos quién la envía. No pongas tu nombre ni datos de salud. La borramos al año. ⇒ We do not store who sends it. Do not include your name or health data. We delete it after a year.
+>Enviar</button></form>`) ⇒ >Send</button></form>`)

@@ -19,20 +19,20 @@ async function carga(abierto) {
   return (await import(pathToFileURL(join(dir, "src/index.js")))).default;
 }
 const sql = new DatabaseSync(":memory:");
-for (const m of ["0001_lista_espera", "0002_plataforma"]) sql.exec(readFileSync(join(raiz, `migrations/${m}.sql`), "utf8"));
+for (const m of ["0001_plataforma"]) sql.exec(readFileSync(join(raiz, `migrations/${m}.sql`), "utf8"));
 const DB = {
   prepare: (q) => { const o = (v) => ({ bind: (...x) => o(x), first: async () => sql.prepare(q).get(...v) ?? null, all: async () => ({ results: sql.prepare(q).all(...v) }), run: async () => ({ meta: { changes: Number(sql.prepare(q).run(...v).changes) } }) }); return o([]); },
   batch: async (l) => { for (const s of l) await s.run(); },
 };
-const env = { DB, RESEND_API_KEY: "x", REMITENTE: "a@x.test", ADMIN_EMAILS: "medico@x.test" };
+const env = { DB, RESEND_API_KEY: "x", REMITENTE: "a@x.test", ADMIN_EMAILS: "equipo@x.test", MEDICO_EMAILS: "medico@x.test", CLAVE_DATOS: Buffer.alloc(32, 7).toString("base64") };
 const web = "https://x.test", cerrado = await carga(false), w = await carga(true);
 let ultimo;
-globalThis.fetch = async (_, o) => { ultimo = JSON.parse(o.body); return new Response("{}"); };
+const enviados = []; globalThis.fetch = async (_, o) => { ultimo = JSON.parse(o.body); enviados.push(ultimo); return new Response("{}"); };
 let reloj = Date.UTC(2027, 0, 11, 9); Date.now = () => reloj;
 const DIA = 864e5;
 
-const pide = async (ruta, d = {}, cookie = "", { origin = web, worker = w } = {}) => {
-  const r = await worker.fetch(new Request(`${web}/api/${ruta}`, { method: "POST", headers: { origin, cookie }, body: JSON.stringify(d) }), env);
+const pide = async (ruta, d = {}, cookie = "", { origin = web, worker = w, ip = "1.1.1.1" } = {}) => {
+  const r = await worker.fetch(new Request(`${web}/api/${ruta}`, { method: "POST", headers: { origin, cookie, "cf-connecting-ip": ip }, body: JSON.stringify(d) }), env);
   return { s: r.status, c: r.headers.get("set-cookie")?.split(";")[0], ...(await r.json()) };
 };
 const entra = async (email) => {
@@ -50,10 +50,10 @@ assert.equal((await pide("estudios", {}, "", { worker: cerrado })).s, 503);
 assert.equal((await pide("estudios", {}, "", { origin: "https://otra.test" })).s, 403);
 assert.equal((await pide("constructor")).s, 404);
 assert.equal((await pide("panel")).s, 401);
-assert.equal((await pide("lista-espera", { email: "a@b.es", pais: "ES", idioma: "en", mayor: true, consiente: true })).s, 200);
+assert.equal((await pide("lista-espera")).s, 404);
 
 // Semilla: entra en revisión. Hasta que se aprueba no hay nada abierto: solo se ven los que están en preparación y el descartado
-const medico = await entra("medico@x.test"), autora = await entra("autora@x.test"), otro = await entra("otro@x.test");
+let medico = await entra("medico@x.test"); const autora = await entra("autora@x.test"), otro = await entra("otro@x.test");
 assert.equal((await pide("semilla", {}, autora)).error, "sin-permiso");
 assert.equal((await pide("semilla", {}, medico)).ok, 63);
 assert.equal((await pide("cola", {}, medico)).ok.length, 39);
@@ -112,8 +112,8 @@ assert.equal((await manda(gente[0], "final")).s, 200);
 // Privacidad: la autora ve códigos, nunca correos ni identificadores
 assert.equal((await pide("datosEstudio", { id }, otro)).error, "no-existe");
 const vista = JSON.stringify((await pide("datosEstudio", { id }, autora)).ok);
-assert.ok(vista.includes("P-") && !vista.includes("x.test") && !vista.includes("usuario") && !vista.includes("persona\""));
-for (const f of sql.prepare("SELECT usuario, datos FROM docs WHERE tipo = 'registro'").all()) assert.ok(!f.usuario && !f.datos.includes("usuario"));
+assert.ok(!vista.includes("valores") && vista.includes("P-") && !vista.includes("x.test") && !vista.includes("usuario") && !vista.includes("persona\""));
+for (const f of sql.prepare("SELECT usuario, datos FROM docs WHERE tipo = 'registro'").all()) assert.ok(!f.usuario && f.datos.startsWith("c1."));
 
 // Retirarse borra los registros; borrar la cuenta, todo
 const cuantos = (t) => sql.prepare("SELECT COUNT(*) n FROM docs WHERE tipo = ?").get(t).n, antes = cuantos("registro");
@@ -152,6 +152,7 @@ await pide("interesa", { id: gaf }, otro);
 assert.equal((await pide("estudio", { id: gaf }, otro)).ok.interesados, 1);
 assert.ok((await pide("participar", { id: gaf, edad: 30, respuestas: [], consiento: true }, otro)).error);
 assert.ok((await pide("preparado", { id: gaf }, otro)).error);
+medico = await entra("medico@x.test");
 assert.ok(!(await pide("preparado", { id: gaf }, medico)).error);
 assert.ok((await pide("cola", {}, medico)).ok.some((x) => x.id === gaf));
 
@@ -187,6 +188,95 @@ assert.ok(faltas(limpiar({ ...serios[0], plazas: 20 })).some(([p]) => p === 1));
 const docs = {}; await sembrarDemo({ get: async () => null, put: async (t, i, d) => { (docs[t] ??= {})[i] = d; } }, "yo", reloj);
 assert.ok(docs.estudio["sin-ultraprocesados"].resultado.simulado && docs.estudio["sin-ultraprocesados"].resultado.suficiente);
 
+// ---------- Protección de datos ----------
+{
+// En la base no se lee ningún correo ni ningún dato de salud, y un texto cifrado no vale en otra fila
+const volcado = () => JSON.stringify(["usuarios", "sesiones", "codigos", "docs", "limites", "bitacora"].map((x) => sql.prepare(`SELECT * FROM ${x}`).all()));
+reloj += 2 * DIA;
+let equipo = await entra("equipo@x.test"); const doc = await entra("medico@x.test"), ana = await entra("ana@x.test"), crea = await entra("crea@x.test");
+assert.ok(!volcado().includes("x.test") && !volcado().includes("1.1.1.1"));
+const { almacenD1 } = await import("../src/almacen-d1.js"), { cofre } = await import("../src/cofre.js"), { limpieza, PLAZOS } = await import("../src/limpieza.js");
+const caja = await cofre(env.CLAVE_DATOS), base = almacenD1(DB, caja);
+assert.equal(await caja.abre(await caja.cierra("ñ€ hola", "a"), "a"), "ñ€ hola");
+await assert.rejects(caja.cierra("x", "a").then((x) => caja.abre(x, "b")));
+await assert.rejects(cofre("corta")); await assert.rejects(cofre(undefined));
+assert.equal((await w.fetch(new Request(web + "/api/estudios", { method: "POST", headers: { origin: web }, body: "{}" }), { ...env, CLAVE_DATOS: "" })).status, 500);
+
+// Sin médico solo se abre lo que no toca la salud
+const { necesitaMedico } = await import("../public/app/servicio.js"), base63 = estudiosBase(), listos = base63.filter((e) => !e.estado);
+for (const k of ["ducha-fria", "bano-hielo", "ayuno-10-horas", "respirar-tension", "fuerza-mayores", "pausas-espalda", "kiwis", "vinagre", "siesta-con-cafe", "ducha-caliente"]) assert.ok(necesitaMedico(base63.find((e) => e.id === k)), k);
+for (const k of ["pomodoro", "pantalla-gris", "sin-notificaciones", "calcetines", "diario-de-gratitud", "papel-o-tableta"]) assert.ok(!necesitaMedico(base63.find((e) => e.id === k)), k);
+assert.ok(necesitaMedico(limpiar({ ...base63.find((e) => e.id === "pomodoro"), titulo: "Does a cold plunge help you focus at work?" })));
+console.log("sin médico:", listos.filter((e) => !necesitaMedico(e)).length, "de", listos.length);
+assert.equal((await pide("revisar", { id: "ducha-fria", aprobar: true }, equipo)).error, "falta-medico");
+assert.equal((await pide("revisar", { id: "pomodoro", aprobar: true }, ana)).error, "sin-permiso");
+assert.equal((await pide("pedirMedico", { id: "pantalla-gris" }, equipo)).s, 200);
+assert.equal((await pide("revisar", { id: "pantalla-gris", aprobar: true }, equipo)).error, "falta-medico");
+assert.equal((await pide("revisar", { id: "pantalla-gris", aprobar: true }, doc)).s, 200);
+assert.equal((await pide("revisar", { id: "pomodoro", aprobar: true }, equipo)).s, 200);
+const ficha = (await pide("estudio", { id: "pomodoro" })).ok;
+assert.equal(ficha.aprobado.por, "equipo"); assert.match(ficha.aprobado.huella, /^[0-9a-f]{16}$/);
+
+// Un estudio propio: avisos, pausa, textos libres, descarga y retirada
+const eT = { ...base63.find((e) => e.id === "pomodoro"), plazas: 10, medidas: [{ nombre: "Tareas", tipo: "numero", min: 0, max: 100, cuando: "diario", principal: true }, { nombre: "Notas", tipo: "texto", cuando: "diario" }], hipotesis: "", cruzado: false, basal: 0, duracion: 2, desde: 0 };
+const { ok: { id: t1 } } = await pide("guardarEstudio", { estudio: eT, enviar: true, declaro: true }, crea);
+await pide("revisar", { id: t1, aprobar: true }, doc);
+const dt = { id: t1, edad: 30, respuestas: eT.antes.map((r) => r.debe), consiento: true }, diez = [ana];
+for (let i = 0; i < 9; i++) diez.push(await entra(`t${i}@x.test`));
+for (const c of diez) assert.equal((await pide("apuntarse", dt, c)).s, 200);
+const pon = (c, dia, v) => pide("registrar", { id: t1, dia, valores: { m0: v, m1: "Soy Ana García" }, cumple: [true, true, true] }, c);
+for (const [i, c] of diez.entries()) assert.equal((await pon(c, 0, i)).s, 200);
+await pon(ana, 0, 50); // corrige
+reloj += DIA; for (const [i, c] of diez.entries()) if (c !== ana) assert.equal((await pon(c, 1, i)).s, 200);
+reloj += DIA; assert.equal((await pon(ana, 1, 7)).s, 200);
+assert.equal((await pide("mesa", {}, equipo)).error, "sin-permiso"); // el equipo entra de nuevo cada 12 horas
+equipo = await entra("equipo@x.test");
+const enPanel = (await pide("panel", {}, ana)).ok[0];
+assert.deepEqual(enPanel.registros.map((r) => [r.dia, r.valores.m0, r.tarde, r.cambios]), [[0, 50, false, 1], [1, 7, true, 0]]);
+enviados.length = 0;
+assert.equal((await pide("incidencia", { id: t1, texto: "Me mareé y fui al médico", grave: true }, ana)).s, 200);
+assert.ok(enviados.length === 1 && enviados[0].to.includes("medico@x.test") && !JSON.stringify(enviados).includes("mare") && !JSON.stringify(enviados).includes(t1));
+assert.equal((await pide("incidencia", { id: t1, texto: "No participo" }, equipo)).error, "no-existe");
+assert.equal((await pide("mesa", {}, crea)).error, "sin-permiso");
+const aviso = (await pide("mesa", {}, equipo)).ok.incidencias[0];
+assert.ok(aviso.grave && !aviso.atendida && !JSON.stringify(aviso).includes("usuario"));
+assert.equal((await pide("pausar", { id: t1 }, equipo)).s, 200);
+assert.equal((await pide("apuntarse", dt, await entra("tarde@x.test"))).error, "cerrado");
+assert.equal((await pide("pausar", { id: t1 }, equipo)).s, 200);
+await pide("atender", { id: aviso.id }, equipo);
+const copia = (await pide("misDatos", {}, ana)).ok;
+assert.ok(copia.correo === "ana@x.test" && copia.participaciones[0].registros.length === 2 && copia.participaciones[0].consentimiento.version && copia.avisos.length === 1);
+assert.ok(!volcado().includes("Ana García") && !volcado().includes("mareé"));
+assert.equal((await pide("cerrar", { id: t1 }, crea)).s, 200);
+const alCerrar = JSON.stringify((await pide("datosEstudio", { id: t1 }, crea)).ok);
+assert.ok(alCerrar.includes('"m0":50') && !alCerrar.includes("García") && !alCerrar.includes("Me mare"));
+await pide("salir", { id: t1 }, ana);
+const queda = (await pide("mesa", {}, equipo)).ok.incidencias[0];
+assert.ok(queda.texto.startsWith("Me mare") && queda.codigo === null && !(await pide("misDatos", {}, ana)).ok.avisos.length);
+
+// Opiniones: sin cuenta, y con tope por conexión
+for (let i = 0; i < 5; i++) assert.equal((await pide("opinar", { texto: "No entiendo el sorteo" }, "", { ip: "2.2.2.2" })).s, 200);
+assert.equal((await pide("opinar", { texto: "No entiendo el sorteo" }, "", { ip: "2.2.2.2" })).s, 429);
+assert.equal((await pide("mesa", {}, equipo)).ok.opiniones.length, 5);
+reloj += 2 * 36e5;
+for (let i = 0; i < 30; i++) assert.equal((await pide("codigo", { email: `robot${i}@x.test` }, "", { ip: "3.3.3.3" })).s, 200);
+assert.equal((await pide("codigo", { email: "robot99@x.test" }, "", { ip: "3.3.3.3" })).error, "muchos");
+
+// Queda escrito quién abrió datos de participantes, sin decir quién participa
+const hechos = sql.prepare("SELECT accion, objeto FROM bitacora").all();
+for (const a of ["datosEstudio", "mesa", "cerrar", "revisar", "pausar"]) assert.ok(hechos.some((x) => x.accion === a), a);
+assert.ok(!hechos.some((x) => ["apuntarse", "salir", "registrar", "incidencia"].includes(x.accion)));
+
+// Borrado automático: al año de cerrar y a los dos años sin entrar
+const quedan = (q) => sql.prepare(`SELECT COUNT(*) n FROM ${q}`).get().n, deT1 = `docs WHERE padre = '${t1}' AND tipo IN ('registro', 'participacion', 'incidencia')`;
+await limpieza(DB, base, reloj + PLAZOS.datosTrasCerrar - DIA); assert.ok(quedan(deT1) > 0);
+await limpieza(DB, base, reloj + PLAZOS.datosTrasCerrar + DIA); assert.equal(quedan(deT1), 0);
+assert.ok((await pide("estudio", { id: t1 })).ok.resultado.suficiente);
+assert.equal(quedan("docs WHERE tipo = 'opinion'"), 0); assert.equal(quedan("sesiones"), 0);
+for (let i = 0; i < 2; i++) await limpieza(DB, base, reloj + PLAZOS.cuentaSinUso + 40 * DIA);
+assert.equal(quedan("usuarios"), 0); assert.equal(quedan("docs WHERE tipo IN ('participacion', 'registro', 'voto', 'prediccion')"), 0);
+}
+
 // Versión inglesa: mismos estudios, con todos sus textos
 const { EN } = await import("../public/app/en/estudios.js"), ing = await import("../public/app/en/idioma.js"), servEn = await import("../public/app/en/servicio.js"), todosEs = estudiosBase();
 assert.deepEqual(Object.keys(EN).sort(), todosEs.map((e) => e.id).sort());
@@ -201,7 +291,7 @@ for (const e of todosEs) {
   assert.deepEqual(nucleo(x), nucleo(e), e.id);
   for (const r of ["estudio", "participar"]) assert.equal(ing.deRuta(ing.aRuta(`${r}-${e.id}`)), `${r}-${e.id}`);
 }
-for (const r of ["inicio", "estudios", "resultados", "crear", "mi-panel", "seguridad", "privacidad", "entrar", "revision", "ideas", "crear-abc", "gestion-abc"]) { assert.equal(ing.deRuta(ing.aRuta(r)), r); assert.equal(ing.deRuta(r), r); }
+for (const r of ["inicio", "estudios", "resultados", "crear", "mi-panel", "seguridad", "privacidad", "entrar", "revision", "opina", "ideas", "crear-abc", "gestion-abc"]) { assert.equal(ing.deRuta(ing.aRuta(r)), r); assert.equal(ing.deRuta(r), r); }
 assert.ok(servEn.avisos(limpiar({ titulo: "Do sleeping pills and magnesium supplements help?" })).length >= 2);
 
 // Unidades: se anota en °F o mmol/L y se guarda en la del estudio
